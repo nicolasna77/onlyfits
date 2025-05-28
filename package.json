@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "ts-node  --project tsconfig.local.json ./src/lib/seedScript.ts"
+    "seed": "ts-node  --project tsconfig.local.json ./src/lib/seedScript.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",
