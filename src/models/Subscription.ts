@@ -34,7 +34,6 @@ const subscriptionSchema = new mongoose.Schema({
   },
 })
 
-// Index composé pour éviter les abonnements en double
 subscriptionSchema.index({ subscriber: 1, creator: 1 }, { unique: true })
 
 export const Subscription =
