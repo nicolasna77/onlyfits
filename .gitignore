@@ -43,4 +43,5 @@ next-env.d.ts
 
 seedScript.ts
 
-/generated/prisma
+/generated
+

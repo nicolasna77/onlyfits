@@ -1,26 +1,65 @@
 import mongoose from "mongoose"
 
 export interface Users extends mongoose.Document {
-  first_name: string
-  last_name: string
-  phone_number: string
+  email: string
+  name: string
+  role: string
+  profileImage: string
+  bio: string
+  bannerImage: string
+  stripeCustomerId: string
+  stripeAccountId: string
+  subscriptionPrice: number
+  subscribers: mongoose.Types.ObjectId[]
+  subscriptions: mongoose.Types.ObjectId[]
+  createdAt: Date
+  updatedAt: Date
 }
 
 const UserSchema = new mongoose.Schema<Users>({
-  first_name: {
+  email: {
     type: String,
-    required: [true, "Please provide a name."],
-    maxlength: [60, "Name cannot be more than 60 characters"],
+    required: true,
+    unique: true,
   },
-  last_name: {
+  name: {
     type: String,
-    required: [true, "Please provide a name."],
-    maxlength: [60, "Name cannot be more than 60 characters"],
+    required: true,
   },
-  phone_number: {
+  role: {
     type: String,
-    required: [true, "Please provide a phone number."],
-    maxlength: [14, "Name cannot be more than 14 characters"],
+    enum: ["user", "admin"],
+    default: "user",
+  },
+  profileImage: String,
+  bio: String,
+  bannerImage: String,
+  stripeCustomerId: String,
+  stripeAccountId: String,
+  subscriptionPrice: {
+    type: Number,
+    min: 5,
+    max: 15,
+  },
+  subscribers: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+  ],
+  subscriptions: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+  ],
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+  updatedAt: {
+    type: Date,
+    default: Date.now,
   },
 })
 
