@@ -11,6 +11,19 @@ export interface Contents extends mongoose.Document {
   createdAt: Date
   updatedAt: Date
   program_id?: mongoose.Types.ObjectId
+  number_of_comments: number
+  number_of_likes: number
+
+  commentsSubset: [
+    {
+      text: string
+      createdAt: Date
+      author: mongoose.Types.ObjectId
+      likes: mongoose.Types.ObjectId[]
+    },
+  ]
+  commentsOverflow: [mongoose.Types.ObjectId]
+  likes: mongoose.Types.ObjectId[]
 }
 
 const contentSchema = new mongoose.Schema({
@@ -48,6 +61,38 @@ const contentSchema = new mongoose.Schema({
   },
 
   program_id: { type: Schema.Types.ObjectId, ref: "Program" },
+
+  commentsSubset: [
+    {
+      text: { type: String, required: true },
+      createdAt: { type: Date, default: Date.now },
+      author: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+      },
+    },
+  ],
+  commentsOverflow: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Comment",
+    },
+  ],
+  number_of_comments: {
+    type: Number,
+    default: 0,
+  },
+  number_of_likes: {
+    type: Number,
+    default: 0,
+  },
+  likes: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+  ],
 })
 
 export const Content =
