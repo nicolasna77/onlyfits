@@ -1,0 +1,85 @@
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Contents } from "@/models/Content"
+import { Users } from "@/models/User"
+import Image from "next/image"
+import Link from "next/link"
+import { FunctionComponent } from "react"
+
+type ContentCardProps = {
+  content: Contents & { creator: Users }
+}
+
+const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center">
+          <Image
+            src={content.creator.profileImage || "/default-avatar.png"}
+            alt={content.creator.name}
+            width={40}
+            height={40}
+            className="rounded-full"
+          />
+          <div className="ml-3">
+            <CardTitle>{content.creator.name}</CardTitle>
+            <CardDescription>
+              {new Date(content.createdAt).toLocaleDateString()}
+            </CardDescription>
+          </div>
+        </div>
+        <CardAction>
+          <Link
+            className="text-sm text-blue-600 hover:text-blue-800"
+            href={`/profile/${content.creator._id}`}
+          >
+            Follow
+          </Link>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <h2 className="text-xl font-semibold mb-4">{content.title}</h2>
+        {content.type === "image" && (
+          <div className="relative h-96 mb-4">
+            <Image
+              src={content.url}
+              alt={content.title}
+              fill
+              className="object-cover rounded-lg"
+            />
+          </div>
+        )}
+        <p className="text-gray-700 mb-4">{content.description}</p>
+      </CardContent>
+      <CardFooter className="flex flex-col gap-4">
+        <div className="flex items-center gap-4 text-gray-600 w-full">
+          <Button variant="outline" className="flex items-center gap-1">
+            <span>👍</span>
+            <span>Like</span>
+          </Button>
+
+          <Button variant="outline" className="flex items-center gap-1">
+            <span>💬</span>
+            <span>Comment</span>
+          </Button>
+
+          <Button className="flex items-center gap-1">
+            <span>🔖</span>
+            <span>Save</span>
+          </Button>
+        </div>
+      </CardFooter>
+    </Card>
+  )
+}
+
+export default ContentCard

@@ -1,4 +1,17 @@
-import mongoose from "mongoose"
+import mongoose, { Schema } from "mongoose"
+
+export interface Contents extends mongoose.Document {
+  creator: mongoose.Types.ObjectId
+  title: string
+  description?: string
+  type: "text" | "video" | "image" | "pdf"
+  url: string
+  thumbnail?: string
+  isPublic: boolean
+  createdAt: Date
+  updatedAt: Date
+  program_id?: mongoose.Types.ObjectId
+}
 
 const contentSchema = new mongoose.Schema({
   creator: {
@@ -13,7 +26,7 @@ const contentSchema = new mongoose.Schema({
   description: String,
   type: {
     type: String,
-    enum: ["video", "image", "pdf"],
+    enum: ["text", "video", "image", "pdf"],
     required: true,
   },
   url: {
@@ -33,6 +46,8 @@ const contentSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+
+  program_id: { type: Schema.Types.ObjectId, ref: "Program" },
 })
 
 export const Content =

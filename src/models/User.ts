@@ -7,6 +7,7 @@ export interface Users extends mongoose.Document {
   profileImage: string
   bio: string
   bannerImage: string
+  isVerified: boolean
   stripeCustomerId: string
   stripeAccountId: string
   subscriptionPrice: number
@@ -34,6 +35,10 @@ const UserSchema = new mongoose.Schema<Users>({
   profileImage: String,
   bio: String,
   bannerImage: String,
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
   stripeCustomerId: String,
   stripeAccountId: String,
   subscriptionPrice: {

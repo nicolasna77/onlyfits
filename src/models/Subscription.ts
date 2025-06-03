@@ -1,5 +1,15 @@
 import mongoose from "mongoose"
 
+export interface Subscriptions extends mongoose.Document {
+  subscriber: mongoose.Types.ObjectId
+  creator: mongoose.Types.ObjectId
+  stripeSubscriptionId: string
+  status: "active" | "canceled" | "past_due"
+  currentPeriodEnd: Date
+  createdAt: Date
+  updatedAt: Date
+}
+
 const subscriptionSchema = new mongoose.Schema({
   subscriber: {
     type: mongoose.Schema.Types.ObjectId,
