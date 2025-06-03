@@ -55,6 +55,20 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
               alt={content.title}
               fill
               className="object-cover rounded-lg"
+              unoptimized={true}
+            />
+          </div>
+        )}
+        {content.type === "video" && (
+          <div className="relative h-96 mb-4">
+            <iframe
+              src={content.url}
+              className="object-cover rounded-lg"
+              // make the iframe take up the full height and width of the div
+              style={{
+                height: "100%",
+                width: "100%",
+              }}
             />
           </div>
         )}
