@@ -19,33 +19,42 @@ type ContentCardProps = {
 }
 
 const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
+  const isUserPage = content.creator.name === undefined
+
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-center">
-          <Image
-            src={content.creator.profileImage || "/default-avatar.png"}
-            alt={content.creator.name}
-            width={40}
-            height={40}
-            className="rounded-full"
-          />
-          <div className="ml-3">
-            <CardTitle>{content.creator.name}</CardTitle>
-            <CardDescription>
-              {new Date(content.createdAt).toLocaleDateString()}
-            </CardDescription>
+      {!isUserPage && (
+        <CardHeader>
+          <div className="flex items-center">
+            <Link href={`/user/${content.creator._id}`}>
+              <Image
+                src={content.creator.profileImage || "/default-avatar.png"}
+                alt={content.creator.name}
+                width={40}
+                height={40}
+                className="rounded-full"
+              />
+            </Link>
+            <div className="ml-3">
+              <Link href={`/user/${content.creator._id}`}>
+                <CardTitle>{content.creator.name}</CardTitle>
+              </Link>
+              <CardDescription>
+                {new Date(content.createdAt).toLocaleDateString()}
+              </CardDescription>
+            </div>
           </div>
-        </div>
-        <CardAction>
-          <Link
-            className="text-sm text-blue-600 hover:text-blue-800"
-            href={`/profile/${content.creator._id}`}
-          >
-            Follow
-          </Link>
-        </CardAction>
-      </CardHeader>
+          <CardAction>
+            <Link
+              className="text-sm text-blue-600 hover:text-blue-800"
+              href={`/user/${content.creator._id}`}
+            >
+              Follow
+            </Link>
+          </CardAction>
+        </CardHeader>
+      )}
+
       <CardContent>
         <h2 className="text-xl font-semibold mb-4">{content.title}</h2>
         {content.type === "image" && (
