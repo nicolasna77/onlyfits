@@ -1,21 +1,30 @@
 import ContentCard from "@/components/ContentCard"
+import FilterDropDown from "@/components/FilterDropDown"
 import { Button } from "@/components/ui/button"
 import dbConnect from "@/lib/dbConnect"
-import { Content } from "@/models/Content"
+import { searchParamsCache } from "@/lib/searchParamsCache"
 import User from "@/models/User"
+import { getContent } from "@/services/Content"
 import { NextPage } from "next"
 import Image from "next/image"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string }>
+  searchParams: Promise<{
+    filter: string
+  }>
 }
 
-const UserProfilePage: NextPage<UserProfilePageProps> = async ({ params }) => {
+const UserProfilePage: NextPage<UserProfilePageProps> = async ({
+  params,
+  searchParams,
+}) => {
   const { id } = await params
+  const { filter } = await searchParamsCache.parse(searchParams)
   await dbConnect()
   const user = await User.findById(id)
 
-  const posts = await Content.find({ creator: id })
+  const posts = await getContent(filter, id)
 
   if (!id) return null
   if (!user) return <>User not found</>
@@ -79,9 +88,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({ params }) => {
         <div></div>
         <div className="flex items-center gap-2">
           <span className="text-gray-600">ALL</span>
-          <select className="border border-gray-300 rounded px-2 py-1 bg-white text-gray-800">
-            <option value="all">All</option>
-          </select>
+          <FilterDropDown />
         </div>
       </div>
       <main className="w-[70%]">
