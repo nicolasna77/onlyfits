@@ -35,7 +35,7 @@ const UserSchema = new mongoose.Schema<Users>({
   profileImage: String,
   bio: String,
   bannerImage: String,
-  isVerified: {
+  emailVerified: {
     type: Boolean,
     default: false,
   },
