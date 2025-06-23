@@ -1,4 +1,3 @@
-"use client"
 import Link from "next/link"
 import Image from "next/image"
 import AuthButton from "./auth-button"
@@ -11,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-export default function Header() {
+export default async function Header() {
   return (
     <header className="fixed bg-background border-b border-border top-0 inset-x-0 z-50">
       <nav className="mx-auto max-w-screen-3xl px-4 flex items-center justify-between h-16">

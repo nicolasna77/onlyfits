@@ -63,7 +63,7 @@ export default function SignUpForm() {
       await signUp(data.email, data.password, data.name)
 
       toast.success("Compte créé avec succès !")
-      router.push("/sign-in")
+      router.push("/auth/sign-in")
     } catch {
       setLoading(false)
       setError("Une erreur est survenue lors de la création du compte")
@@ -172,7 +172,7 @@ export default function SignUpForm() {
           </Form>
           <CardFooter className="flex items-center justify-center py-4 gap-2">
             <p>Vous avez déjà un compte ?</p>
-            <Link className="hover:underline" href="/sign-in">
+            <Link className="hover:underline" href="/auth/sign-in">
               Connectez-vous
             </Link>
           </CardFooter>

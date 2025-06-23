@@ -1,5 +1,8 @@
 import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Card, CardContent } from "@/components/ui/card"
 import { FunctionComponent } from "react"
+import { Heart, MessageCircle } from "lucide-react"
 
 type CommentProps = {
   comment: {
@@ -13,28 +16,59 @@ type CommentProps = {
 
 const Comment: FunctionComponent<CommentProps> = ({ comment }) => {
   return (
-    // add a like button
-    <div className="bg-gray-50 rounded-lg p-4 shadow-sm flex flex-row justify-between">
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <div className="w-8 h-8 rounded-full bg-gray-200" />
-          <div className="text-sm font-medium text-gray-900">User</div>
-          <div className="text-xs text-gray-500">
-            {new Date(comment.createdAt).toLocaleDateString()}
+    <Card className="border-0 shadow-none bg-muted/30 w-full">
+      <CardContent className="p-4">
+        <div className="flex items-start gap-3">
+          <Avatar className="size-8 flex-shrink-0">
+            <AvatarImage src={undefined} />
+            <AvatarFallback className="text-xs bg-primary/10 text-primary">
+              U
+            </AvatarFallback>
+          </Avatar>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-sm font-medium text-foreground">
+                Utilisateur
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {new Date(comment.createdAt).toLocaleDateString("fr-FR", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+            </div>
+
+            <p className="text-sm text-foreground leading-relaxed mb-3">
+              {comment.text}
+            </p>
+
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <Heart className="size-3 mr-1" />
+                {comment.likes.length > 0 && (
+                  <span className="text-xs">{comment.likes.length}</span>
+                )}
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <MessageCircle className="size-3 mr-1" />
+                Répondre
+              </Button>
+            </div>
           </div>
         </div>
-        <p className="text-gray-700">{comment.text}</p>
-      </div>
-      <div>
-        <div>{comment.likes.length} likes</div>
-        <div>
-          <Button variant="outline" className="flex items-center gap-1">
-            <span>👍</span>
-            <span>Like</span>
-          </Button>
-        </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   )
 }
 

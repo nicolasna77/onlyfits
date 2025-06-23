@@ -3,6 +3,8 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import dbConnect from "./dbConnect"
 import { nextCookies } from "better-auth/next-js"
 import { admin } from "better-auth/plugins"
+import { resend } from "./resend"
+import { ResetPasswordEmail } from "@/emails/reset-password"
 
 const client = await dbConnect()
 if (!client.connection.db) {
@@ -17,42 +19,35 @@ export const auth = betterAuth({
       enabled: true,
     },
   },
-
-  user: {
-    modelName: "users",
-  },
-  session: {
-    modelName: "sessions",
-  },
-  verification: {
-    modelName: "verifications",
-  },
+  trustedOrigins: ["http://localhost:3000", "https://onlyfits.vercel.app"],
 
   emailAndPassword: {
     enabled: true,
-    async sendResetPassword(data, request) {
-      console.log(data, request)
-    },
-  },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    },
-  },
-  databaseHooks: {
-    user: {
-      create: {
-        before: async (user) => {
-          return {
-            data: {
-              ...user,
-              role: "user",
-            },
-          }
+    autoSignIn: true,
+    requireEmailVerification: false,
+    sendResetPassword: async ({ user, url }) => {
+      await resend.emails.send({
+        from: "noreply@onlyfits.com",
+        to: user.email,
+        headers: {
+          "X-Mailgun-Variables": JSON.stringify({
+            url: url,
+          }),
         },
-      },
+        subject: "Réinitialiser votre mot de passe",
+        react: ResetPasswordEmail({
+          userFirstname: user.name,
+          resetPasswordLink: url,
+        }),
+      })
     },
   },
-  plugins: [admin({ adminRoles: ["ADMIN"] }), nextCookies()],
+
+  plugins: [
+    admin({
+      adminRoles: ["ADMIN"],
+    }),
+    nextCookies(),
+  ],
 })
+export type Session = typeof auth.$Infer.Session
