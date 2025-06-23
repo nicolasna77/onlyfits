@@ -1,10 +1,8 @@
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
-import { auth } from "@/lib/auth"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import { getContent } from "@/services/Content"
 import { NextPage } from "next"
-import { headers } from "next/headers"
 
 type Props = {
   searchParams: Promise<{
