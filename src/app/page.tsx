@@ -18,13 +18,15 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
 
   return (
     <main className="min-h-screen bg-gray-100">
-      <div className="max-w-4xl mx-auto py-8 px-4">
+      <div className="max-w-4xl flex flex-col gap-8 mx-auto py-8 px-4">
         <FilterDropDown />
-        {posts.map((post) => (
-          <article key={post._id} className="mb-3 p-3">
-            <ContentCard content={post} />
-          </article>
-        ))}
+        <div className="flex flex-col gap-8">
+          {posts.map((post) => (
+            <article key={post._id}>
+              <ContentCard content={post} />
+            </article>
+          ))}
+        </div>
       </div>
     </main>
   )
