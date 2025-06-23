@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import dbConnect from "./dbConnect"
+import { nextCookies } from "better-auth/next-js"
+import { admin } from "better-auth/plugins"
 
 const client = await dbConnect()
 if (!client.connection.db) {
@@ -52,4 +54,5 @@ export const auth = betterAuth({
       },
     },
   },
+  plugins: [admin({ adminRoles: ["ADMIN"] }), nextCookies()],
 })

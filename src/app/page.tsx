@@ -13,18 +13,10 @@ type Props = {
 }
 
 const Home: NextPage<Props> = async ({ searchParams }) => {
-  const session = await auth.api.getSession({
-    headers: await headers(), // you need to pass the headers object.
-  })
-
   const { filter } = await searchParamsCache.parse(searchParams)
 
   console.log(filter)
   const posts = await getContent(filter)
-
-  if (!session) {
-    return <div>Not authenticated</div>
-  }
 
   return (
     <main className="min-h-screen bg-gray-100">

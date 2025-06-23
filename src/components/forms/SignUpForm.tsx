@@ -1,131 +1,183 @@
 "use client"
+
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { useState } from "react"
+import { AlertCircle, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
+import { ControllerRenderProps, Resolver } from "react-hook-form"
+import { toast } from "sonner"
+import { useRouter } from "next/navigation"
+import { AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Alert } from "@/components/ui/alert"
 import { signUp } from "@/services/Users"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { FunctionComponent } from "react"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
-
-type SignUpFormDataType = z.infer<typeof formSchema>
 
 const formSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-  name: z.string().min(1),
+  name: z.string().min(1, "Le nom est requis"),
+  email: z.string().email("Email invalide"),
+  password: z
+    .string()
+    .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 })
 
-async function handleSignUp(formData: SignUpFormDataType) {
-  try {
-    console.log("email", formData.email)
-    signUp(formData.email, formData.password, formData.name)
-  } catch (error) {
-    throw error
-  }
-}
+type FormValues = z.infer<typeof formSchema>
 
-const SignUpForm: FunctionComponent = () => {
-  const form = useForm<SignUpFormDataType>({
-    resolver: zodResolver(formSchema),
+export default function SignUpForm() {
+  const router = useRouter()
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema) as Resolver<FormValues>,
     defaultValues: {
+      name: "",
       email: "",
       password: "",
-      name: "",
     },
   })
-  const onSubmit = (data: SignUpFormDataType) => {
-    console.log(data.email)
-    console.log(data.password)
-    handleSignUp(data)
+
+  async function onSubmit(data: FormValues) {
+    try {
+      setLoading(true)
+      setError(null)
+
+      await signUp(data.email, data.password, data.name)
+
+      toast.success("Compte créé avec succès !")
+      router.push("/sign-in")
+    } catch {
+      setLoading(false)
+      setError("Une erreur est survenue lors de la création du compte")
+      toast.error("Une erreur est survenue lors de la création du compte")
+    }
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-50">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            // two functions submit, onsubmit for analytics and handlesubmit to handle business logic
-            className="space-y-6"
-            autoComplete="off"
-          >
-            <h2 className="text-2xl font-bold text-center mb-6 text-gray-900">
-              Create your account
-            </h2>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="block text-sm font-medium text-gray-700 mb-1">
-                    Email
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type="email"
-                      placeholder="you@example.com"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="block text-sm font-medium text-gray-700 mb-1">
-                    Password
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type="password"
-                      placeholder="Enter a strong password"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="block text-sm font-medium text-gray-700 mb-1">
-                    Name
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type="text"
-                      placeholder="Your full name"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <button
-              type="submit"
-              className="w-full py-2 px-4 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition-colors"
-            >
-              Sign Up
-            </button>
-          </form>
-        </Form>
-      </div>
+    <div className="flex items-center justify-center min-h-screen p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-lg text-center md:text-xl">
+            Créer votre compte
+          </CardTitle>
+          <CardDescription className="text-xs text-center md:text-sm">
+            Entrez vos informations ci-dessous pour créer votre compte
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {error && (
+            <div className="py-4">
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Erreur</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            </div>
+          )}
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({
+                  field,
+                }: {
+                  field: ControllerRenderProps<FormValues, "name">
+                }) => (
+                  <FormItem>
+                    <FormLabel>Nom complet</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="text"
+                        placeholder="Votre nom complet"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="email"
+                render={({
+                  field,
+                }: {
+                  field: ControllerRenderProps<FormValues, "email">
+                }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        placeholder="m@example.com"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="password"
+                render={({
+                  field,
+                }: {
+                  field: ControllerRenderProps<FormValues, "password">
+                }) => (
+                  <FormItem>
+                    <FormLabel>Mot de passe</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Entrez un mot de passe fort"
+                        autoComplete="new-password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  "Créer votre compte"
+                )}
+              </Button>
+            </form>
+          </Form>
+          <CardFooter className="flex items-center justify-center py-4 gap-2">
+            <p>Vous avez déjà un compte ?</p>
+            <Link className="hover:underline" href="/sign-in">
+              Connectez-vous
+            </Link>
+          </CardFooter>
+        </CardContent>
+      </Card>
     </div>
   )
 }
-
-export default SignUpForm
