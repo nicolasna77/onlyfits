@@ -2,6 +2,13 @@
 
 import { parseAsString, useQueryState } from "nuqs"
 import { FunctionComponent } from "react"
+import {
+  Select,
+  SelectContent,
+  SelectValue,
+  SelectTrigger,
+  SelectItem,
+} from "./ui/select"
 
 const FilterDropDown: FunctionComponent = () => {
   const [filter, setFilter] = useQueryState(
@@ -11,18 +18,18 @@ const FilterDropDown: FunctionComponent = () => {
 
   return (
     <div className="md:float-none lg:float-right">
-      <select
-        id="options"
-        value={filter}
-        onChange={(event) => setFilter(event.target.value)}
-        className="border p-2 rounded"
-      >
-        <option value="all">Filter </option>
-        <option value="image">Image</option>
-        <option value="video">Video</option>
-        <option value="text">Text</option>
-        <option value="pdf">PDF</option>
-      </select>
+      <Select value={filter} onValueChange={(value) => setFilter(value)}>
+        <SelectTrigger>
+          <SelectValue placeholder="Filter" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Filter </SelectItem>
+          <SelectItem value="image">Image</SelectItem>
+          <SelectItem value="video">Video</SelectItem>
+          <SelectItem value="text">Text</SelectItem>
+          <SelectItem value="pdf">PDF</SelectItem>
+        </SelectContent>
+      </Select>
     </div>
   )
 }
