@@ -40,6 +40,8 @@ const SignUpForm: FunctionComponent = () => {
     },
   })
   const onSubmit = (data: SignUpFormDataType) => {
+    console.log(data.email)
+    console.log(data.password)
     handleSignUp(data)
   }
 

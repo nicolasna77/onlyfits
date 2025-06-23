@@ -12,8 +12,10 @@ import { signIn as backendAuthSignIn } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 import { signIn } from "@/services/Users"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useRouter } from "next/navigation"
 import { FunctionComponent, useState } from "react"
 import { useForm } from "react-hook-form"
+import { toast } from "sonner"
 import { z } from "zod"
 
 type SignInDataType = z.infer<typeof formSchema>
@@ -25,14 +27,15 @@ const formSchema = z.object({
 
 const handleSignIn = async (data: SignInDataType) => {
   try {
-    signIn(data.email, data.password)
+    return signIn(data.email, data.password)
   } catch (error) {
     throw error
   }
 }
 
 const SignInForm: FunctionComponent = () => {
-  const [loading, setLoading] = useState(false)
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
   const form = useForm<SignInDataType>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -40,8 +43,17 @@ const SignInForm: FunctionComponent = () => {
       password: "",
     },
   })
-  const onSubmit = (data: SignInDataType) => {
-    handleSignIn(data)
+  const onSubmit = async (data: SignInDataType) => {
+    setIsLoading(true)
+    const { success, message } = await handleSignIn(data)
+
+    if (success) {
+      toast.success(message as string)
+      router.push("/")
+    } else {
+      toast.error(message as string)
+    }
+    setIsLoading(false)
   }
 
   return (
@@ -96,13 +108,13 @@ const SignInForm: FunctionComponent = () => {
               )}
             />
 
-            <Button type="submit" className="w-full">
-              Sign Up
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? "Loading" : "Sign Up"}
             </Button>
             <Button
               variant="outline"
               className={cn("w-full gap-2")}
-              disabled={loading}
+              disabled={isLoading}
               onClick={async () => {
                 await backendAuthSignIn.social(
                   {
@@ -111,10 +123,10 @@ const SignInForm: FunctionComponent = () => {
                   },
                   {
                     onRequest: () => {
-                      setLoading(true)
+                      setIsLoading(true)
                     },
                     onResponse: () => {
-                      setLoading(false)
+                      setIsLoading(false)
                     },
                   },
                 )

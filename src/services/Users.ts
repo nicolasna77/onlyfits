@@ -10,15 +10,20 @@ export const signIn = async (email: string, password: string) => {
         password: password,
       },
     })
+    return {
+      success: true,
+      message: "Signed in successfully",
+    }
   } catch (error) {
-    throw new Error(
-      `ERR_SIGN_UP_FAILED: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    const e = error as Error
+    return {
+      success: false,
+      message: e.message || "An unknown error has occurred.",
+    }
   }
 }
 
 export const signUp = async (email: string, password: string, name: string) => {
-  console.log("creating account")
   try {
     await auth.api.signUpEmail({
       body: {
@@ -27,11 +32,15 @@ export const signUp = async (email: string, password: string, name: string) => {
         name: name,
       },
     })
+    return {
+      success: true,
+      message: "Signed in successfully",
+    }
   } catch (error) {
-    throw new Error(
-      `ERR_SIGN_UP_FAILED: ${error instanceof Error ? error.message : String(error)}`,
-    )
+    const e = error as Error
+    return {
+      success: false,
+      message: e.message || "An unknown error has occurred.",
+    }
   }
-
-  console.log("accounted created")
 }
