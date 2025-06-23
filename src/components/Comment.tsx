@@ -3,13 +3,11 @@ import { FunctionComponent } from "react"
 
 type CommentProps = {
   comment: {
-    id: string
+    _id: string
     text: string
-    createdAt: string
+    createdAt: Date
     likes: string[]
-    user: {
-      id: string
-    }
+    author: string
   }
 }
 

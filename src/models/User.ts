@@ -7,7 +7,7 @@ export interface Users extends mongoose.Document {
   profileImage: string
   bio: string
   bannerImage: string
-  isVerified: boolean
+  emailVerified: boolean
   stripeCustomerId: string
   stripeAccountId: string
   subscriptionPrice: number

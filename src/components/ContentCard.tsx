@@ -104,7 +104,17 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
       </CardFooter>
       <div className="flex flex-col gap-4 px-4 py-2">
         {content.commentsSubset.map((comment, index) => {
-          return <Comment key={index} comment={comment} />
+          return (
+            <Comment
+              key={index}
+              comment={{
+                ...comment,
+                _id: comment._id.toString(),
+                author: comment.author.toString(),
+                likes: comment.likes.map((like) => like.toString()),
+              }}
+            />
+          )
         })}
       </div>
     </Card>

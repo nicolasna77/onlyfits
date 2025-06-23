@@ -16,6 +16,7 @@ export interface Contents extends mongoose.Document {
 
   commentsSubset: [
     {
+      _id: mongoose.Types.ObjectId
       text: string
       createdAt: Date
       author: mongoose.Types.ObjectId
