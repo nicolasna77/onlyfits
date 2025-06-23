@@ -12,9 +12,35 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { authClient, useSession } from "@/lib/auth-client"
 import { User, LogOut, Mail, Calendar } from "lucide-react"
+import { useEffect, useState } from "react"
 
 const AuthButton = () => {
-  const { data: session } = useSession()
+  const { data: session, isPending } = useSession()
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  if (!isMounted) {
+    return (
+      <div className="flex gap-2">
+        <div className={buttonVariants({ variant: "default" })}>
+          S&apos;identifier
+        </div>
+      </div>
+    )
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex gap-2">
+        <div className={buttonVariants({ variant: "default" })}>
+          Chargement...
+        </div>
+      </div>
+    )
+  }
 
   if (!session?.user) {
     return (

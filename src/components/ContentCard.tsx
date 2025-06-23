@@ -74,6 +74,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
             <iframe
               src={content.url}
               className="object-cover rounded-lg"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               // make the iframe take up the full height and width of the div
               style={{
                 height: "100%",
