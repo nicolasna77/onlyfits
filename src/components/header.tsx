@@ -20,6 +20,7 @@ export default async function Header() {
 
   const user = session
     ? {
+        id: session.user.id,
         email: session.user.email,
         image: session.user.image,
         name: session.user.name,

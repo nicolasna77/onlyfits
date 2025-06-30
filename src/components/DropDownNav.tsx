@@ -12,7 +12,7 @@ import {
 import { Calendar, Mail, User } from "lucide-react"
 import Link from "next/link"
 
-const AuthButton = ({ user }: any) => {
+const DropDownNav = ({ user }: any) => {
   if (!user) {
     return (
       <div className="flex gap-2">
@@ -52,7 +52,7 @@ const AuthButton = ({ user }: any) => {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/profil" className="flex items-center gap-2">
+          <Link href={`user/${user.id}`} className="flex items-center gap-2">
             <User className="size-4" />
             <span>Mon profil</span>
           </Link>
@@ -70,4 +70,4 @@ const AuthButton = ({ user }: any) => {
   )
 }
 
-export default AuthButton
+export default DropDownNav
