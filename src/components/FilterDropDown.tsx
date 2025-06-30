@@ -29,11 +29,10 @@ const FilterDropDown: FunctionComponent = () => {
     <div className="md:float-none lg:float-right">
       <MultiSelect onValuesChange={(value) => setFilter(formatFilter(value))}>
         <MultiSelectTrigger className="w-full max-w-[400px]">
-          <MultiSelectValue placeholder="Select frameworks..." />
+          <MultiSelectValue placeholder="Filter..." />
         </MultiSelectTrigger>
         <MultiSelectContent>
           <MultiSelectGroup>
-            <MultiSelectItem value="all">Filter </MultiSelectItem>
             <MultiSelectItem value="image">Image</MultiSelectItem>
             <MultiSelectItem value="video">Video</MultiSelectItem>
             <MultiSelectItem value="text">Text</MultiSelectItem>
