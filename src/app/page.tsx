@@ -11,7 +11,7 @@ type Props = {
 }
 const formatFilter = (s: string): string[] => {
   if (s.trim() === "") {
-    return []
+    return "all"
   }
   const decodedString = decodeURIComponent(s)
   return decodedString.split(",")
