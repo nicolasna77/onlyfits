@@ -1,14 +1,15 @@
 "use client"
 
+import {
+  MultiSelect,
+  MultiSelectContent,
+  MultiSelectGroup,
+  MultiSelectItem,
+  MultiSelectTrigger,
+  MultiSelectValue,
+} from "@/components/ui/multi-select"
 import { parseAsString, useQueryState } from "nuqs"
 import { FunctionComponent } from "react"
-import {
-  Select,
-  SelectContent,
-  SelectValue,
-  SelectTrigger,
-  SelectItem,
-} from "./ui/select"
 
 const FilterDropDown: FunctionComponent = () => {
   const [filter, setFilter] = useQueryState(
@@ -16,20 +17,30 @@ const FilterDropDown: FunctionComponent = () => {
     parseAsString.withDefault("all").withOptions({ shallow: false }),
   )
 
+  const formatFilter = (items: string[]): string => {
+    if (!Array.isArray(items) || items.length === 0) {
+      return ""
+    }
+    const joinedItems = items.join(",")
+    return encodeURIComponent(joinedItems)
+  }
+
   return (
     <div className="md:float-none lg:float-right">
-      <Select value={filter} onValueChange={(value) => setFilter(value)}>
-        <SelectTrigger>
-          <SelectValue placeholder="Filter" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Filter </SelectItem>
-          <SelectItem value="image">Image</SelectItem>
-          <SelectItem value="video">Video</SelectItem>
-          <SelectItem value="text">Text</SelectItem>
-          <SelectItem value="pdf">PDF</SelectItem>
-        </SelectContent>
-      </Select>
+      <MultiSelect onValuesChange={(value) => setFilter(formatFilter(value))}>
+        <MultiSelectTrigger className="w-full max-w-[400px]">
+          <MultiSelectValue placeholder="Select frameworks..." />
+        </MultiSelectTrigger>
+        <MultiSelectContent>
+          <MultiSelectGroup>
+            <MultiSelectItem value="all">Filter </MultiSelectItem>
+            <MultiSelectItem value="image">Image</MultiSelectItem>
+            <MultiSelectItem value="video">Video</MultiSelectItem>
+            <MultiSelectItem value="text">Text</MultiSelectItem>
+            <MultiSelectItem value="pdf">PDF</MultiSelectItem>
+          </MultiSelectGroup>
+        </MultiSelectContent>
+      </MultiSelect>
     </div>
   )
 }

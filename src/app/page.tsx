@@ -9,12 +9,18 @@ type Props = {
     filter: string
   }>
 }
+const formatFilter = (s: string): string[] => {
+  if (s.trim() === "") {
+    return []
+  }
+  const decodedString = decodeURIComponent(s)
+  return decodedString.split(",")
+}
 
 const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
 
-  console.log(filter)
-  const posts = await getContent(filter)
+  const posts = await getContent(formatFilter(filter))
 
   return (
     <main className="min-h-screen bg-gray-100">
