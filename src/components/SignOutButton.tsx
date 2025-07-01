@@ -2,13 +2,16 @@
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { authClient } from "@/lib/auth-client"
 import { LogOut } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { FunctionComponent } from "react"
 
 const SignOutButton: FunctionComponent = () => {
+  const router = useRouter()
   const handleSignOut = async () => {
     await authClient.signOut({
       fetchOptions: {},
     })
+    router.refresh()
   }
 
   return (

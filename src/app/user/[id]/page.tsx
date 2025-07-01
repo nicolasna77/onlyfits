@@ -155,7 +155,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Subscription card */}
-            <Card className="sticky top-6">
+            <Card className="sticky top-20">
               <CardHeader className="text-center pb-4">
                 <CardTitle className="flex items-center justify-center gap-2">
                   <Crown className="size-5" />
