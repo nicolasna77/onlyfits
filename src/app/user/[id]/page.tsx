@@ -1,5 +1,7 @@
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -8,16 +10,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import dbConnect from "@/lib/dbConnect"
+import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import User from "@/models/User"
 import { getContent } from "@/services/Content"
+import { Calendar, Crown, Star, Users } from "lucide-react"
 import { NextPage } from "next"
 import Image from "next/image"
-import { Calendar, Users, Crown, Star } from "lucide-react"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string }>
@@ -33,9 +34,12 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   const { id } = await params
   const { filter } = await searchParamsCache.parse(searchParams)
   await dbConnect()
+
+  const _filter = decodeFilter(filter)
+
   const user = await User.findById(id)
 
-  const posts = await getContent(filter, id)
+  const posts = await getContent(_filter, id)
 
   if (!id) return null
   if (!user) return <>User not found</>

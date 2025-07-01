@@ -11,8 +11,18 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Calendar, Mail, User } from "lucide-react"
 import Link from "next/link"
+import { FunctionComponent } from "react"
 
-const DropDownNav = ({ user }: any) => {
+type Props = {
+  user: {
+    name: string
+    email: string
+    image: string
+    id: string
+  }
+}
+
+const DropDownNav: FunctionComponent<Props> = ({ user }) => {
   if (!user) {
     return (
       <div className="flex gap-2">

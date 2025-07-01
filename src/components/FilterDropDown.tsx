@@ -8,6 +8,7 @@ import {
   MultiSelectTrigger,
   MultiSelectValue,
 } from "@/components/ui/multi-select"
+import { decodeFilter, encodeFilter } from "@/lib/encodeFilter"
 import { parseAsString, useQueryState } from "nuqs"
 import { FunctionComponent } from "react"
 
@@ -16,18 +17,20 @@ const FilterDropDown: FunctionComponent = () => {
     "filter",
     parseAsString.withDefault("all").withOptions({ shallow: false }),
   )
-
-  const formatFilter = (items: string[]): string => {
-    if (!Array.isArray(items) || items.length === 0) {
-      return ""
+  const defaultValues = (() => {
+    const decodedFilterValue = decodeFilter(filter)
+    if (decodedFilterValue === "all") {
+      return []
     }
-    const joinedItems = items.join(",")
-    return encodeURIComponent(joinedItems)
-  }
+    return decodedFilterValue
+  })()
 
   return (
     <div className="md:float-none lg:float-right">
-      <MultiSelect onValuesChange={(value) => setFilter(formatFilter(value))}>
+      <MultiSelect
+        onValuesChange={(value) => setFilter(encodeFilter(value))}
+        defaultValues={defaultValues}
+      >
         <MultiSelectTrigger className="w-full max-w-[400px]">
           <MultiSelectValue placeholder="Filter..." />
         </MultiSelectTrigger>
