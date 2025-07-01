@@ -42,7 +42,8 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export default function SignIn() {
-  const callbackUrl = useSearchParams().get("callbackUrl")
+  const searchParams = useSearchParams()
+  const callbackUrl = searchParams.get("callbackUrl")
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
 
