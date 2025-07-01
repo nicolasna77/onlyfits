@@ -34,7 +34,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
               <Link href={`/user/${content.creator._id}`}>
                 <Avatar className="size-10 ring-2 ring-primary/10">
                   <AvatarImage
-                    src={content.creator.profileImage || undefined}
+                    src={content.creator.profileImage || "/default-avatar.png"}
                   />
                   <AvatarFallback className="bg-primary/5 text-primary font-medium">
                     {content.creator.name?.split(" ")[0][0]}
