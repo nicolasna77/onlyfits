@@ -4,9 +4,7 @@ import { authClient } from "@/lib/auth-client"
 import { LogOut } from "lucide-react"
 import { FunctionComponent } from "react"
 
-interface SignOutButtonProps {}
-
-const SignOutButton: FunctionComponent<SignOutButtonProps> = () => {
+const SignOutButton: FunctionComponent = () => {
   const handleSignOut = async () => {
     await authClient.signOut({
       fetchOptions: {},
