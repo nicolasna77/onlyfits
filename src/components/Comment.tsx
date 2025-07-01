@@ -16,7 +16,7 @@ type CommentProps = {
 
 const Comment: FunctionComponent<CommentProps> = ({ comment }) => {
   return (
-    <Card className="border-0 shadow-none bg-muted/30 w-full">
+    <Card className="border-0 flex flex-col gap-2 shadow-none bg-muted/30 w-full">
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
           <Avatar className="size-8 flex-shrink-0">

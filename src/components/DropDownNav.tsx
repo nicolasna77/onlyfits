@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Calendar, Mail, User } from "lucide-react"
+import { Mail, User } from "lucide-react"
 import Link from "next/link"
 import { FunctionComponent } from "react"
 
@@ -65,12 +65,6 @@ const DropDownNav: FunctionComponent<Props> = ({ user }) => {
           <Link href={`user/${user.id}`} className="flex items-center gap-2">
             <User className="size-4" />
             <span>Mon profil</span>
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/profil/orders" className="flex items-center gap-2">
-            <Calendar className="size-4" />
-            <span>Mes commandes</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

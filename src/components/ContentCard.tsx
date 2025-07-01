@@ -26,13 +26,14 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
   const isUserPage = content.creator.name === undefined
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="w-full  mx-auto rounded-3xl border-zinc-200 dark:border-zinc-700 shadow-xl backdrop-blur-lg transition-all">
+      {/* Header */}
       {!isUserPage && (
         <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-3">
               <Link href={`/user/${content.creator._id}`}>
-                <Avatar className="size-10 ring-2 ring-primary/10">
+                <Avatar className="w-11 h-11 ring-2 ring-primary/10">
                   <AvatarImage
                     src={content.creator.profileImage || "/default-avatar.png"}
                   />
@@ -41,14 +42,14 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
                   </AvatarFallback>
                 </Avatar>
               </Link>
-              <div className="space-y-1">
+              <div>
                 <Link href={`/user/${content.creator._id}`}>
-                  <CardTitle className="text-base hover:underline transition-colors">
+                  <CardTitle className="text-sm font-semibold hover:underline transition-colors">
                     {content.creator.name}
                   </CardTitle>
                 </Link>
                 <CardDescription className="flex items-center gap-1 text-xs">
-                  <Calendar className="size-3" />
+                  <Calendar className="w-3 h-3" />
                   {new Date(content.createdAt).toLocaleDateString("fr-FR", {
                     year: "numeric",
                     month: "long",
@@ -57,25 +58,31 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
                 </CardDescription>
               </div>
             </div>
-            <Badge variant="secondary" className="text-xs">
-              {content.type}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-xs">
+                {content.type}
+              </Badge>
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <Bookmark className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         </CardHeader>
       )}
 
+      {/* Content */}
       <CardContent className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-3">
           <h2 className="text-xl font-semibold leading-tight">
             {content.title}
           </h2>
-          <p className="text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground text-base leading-relaxed">
             {content.description}
           </p>
         </div>
 
         {content.type === "image" && (
-          <div className="relative aspect-video overflow-hidden rounded-lg border bg-muted">
+          <div className="relative aspect-video overflow-hidden rounded-xl border bg-muted">
             <Image
               src={content.url}
               alt={content.title}
@@ -87,7 +94,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
         )}
 
         {content.type === "video" && (
-          <div className="relative aspect-video overflow-hidden rounded-lg border bg-muted">
+          <div className="relative aspect-video overflow-hidden rounded-xl border bg-muted">
             <iframe
               src={content.url}
               className="h-full w-full"
@@ -98,52 +105,52 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
         )}
       </CardContent>
 
-      <Separator />
-
-      <CardFooter className="flex flex-col space-y-4">
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="gap-2">
-              <Heart className="size-4" />
-              <span className="text-sm">J&apos;aime</span>
-            </Button>
-
-            <Button variant="ghost" size="sm" className="gap-2">
-              <MessageCircle className="size-4" />
-              <span className="text-sm">Commenter</span>
-            </Button>
-
-            <Button variant="ghost" size="sm" className="gap-2">
-              <Share2 className="size-4" />
-              <span className="text-sm">Partager</span>
-            </Button>
-          </div>
-
-          <Button variant="ghost" size="sm" className="gap-2">
-            <Bookmark className="size-4" />
-            <span className="text-sm">Sauvegarder</span>
+      {/* Reactions Footer */}
+      <CardFooter className="p-0">
+        <div className="grid grid-cols-3 divide-x divide-border w-full text-sm text-center">
+          <Button
+            variant="ghost"
+            className="py-3 h-auto rounded-none hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+          >
+            <Heart className="w-4 h-4 mr-2" />
+            <span>J&apos;aime</span>
+          </Button>
+          <Button
+            variant="ghost"
+            className="py-3 h-auto rounded-none hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 mr-2" />
+            <span>Commenter</span>
+          </Button>
+          <Button
+            variant="ghost"
+            className="py-3 h-auto rounded-none hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+          >
+            <Share2 className="w-4 h-4 mr-2" />
+            <span>Partager</span>
           </Button>
         </div>
-
-        {content.commentsSubset.length > 0 && (
-          <div className="max-w-lg">
-            <Separator />
-            <div className="space-y-3 w-full">
-              {content.commentsSubset.map((comment, index) => (
-                <Comment
-                  key={index}
-                  comment={{
-                    ...comment,
-                    _id: comment._id.toString(),
-                    author: comment.author.toString(),
-                    likes: comment.likes.map((like) => like.toString()),
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        )}
       </CardFooter>
+
+      {/* Comments Section */}
+      {content.commentsSubset.length > 0 && (
+        <div className="w-full">
+          <Separator className="my-0" />
+          <div className="p-6 space-y-3 w-full">
+            {content.commentsSubset.map((comment, index) => (
+              <Comment
+                key={index}
+                comment={{
+                  ...comment,
+                  _id: comment._id.toString(),
+                  author: comment.author.toString(),
+                  likes: comment.likes.map((like) => like.toString()),
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </Card>
   )
 }
