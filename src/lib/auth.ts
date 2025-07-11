@@ -19,6 +19,15 @@ export const auth = betterAuth({
       enabled: true,
     },
   },
+  user: {
+    modelName: "users",
+  },
+  session: {
+    modelName: "sessions",
+  },
+  verification: {
+    modelName: "verifications",
+  },
   trustedOrigins: ["http://localhost:3000", "https://onlyfits.vercel.app"],
 
   emailAndPassword: {
