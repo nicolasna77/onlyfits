@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button"
 import { addLike } from "@/services/Content"
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
-import { authClient } from "@/lib/auth-client"
 import { Heart } from "lucide-react"
 
 type Props = {
@@ -18,14 +17,16 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
   const [isLiked, setIsLiked] = useState(userLiked)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-  const { data: session } = authClient.useSession()
   const handleLike = async () => {
-    if (session === null) {
-      router.push("/auth/sign-in")
-    }
     try {
       setLoading(true)
       const res = await addLike(id)
+      if ("error" in res) {
+        if (res.error.code === 401) {
+          return router.push("/auth/sign-in")
+        }
+        return
+      }
       setIsLiked(!isLiked)
       setLikesCount(res.likes)
     } catch (error) {

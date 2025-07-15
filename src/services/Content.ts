@@ -58,13 +58,15 @@ const getLikes: (contentId: string) => Promise<{
   return { number_of_likes: content.number_of_likes, userLiked }
 }
 
-const addLike: (contentId: string) => Promise<{ likes: number }> = async (
+const addLike: (
   contentId: string,
-) => {
+) => Promise<
+  { likes: number } | { error: { message: string[]; code: number } }
+> = async (contentId: string) => {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  if (!session) throw new Error("User not authenticated", { cause: 401 })
+  if (!session) return { error: { message: ["Unauthorized"], code: 401 } }
 
   const creatorId = session.user.id
 
