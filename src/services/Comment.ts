@@ -14,10 +14,12 @@ type AddCommentResult =
   | { success: true; comment: any }
   | { error: { message: string[]; code: number } }
 
+// addComment("test", post._id, post.number_of_comments)
 const addComment: (
   text: string,
   contentId: string,
-) => Promise<AddCommentResult> = async (text, contentId) => {
+  commentsLength: number,
+) => Promise<AddCommentResult> = async (text, contentId, commentsLength) => {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
@@ -27,42 +29,42 @@ const addComment: (
 
   await dbConnect()
 
-  // get content
-  const content = await Content.findById(contentId)
+  const content = await Content.exists({ _id: contentId })
 
   if (!content) {
     return { error: { message: ["Content not found"], code: 404 } }
   }
 
   // If commentsSubset has not reached max_comments_allowed, add comment directly to commentsSubset
-  if (content.commentsSubset.length < MAX_COMMENTS_ALLOWED) {
+  if (commentsLength < MAX_COMMENTS_ALLOWED) {
     const newComment = {
       text,
       createdAt: new Date(),
       author: creatorId,
       likes: [],
     }
-    content.commentsSubset.push(newComment)
-    content.number_of_comments += 1
-    await content.save()
+    await Content.findByIdAndUpdate(contentId, {
+      $push: { commentsSubset: newComment },
+      $inc: { number_of_comments: 1 },
+    })
 
     return { success: true, comment: newComment }
-  } else {
-    // Otherwise, create a Comment document and add its _id to commentsOverflow
-    const commentDoc = await Comment.create({
-      text,
-      author: creatorId,
-      post: contentId,
-      createdAt: new Date(),
-      likes: [],
-      updatedAt: new Date(),
-    })
-    content.commentsOverflow.push(commentDoc._id)
-    content.number_of_comments += 1
-    await content.save()
-
-    return { success: true, comment: commentDoc }
   }
+  // Otherwise, create a Comment document and add its _id to commentsOverflow
+  const commentDoc = await Comment.create({
+    text,
+    author: creatorId,
+    post: contentId,
+    createdAt: new Date(),
+    likes: [],
+    updatedAt: new Date(),
+  })
+  await Content.findByIdAndUpdate(contentId, {
+    $push: { commentsOverflow: commentDoc._id },
+    $inc: { number_of_comments: 1 },
+  })
+
+  return { success: true, comment: commentDoc }
 }
 
 export { addComment }
