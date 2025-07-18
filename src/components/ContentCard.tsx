@@ -1,4 +1,7 @@
 import Comment from "@/components/Comment"
+import Likes from "@/components/Likes"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -8,17 +11,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Contents } from "@/models/Content"
 import { Users } from "@/models/User"
+import { getLikes } from "@/services/Content"
+import { Bookmark, Calendar, MessageCircle, Share2 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { FunctionComponent } from "react"
-import { MessageCircle, Bookmark, Share2, Calendar } from "lucide-react"
-import { getLikes } from "@/services/Content"
-import Likes from "@/components/Likes"
 
 type ContentCardProps = {
   content: Contents & { creator: Users }
@@ -132,6 +132,17 @@ const ContentCard: FunctionComponent<ContentCardProps> = async ({
           >
             <Share2 className="w-4 h-4 mr-2" />
             <span>Partager</span>
+          </Button>
+          {/* ici pour test, si nico ou sryo voit ca c'est à modif */}
+          <Button
+            asChild
+            variant="ghost"
+            className="py-3 h-auto rounded-none hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+          >
+            <Link href={`/post/${content.id}`}>
+              <Share2 className="w-4 h-4 mr-2" />
+              <span>Voir modal</span>
+            </Link>
           </Button>
         </div>
       </CardFooter>
