@@ -1,7 +1,14 @@
-import Comment from "@/models/Comment"
+import Comment, { Comments } from "@/models/Comment"
 import { Content } from "@/models/Content"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { MessageCircle, X, Calendar } from "lucide-react"
 import { NextPage } from "next"
 import { notFound } from "next/navigation"
+import Link from "next/link"
+import Image from "next/image"
 
 type PostPageProps = {
   params: { id: string }
@@ -22,48 +29,123 @@ const PostPage: NextPage<PostPageProps> = async ({ params }) => {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-2xl max-w-lg w-full mx-4 p-8 relative animate-in fade-in-0 slide-in-from-bottom-8">
-        {/* 
-          The close button with client-side navigation is removed because this is a server component.
-          The modal close/back navigation should be handled by a client component (e.g., Modal wrapper).
-        */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold mb-2">{post.title}</h1>
-          <p className="text-zinc-600 dark:text-zinc-300">{post.description}</p>
-        </div>
-        {post.commentsOverflow && post.commentsOverflow.length > 0 && (
-          <div>
-            <h2 className="text-lg font-semibold mb-2">Plus de commentaires</h2>
-            <ul className="space-y-3 max-h-60 overflow-y-auto pr-2">
-              {post.commentsOverflow.map((comment: any) => (
-                <li
-                  key={
-                    comment._id?.toString?.() ||
-                    comment.toString?.() ||
-                    Math.random()
-                  }
-                  className="bg-zinc-100 dark:bg-zinc-800 rounded p-3"
-                >
-                  {typeof comment === "object" && comment.text ? (
-                    <>
-                      <strong className="text-zinc-800 dark:text-zinc-100">
-                        {comment.author?.toString?.() || "Unknown"}:
-                      </strong>{" "}
-                      <span className="text-zinc-700 dark:text-zinc-300">
-                        {comment.text}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-zinc-500">
-                      Comment ID: {comment.toString?.() || String(comment)}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="relative max-w-2xl w-full mx-4 animate-in fade-in-0 slide-in-from-bottom-8 duration-300">
+        <Card className="bg-background border-border shadow-2xl">
+          <CardHeader className="relative pb-4">
+            <Link href="/" className="absolute right-4 top-4 z-10">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0 rounded-full hover:bg-muted"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </Link>
+
+            <div className="pr-12">
+              <div className="flex items-center gap-3 mb-3">
+                <Badge variant="secondary" className="text-xs">
+                  {post.type}
+                </Badge>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Calendar className="w-3 h-3" />
+                  {new Date(post.createdAt).toLocaleDateString("fr-FR", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </div>
+              </div>
+
+              <h1 className="text-2xl font-bold text-foreground mb-2 leading-tight">
+                {post.title}
+              </h1>
+
+              {post.description && (
+                <p className="text-muted-foreground text-base leading-relaxed">
+                  {post.description}
+                </p>
+              )}
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-6">
+            {post.url && (
+              <div className="relative aspect-video overflow-hidden rounded-lg border bg-muted">
+                {post.type === "image" && (
+                  <Image
+                    width={1000}
+                    height={1000}
+                    src={post.url}
+                    alt={post.title}
+                    className="object-cover w-full h-full transition-transform hover:scale-105"
+                  />
+                )}
+                {post.type === "video" && (
+                  <iframe
+                    src={post.url}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    title={post.title}
+                  />
+                )}
+              </div>
+            )}
+
+            {post.commentsOverflow && post.commentsOverflow.length > 0 && (
+              <>
+                <Separator />
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4 text-muted-foreground" />
+                    <h2 className="text-lg font-semibold text-foreground">
+                      Commentaires ({post.commentsOverflow.length})
+                    </h2>
+                  </div>
+
+                  <div className="space-y-3 max-h-80 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
+                    {post.commentsOverflow.map((comment: Comments) => (
+                      <Card
+                        key={
+                          comment._id?.toString?.() ||
+                          comment.toString?.() ||
+                          Math.random()
+                        }
+                        className="border-muted bg-muted/30"
+                      >
+                        <CardContent className="p-4">
+                          {typeof comment === "object" && comment.text ? (
+                            <div className="space-y-2">
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium text-foreground text-sm">
+                                  {comment.author?.toString?.() ||
+                                    "Utilisateur anonyme"}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  {new Date(
+                                    comment.createdAt,
+                                  ).toLocaleDateString("fr-FR")}
+                                </span>
+                              </div>
+                              <p className="text-muted-foreground text-sm leading-relaxed">
+                                {comment.text}
+                              </p>
+                            </div>
+                          ) : (
+                            <p className="text-xs text-muted-foreground italic">
+                              Commentaire indisponible
+                            </p>
+                          )}
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

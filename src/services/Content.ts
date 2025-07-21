@@ -58,7 +58,7 @@ const getContent = async (
     const postsBuild = posts
 
     posts = postsBuild.map((e) => {
-      return Object.assign(e, { isLiked: isLiked(e.likes) })
+      return Object.assign(e, { userLiked: isLiked(e.likes) })
     })
   }
 

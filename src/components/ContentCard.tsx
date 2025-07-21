@@ -20,7 +20,7 @@ import Link from "next/link"
 import { FunctionComponent } from "react"
 
 type ContentCardProps = {
-  content: Contents & { creator: Users }
+  content: Contents & { creator: Users; userLiked?: boolean; _id: string }
 }
 
 const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
@@ -112,7 +112,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
           <Likes
             id={content._id}
             number_of_likes={content.number_of_likes}
-            userLiked={content.userLiked}
+            userLiked={content.userLiked || false}
           />
           <Button
             variant="ghost"

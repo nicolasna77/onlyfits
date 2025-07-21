@@ -14,9 +14,10 @@ import { Separator } from "@/components/ui/separator"
 import dbConnect from "@/lib/dbConnect"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
-import User from "@/models/User"
+import { Contents } from "@/models/Content"
+import User, { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
-import { Calendar, Crown, Star, Users } from "lucide-react"
+import { Calendar, Crown, Star, Users2 } from "lucide-react"
 import { NextPage } from "next"
 import Image from "next/image"
 
@@ -39,7 +40,8 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
   const user = await User.findById(id)
 
-  const posts = await getContent(_filter, id)
+  const { posts: postsData } = await getContent(_filter, 20, 0, id)
+  const posts = JSON.parse(postsData)
 
   if (!id) return null
   if (!user) return <>User not found</>
@@ -99,7 +101,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Users className="size-4" />
+                        <Users2 className="size-4" />
                         <span>{posts.length} publications</span>
                       </div>
                     </div>
@@ -129,9 +131,17 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
               <Separator />
 
               <div className="space-y-6">
-                {posts.map((post) => (
-                  <ContentCard key={post._id} content={post} />
-                ))}
+                {posts.map(
+                  (
+                    post: Contents & {
+                      creator: Users
+                      userLiked?: boolean
+                      _id: string
+                    },
+                  ) => (
+                    <ContentCard key={post._id} content={post} />
+                  ),
+                )}
 
                 {posts.length === 0 && (
                   <Card className="border-dashed">
