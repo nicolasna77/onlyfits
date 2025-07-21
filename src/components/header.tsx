@@ -12,6 +12,7 @@ import Link from "next/link"
 import DropDownNav from "@/components/DropDownNav"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
+import ThemeSwitcher from "./switchTheme"
 
 export default async function Header() {
   const session = await auth.api.getSession({
@@ -42,6 +43,7 @@ export default async function Header() {
         </Link>
         <div className="hidden md:block absolute left-1/2 -translate-x-1/2"></div>
         <div className="flex items-center gap-5">
+          <ThemeSwitcher />
           <DropDownNav user={user} />
 
           <Sheet>

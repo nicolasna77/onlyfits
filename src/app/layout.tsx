@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import "./globals.css"
+import { ThemeProvider } from "../components/theme-provider"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,18 +29,25 @@ export default function RootLayout({
   modal: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="fr" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <NuqsAdapter>
-          <Header />
-          <div className="mt-16">
-            {modal}
-            {children}
-          </div>
-        </NuqsAdapter>
-        <Toaster />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NuqsAdapter>
+            <Header />
+            <div className="mt-16">
+              {modal}
+              {children}
+            </div>
+          </NuqsAdapter>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   )
