@@ -14,10 +14,10 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Contents } from "@/models/Content"
 import { Users } from "@/models/User"
+import { Bookmark, Calendar, MessageCircle, Share2 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { FunctionComponent } from "react"
-import { MessageCircle, Bookmark, Share2, Calendar } from "lucide-react"
 
 type ContentCardProps = {
   content: Contents & { creator: Users }
@@ -134,7 +134,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
             variant="ghost"
             className="py-3 h-auto rounded-none hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
           >
-            <Link href={`/post/${content.id}`}>
+            <Link href={`/post/${content._id}`}>
               <Share2 className="w-4 h-4 mr-2" />
               <span>Voir modal</span>
             </Link>
