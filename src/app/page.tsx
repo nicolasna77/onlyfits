@@ -1,9 +1,11 @@
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
-import InfiniteScroll from "@/components/InfiniteScroll"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import { Contents } from "@/models/Content"
+import { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
+import { auth } from "@/lib/auth"
+import { headers } from "next/headers"
 import { NextPage } from "next"
 
 type Props = {
@@ -29,6 +31,9 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
   console.log("_filter", _filter)
 
   const { posts } = await getContent(_filter, 5)
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
 
   const parsedPosts: Contents[] = JSON.parse(posts)
   console.log("parsedPosts", parsedPosts)
@@ -39,11 +44,20 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
         <FilterDropDown />
         <div className="flex flex-col gap-8">
           {parsedPosts.map((post) => (
-            <article key={post._id}>
-              <ContentCard content={post} />
+            <article key={post._id?.toString()}>
+              <ContentCard
+                content={
+                  post as unknown as Contents & {
+                    creator: Users
+                    userLiked?: boolean
+                    
+                    _id: string
+                  }
+                }
+                userSession={session}
+              />
             </article>
           ))}
-          <InfiniteScroll offset={parsedPosts.length}></InfiniteScroll>
         </div>
       </div>
     </main>

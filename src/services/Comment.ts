@@ -4,14 +4,14 @@ import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import { headers } from "next/headers"
 
-import Comment from "@/models/Comment"
+import Comment, { Comments } from "@/models/Comment"
 import { Content } from "@/models/Content"
 
 // todo: add this somewhere else... .config ? .env ? database ?
 const MAX_COMMENTS_ALLOWED = 5
 
 type AddCommentResult =
-  | { success: true; comment: any }
+  | { success: true; comment: Comments }
   | { error: { message: string[]; code: number } }
 
 // addComment("test", post._id, post.number_of_comments)

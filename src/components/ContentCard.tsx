@@ -1,3 +1,4 @@
+"use client"
 import Comment from "@/components/Comment"
 import Likes from "@/components/Likes"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -17,15 +18,25 @@ import { Users } from "@/models/User"
 import { Bookmark, Calendar, MessageCircle, Share2 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { FunctionComponent } from "react"
+import { FunctionComponent, useState } from "react"
+import CommentFrom from "./forms/CommentFrom"
 
 type ContentCardProps = {
   content: Contents & { creator: Users; userLiked?: boolean; _id: string }
+  userSession?: {
+    user: {
+      id: string
+      name: string
+    }
+  } | null
 }
 
-const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
+const ContentCard: FunctionComponent<ContentCardProps> = ({
+  content,
+  userSession,
+}) => {
+  const [showCommentForm, setShowCommentForm] = useState(false)
   const isUserPage = content.creator.name === undefined
-
   return (
     <Card className="w-full  mx-auto rounded-3xl border-zinc-200 dark:border-zinc-700 shadow-xl backdrop-blur-lg transition-all">
       {/* Header */}
@@ -117,6 +128,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
           <Button
             variant="ghost"
             className="py-3 h-auto rounded-none hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+            onClick={() => setShowCommentForm(!showCommentForm)}
           >
             <MessageCircle className="w-4 h-4 mr-2" />
             <span>Commenter</span>
@@ -124,23 +136,29 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
           <Button
             variant="ghost"
             className="py-3 h-auto rounded-none hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
-          >
-            <Share2 className="w-4 h-4 mr-2" />
-            <span>Partager</span>
-          </Button>
-          {/* ici pour test, si nico ou sryo voit ca c'est à modif */}
-          <Button
             asChild
-            variant="ghost"
-            className="py-3 h-auto rounded-none hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
           >
             <Link href={`/post/${content._id}`}>
               <Share2 className="w-4 h-4 mr-2" />
-              <span>Voir modal</span>
+              <span>Partager</span>
             </Link>
           </Button>
+          {/* ici pour test, si nico ou sryo voit ca c'est à modif */}
         </div>
       </CardFooter>
+
+      {/* Comment Form Section */}
+      {showCommentForm && (
+        <div className="w-full">
+          <Separator className="my-0" />
+          <CommentFrom
+            contentId={content._id}
+            commentsLength={content.number_of_comments}
+            userSession={userSession || null}
+            onClose={() => setShowCommentForm(false)}
+          />
+        </div>
+      )}
 
       {/* Comments Section */}
       {content.commentsSubset.length > 0 && (
