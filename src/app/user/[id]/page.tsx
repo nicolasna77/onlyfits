@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
@@ -19,7 +20,9 @@ import User, { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
 import { Calendar, Crown, Star, Users2 } from "lucide-react"
 import { NextPage } from "next"
+import { headers } from "next/headers"
 import Image from "next/image"
+import EditProfileDialog from "@/components/EditProfileDialog"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string }>
@@ -36,6 +39,10 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   const { filter } = await searchParamsCache.parse(searchParams)
   await dbConnect()
 
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+  console.log(session)
   const _filter = decodeFilter(filter)
 
   const user = await User.findById(id)
@@ -112,6 +119,11 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                       </p>
                     )}
                   </div>
+                  {session?.user?.id === user.id && (
+                    <div className="flex items-center gap-2">
+                      <EditProfileDialog currentUsername={user.name || ""} />
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
