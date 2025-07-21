@@ -1,8 +1,10 @@
 # TODO with dificulty (1⭐ 5⭐)
 
-filter system with nuqs ⭐
 cards should open like facebook and then if shared, opened in a new page (with nextjs tech) ⭐
-auth ⭐⭐
+à faire: onclickoutside de la modal
+
+<br>
+
 create content (bucket S3) ⭐⭐⭐
 stripe ⭐⭐
 cache ⭐⭐⭐

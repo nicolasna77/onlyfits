@@ -1,9 +1,9 @@
+import Header from "@/components/header"
 import { Toaster } from "@/components/ui/sonner"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import "./globals.css"
-import Header from "@/components/header"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,8 +22,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode
+  modal: React.ReactNode
 }>) {
   return (
     <html lang="en">
@@ -32,7 +34,10 @@ export default function RootLayout({
       >
         <NuqsAdapter>
           <Header />
-          <div className="mt-16">{children}</div>
+          <div className="mt-16">
+            {modal}
+            {children}
+          </div>
         </NuqsAdapter>
         <Toaster />
       </body>
