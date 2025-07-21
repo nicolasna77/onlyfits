@@ -86,27 +86,96 @@ const getLikes: (contentId: string) => Promise<{
 const addLike: (
   contentId: string,
 ) => Promise<
-  { likes: number } | { error: { message: string[]; code: number } }
+  | { likes: number; action: "liked" | "unliked" }
+  | { error: { message: string[]; code: number } }
 > = async (contentId: string) => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
-  if (!session) return { error: { message: ["Unauthorized"], code: 401 } }
+  try {
+    // Validation de l'authentification
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+    if (!session) {
+      return { error: { message: ["Non autorisé"], code: 401 } }
+    }
 
-  const creatorId = session.user.id
+    // Validation du contentId
+    if (!contentId || !Types.ObjectId.isValid(contentId)) {
+      return { error: { message: ["ID de contenu invalide"], code: 400 } }
+    }
 
-  await dbConnect()
-  const content = await Content.findById(contentId)
-  if (content.likes.includes(creatorId)) {
-    content.likes.splice(content.likes.indexOf(creatorId), 1)
-    content.number_of_likes -= 1
-    const res = await content.save()
-    return { likes: res.number_of_likes }
+    const userId = session.user.id
+    if (!Types.ObjectId.isValid(userId)) {
+      return { error: { message: ["ID utilisateur invalide"], code: 400 } }
+    }
+
+    await dbConnect()
+
+    // Vérifier que le contenu existe
+    const content = await Content.findById(contentId)
+    if (!content) {
+      return { error: { message: ["Contenu introuvable"], code: 404 } }
+    }
+
+    // Convertir l'userId en ObjectId pour la comparaison
+    const userObjectId = new Types.ObjectId(userId)
+
+    // Vérifier si l'utilisateur a déjà liké ce contenu
+    const hasLiked = content.likes.some(
+      (like: Types.ObjectId) => like.toString() === userId,
+    )
+
+    let updatedContent
+    let action: "liked" | "unliked"
+
+    if (hasLiked) {
+      // Retirer le like (opération atomique)
+      updatedContent = await Content.findByIdAndUpdate(
+        contentId,
+        {
+          $pull: { likes: userObjectId },
+          $inc: { number_of_likes: -1 },
+        },
+        { new: true },
+      )
+      action = "unliked"
+    } else {
+      // Ajouter le like (opération atomique)
+      updatedContent = await Content.findByIdAndUpdate(
+        contentId,
+        {
+          $addToSet: { likes: userObjectId }, // $addToSet évite les doublons
+          $inc: { number_of_likes: 1 },
+        },
+        { new: true },
+      )
+      action = "liked"
+    }
+
+    if (!updatedContent) {
+      return {
+        error: { message: ["Erreur lors de la mise à jour"], code: 500 },
+      }
+    }
+
+    return {
+      likes: updatedContent.number_of_likes,
+      action,
+    }
+  } catch (error) {
+    console.error("Erreur dans addLike:", error)
+
+    // Gestion spécifique des erreurs MongoDB
+    if (error instanceof Error) {
+      if (error.name === "CastError") {
+        return { error: { message: ["ID invalide"], code: 400 } }
+      }
+      if (error.name === "ValidationError") {
+        return { error: { message: ["Données invalides"], code: 400 } }
+      }
+    }
+
+    return { error: { message: ["Erreur interne du serveur"], code: 500 } }
   }
-  content.likes.push(creatorId)
-  content.number_of_likes += 1
-  const res = await content.save()
-  return { likes: res.number_of_likes }
 }
 
 export { getContent, getLikes, addLike }

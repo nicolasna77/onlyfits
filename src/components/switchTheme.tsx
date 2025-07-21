@@ -15,6 +15,7 @@ export default function ThemeSwitcher() {
         checked={theme === "dark"}
         onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
         aria-label="Toggle theme"
+        aria-checked={theme === "dark"}
       />
       <Moon className="size-4" />
     </div>

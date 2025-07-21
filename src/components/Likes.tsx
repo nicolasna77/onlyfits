@@ -2,9 +2,10 @@
 
 import { Button } from "@/components/ui/button"
 import { addLike } from "@/services/Content"
-import React, { useState } from "react"
+import React, { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Heart } from "lucide-react"
+import { toast } from "sonner"
 
 type Props = {
   number_of_likes: number
@@ -15,39 +16,61 @@ type Props = {
 const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
   const [likesCount, setLikesCount] = useState(number_of_likes)
   const [isLiked, setIsLiked] = useState(userLiked)
-  const [loading, setLoading] = useState(false)
+  const [isPending, startTransition] = useTransition()
   const router = useRouter()
+
   const handleLike = async () => {
-    try {
-      setLoading(true)
-      const res = await addLike(id)
-      if ("error" in res) {
-        if (res.error.code === 401) {
-          return router.push("/auth/sign-in")
+    if (isPending) return // Éviter les clics multiples
+
+    startTransition(async () => {
+      // Optimistic update - mise à jour immédiate de l'UI
+      const newIsLiked = !isLiked
+      const newLikesCount = newIsLiked ? likesCount + 1 : likesCount - 1
+
+      setIsLiked(newIsLiked)
+      setLikesCount(newLikesCount)
+
+      try {
+        const result = await addLike(id)
+
+        if ("error" in result) {
+          // Annuler l'optimistic update en cas d'erreur
+          setIsLiked(isLiked)
+          setLikesCount(likesCount)
+
+          if (result.error.code === 401) {
+            toast.error("Vous devez être connecté pour liker")
+            router.push("/auth/sign-in")
+            return
+          }
+
+          toast.error("Erreur lors du like")
+          return
         }
-        return
+
+        // Mettre à jour avec la valeur réelle du serveur
+        setLikesCount(result.likes)
+      } catch (error) {
+        // Annuler l'optimistic update en cas d'erreur réseau
+        setIsLiked(isLiked)
+        setLikesCount(likesCount)
+        console.error("Erreur lors du like:", error)
+        toast.error("Erreur de connexion")
       }
-      setIsLiked(!isLiked)
-      setLikesCount(res.likes)
-    } catch (error) {
-      console.error("Error liking content:", error)
-    } finally {
-      setLoading(false)
-    }
+    })
   }
-  console.log(isLiked)
 
   return (
     <Button
       onClick={handleLike}
-      disabled={loading}
+      disabled={isPending}
       variant="ghost"
-      className="py-3 h-auto rounded-none hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+      className="py-3 h-auto rounded-none hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors disabled:opacity-50"
     >
       {isLiked ? (
-        <Heart color="red" fill={"red"} className="w-4 h-4 mr-2" />
+        <Heart className="w-4 h-4 mr-2 text-red-500 fill-red-500 transition-colors" />
       ) : (
-        <Heart className="w-4 h-4 mr-2" />
+        <Heart className="w-4 h-4 mr-2 transition-colors" />
       )}
       <span>{likesCount}</span>
     </Button>

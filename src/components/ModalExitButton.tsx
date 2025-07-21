@@ -4,7 +4,9 @@ import { X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { FunctionComponent } from "react"
 
-interface ModalExitButtonProps {}
+interface ModalExitButtonProps {
+  onClick: () => void
+}
 
 const ModalExitButton: FunctionComponent<ModalExitButtonProps> = () => {
   const router = useRouter()
