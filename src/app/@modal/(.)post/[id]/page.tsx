@@ -1,14 +1,13 @@
-import Comment, { Comments } from "@/models/Comment"
-import { Content } from "@/models/Content"
+import ModalExitButton from "@/components/ModalExitButton"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { MessageCircle, X, Calendar } from "lucide-react"
+import Comment, { Comments } from "@/models/Comment"
+import { Content } from "@/models/Content"
+import { Calendar, MessageCircle } from "lucide-react"
 import { NextPage } from "next"
-import { notFound } from "next/navigation"
-import Link from "next/link"
 import Image from "next/image"
+import { notFound } from "next/navigation"
 
 type PostPageProps = {
   params: { id: string }
@@ -33,16 +32,7 @@ const PostPage: NextPage<PostPageProps> = async ({ params }) => {
       <div className="relative max-w-2xl w-full mx-4 animate-in fade-in-0 slide-in-from-bottom-8 duration-300">
         <Card className="bg-background border-border shadow-2xl">
           <CardHeader className="relative pb-4">
-            <Link href="/" className="absolute right-4 top-4 z-10">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0 rounded-full hover:bg-muted"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </Link>
-
+            <ModalExitButton />
             <div className="pr-12">
               <div className="flex items-center gap-3 mb-3">
                 <Badge variant="secondary" className="text-xs">
