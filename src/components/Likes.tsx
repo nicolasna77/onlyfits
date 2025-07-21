@@ -35,6 +35,7 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
       setLoading(false)
     }
   }
+  console.log(isLiked)
 
   return (
     <Button

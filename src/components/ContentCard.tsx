@@ -17,19 +17,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { FunctionComponent } from "react"
 import { MessageCircle, Bookmark, Share2, Calendar } from "lucide-react"
-import { getLikes } from "@/services/Content"
 import Likes from "@/components/Likes"
 
 type ContentCardProps = {
   content: Contents & { creator: Users }
 }
 
-const ContentCard: FunctionComponent<ContentCardProps> = async ({
-  content,
-}) => {
+const ContentCard: FunctionComponent<ContentCardProps> = ({ content }) => {
   const isUserPage = content.creator.name === undefined
-
-  const { number_of_likes, userLiked } = await getLikes(content.id)
 
   return (
     <Card className="w-full  mx-auto rounded-3xl border-zinc-200 dark:border-zinc-700 shadow-xl backdrop-blur-lg transition-all">
@@ -115,9 +110,9 @@ const ContentCard: FunctionComponent<ContentCardProps> = async ({
       <CardFooter className="p-0">
         <div className="grid grid-cols-3 divide-x divide-border w-full text-sm text-center">
           <Likes
-            id={content.id}
-            number_of_likes={number_of_likes}
-            userLiked={userLiked}
+            id={content._id}
+            number_of_likes={content.number_of_likes}
+            userLiked={content.userLiked}
           />
           <Button
             variant="ghost"

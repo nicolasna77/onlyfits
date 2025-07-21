@@ -1,6 +1,8 @@
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
+import InfiniteScroll from "@/components/InfiniteScroll"
 import { searchParamsCache } from "@/lib/searchParamsCache"
+import { Contents } from "@/models/Content"
 import { getContent } from "@/services/Content"
 import { NextPage } from "next"
 
@@ -26,18 +28,22 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
   const _filter = parseFilterValue(filter)
   console.log("_filter", _filter)
 
-  const posts = await getContent(_filter)
+  const { posts } = await getContent(_filter, 5)
+
+  const parsedPosts: Contents[] = JSON.parse(posts)
+  console.log("parsedPosts", parsedPosts)
 
   return (
     <main className="min-h-screen bg-gray-100">
       <div className="max-w-4xl flex flex-col gap-8 mx-auto py-8 px-4">
         <FilterDropDown />
         <div className="flex flex-col gap-8">
-          {posts.map((post) => (
+          {parsedPosts.map((post) => (
             <article key={post._id}>
               <ContentCard content={post} />
             </article>
           ))}
+          <InfiniteScroll offset={parsedPosts.length}></InfiniteScroll>
         </div>
       </div>
     </main>
