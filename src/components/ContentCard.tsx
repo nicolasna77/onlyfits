@@ -18,7 +18,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { FunctionComponent } from "react"
 import { MessageCircle, Bookmark, Share2, Calendar } from "lucide-react"
-import Likes from "@/components/Likes"
 
 type ContentCardProps = {
   content: Contents & { creator: Users }
