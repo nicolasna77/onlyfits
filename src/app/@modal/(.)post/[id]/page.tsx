@@ -10,7 +10,7 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 
 type PostPageProps = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 const PostPage: NextPage<PostPageProps> = async ({ params }) => {

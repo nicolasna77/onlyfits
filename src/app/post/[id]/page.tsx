@@ -18,7 +18,7 @@ import Link from "next/link"
 import Image from "next/image"
 
 interface PostTestProps {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 const PostPage: NextPage<PostTestProps> = async ({ params }) => {
