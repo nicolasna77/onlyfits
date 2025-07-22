@@ -62,7 +62,7 @@ const DropDownNav: FunctionComponent<Props> = ({ user }) => {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={`user/${user.id}`} className="flex items-center gap-2">
+          <Link href={`/user/${user.id}`} className="flex items-center gap-2">
             <User className="size-4" />
             <span>Mon profil</span>
           </Link>
