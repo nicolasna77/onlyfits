@@ -7,7 +7,7 @@ import { getContent } from "@/services/Content"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { NextPage } from "next"
-import CreatePostForm from "@/components/forms/createPost"
+import CreatePostForm from "@/components/forms/createPostForm"
 
 type Props = {
   searchParams: Promise<{
