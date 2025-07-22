@@ -7,6 +7,7 @@ import { getContent } from "@/services/Content"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { NextPage } from "next"
+import CreatePostForm from "@/components/forms/createPostForm"
 
 type Props = {
   searchParams: Promise<{
@@ -39,9 +40,10 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
   console.log("parsedPosts", parsedPosts)
 
   return (
-    <main className="min-h-screen bg-gray-100">
+    <main className="min-h-screen ">
       <div className="max-w-4xl flex flex-col gap-8 mx-auto py-8 px-4">
         <FilterDropDown />
+        {session && <CreatePostForm />}
         <div className="flex flex-col gap-8">
           {parsedPosts.map((post) => (
             <article key={post._id?.toString()}>
@@ -50,7 +52,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
                   post as unknown as Contents & {
                     creator: Users
                     userLiked?: boolean
-                    
+
                     _id: string
                   }
                 }

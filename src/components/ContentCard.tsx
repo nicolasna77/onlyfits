@@ -88,9 +88,12 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           <h2 className="text-xl font-semibold leading-tight">
             {content.title}
           </h2>
-          <p className="text-muted-foreground text-base leading-relaxed">
-            {content.description}
-          </p>
+          {content.description && (
+            <div
+              className="text-muted-foreground text-base leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: content.description }}
+            />
+          )}
         </div>
 
         {content.type === "image" && (

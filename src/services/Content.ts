@@ -178,4 +178,91 @@ const addLike: (
   }
 }
 
-export { getContent, getLikes, addLike }
+const addContent = async (data: {
+  title: string
+  description?: string
+  type: "text" | "video" | "image" | "pdf"
+  url: string
+  thumbnail?: string
+  isPublic: boolean
+  program_id?: string
+}) => {
+  try {
+    // Validation de l'authentification
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+    if (!session) {
+      return { error: { message: ["Non autorisé"], code: 401 } }
+    }
+
+    // Validation des données
+    if (!data.title?.trim()) {
+      return { error: { message: ["Le titre est requis"], code: 400 } }
+    }
+    if (!data.url?.trim()) {
+      return { error: { message: ["L'URL est requise"], code: 400 } }
+    }
+    if (!["text", "video", "image", "pdf"].includes(data.type)) {
+      return { error: { message: ["Type de contenu invalide"], code: 400 } }
+    }
+
+    // Validation du program_id s'il est fourni
+    if (data.program_id && !Types.ObjectId.isValid(data.program_id)) {
+      return { error: { message: ["ID de programme invalide"], code: 400 } }
+    }
+
+    await dbConnect()
+
+    // Créer le nouveau contenu
+    const newContent = new Content({
+      creator: new Types.ObjectId(session.user.id),
+      title: data.title.trim(),
+      description: data.description?.trim() || undefined,
+      type: data.type,
+      url: data.url.trim(),
+      thumbnail: data.thumbnail?.trim() || undefined,
+      isPublic: data.isPublic,
+      program_id: data.program_id
+        ? new Types.ObjectId(data.program_id)
+        : undefined,
+      commentsSubset: [],
+      commentsOverflow: [],
+      number_of_comments: 0,
+      number_of_likes: 0,
+      likes: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+
+    const savedContent = await newContent.save()
+
+    // Populer le créateur pour retourner les données complètes
+    const populatedContent = await Content.findById(savedContent._id).populate({
+      path: "creator",
+      model: User,
+    })
+
+    return {
+      success: true,
+      content: populatedContent,
+      message: "Contenu créé avec succès",
+    }
+  } catch (error) {
+    console.error("Erreur dans addContent:", error)
+
+    // Gestion spécifique des erreurs MongoDB
+    if (error instanceof Error) {
+      if (error.name === "ValidationError") {
+        return { error: { message: ["Données invalides"], code: 400 } }
+      }
+      if (error.name === "CastError") {
+        return { error: { message: ["Format de données invalide"], code: 400 } }
+      }
+    }
+
+    return { error: { message: ["Erreur interne du serveur"], code: 500 } }
+  }
+}
+
+export { getContent, getLikes, addLike, addContent }
