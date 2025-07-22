@@ -1,21 +1,43 @@
 "use client"
 
-import React from "react"
+import React, { useState, useEffect } from "react"
 import { Moon, Sun } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "next-themes"
 
 export default function ThemeSwitcher() {
-  const { setTheme, theme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  const { setTheme, resolvedTheme } = useTheme()
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) {
+    // Rendu neutre côté serveur pour éviter l'erreur d'hydration
+    return (
+      <div className="flex items-center space-x-3">
+        <Sun className="size-4" />
+        <Switch
+          checked={false}
+          onCheckedChange={() => {}}
+          aria-label="Toggle theme"
+          disabled
+        />
+        <Moon className="size-4" />
+      </div>
+    )
+  }
+
+  const isDark = resolvedTheme === "dark"
 
   return (
     <div className="flex items-center space-x-3">
       <Sun className="size-4" />
       <Switch
-        checked={theme === "dark"}
+        checked={isDark}
         onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
         aria-label="Toggle theme"
-        aria-checked={theme === "dark"}
       />
       <Moon className="size-4" />
     </div>

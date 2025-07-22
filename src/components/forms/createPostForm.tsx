@@ -48,6 +48,7 @@ import {
   X,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 
 const formSchema = z.object({
   title: z
@@ -336,7 +337,9 @@ export default function CreatePostForm({ onSuccess }: CreatePostFormProps) {
                 <div className="grid grid-cols-2 gap-2 mt-4">
                   {selectedImages.map((image, index) => (
                     <div key={index} className="relative group">
-                      <img
+                      <Image
+                        width={100}
+                        height={100}
                         src={image || "/placeholder.svg"}
                         alt={`Image ${index + 1}`}
                         className="w-full h-32 object-cover rounded-lg"

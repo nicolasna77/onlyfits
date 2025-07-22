@@ -33,21 +33,21 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <NuqsAdapter>
+        <NuqsAdapter>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem
+            disableTransitionOnChange
+          >
             <Header />
             <div className="mt-16">
               {modal}
               {children}
             </div>
-          </NuqsAdapter>
-          <Toaster />
-        </ThemeProvider>
+          </ThemeProvider>
+        </NuqsAdapter>
+        <Toaster />
       </body>
     </html>
   )
