@@ -8,14 +8,65 @@ export interface Users extends mongoose.Document {
   bio: string
   bannerImage: string
   emailVerified: boolean
-  stripeCustomerId: string
+  stripeCustomerId?: string
   stripeAccountId: string
-  subscriptionPrice: number
+  subscriptionPlans: {
+    fan: {
+      enabled: boolean
+      price: number
+      title: string
+      description: string
+      features: string[]
+    }
+    supporter: {
+      enabled: boolean
+      price: number
+      title: string
+      description: string
+      features: string[]
+    }
+    vip: {
+      enabled: boolean
+      price: number
+      title: string
+      description: string
+      features: string[]
+    }
+  }
   subscribers: mongoose.Types.ObjectId[]
   subscriptions: mongoose.Types.ObjectId[]
   createdAt: Date
   updatedAt: Date
 }
+
+const SubscriptionPlanSchema = new mongoose.Schema(
+  {
+    enabled: {
+      type: Boolean,
+      default: false,
+    },
+    price: {
+      type: Number,
+      min: 1,
+      max: 100,
+    },
+    title: {
+      type: String,
+      maxlength: 50,
+    },
+    description: {
+      type: String,
+      maxlength: 200,
+    },
+    features: [
+      {
+        type: String,
+        maxlength: 100,
+      },
+    ],
+  },
+  { _id: false },
+)
 
 const UserSchema = new mongoose.Schema<Users>({
   email: {
@@ -29,22 +80,69 @@ const UserSchema = new mongoose.Schema<Users>({
   },
   role: {
     type: String,
-    enum: ["user", "admin"],
-    default: "user",
+    enum: ["USER", "ADMIN"],
+    default: "USER",
   },
-  profileImage: String,
-  bio: String,
-  bannerImage: String,
+  profileImage: {
+    type: String,
+    default: "",
+  },
+  bio: {
+    type: String,
+    default: "",
+  },
+  bannerImage: {
+    type: String,
+    default: "",
+  },
   emailVerified: {
     type: Boolean,
     default: false,
   },
-  stripeCustomerId: String,
-  stripeAccountId: String,
-  subscriptionPrice: {
-    type: Number,
-    min: 5,
-    max: 15,
+  stripeCustomerId: {
+    type: String,
+    sparse: true,
+  },
+  stripeAccountId: {
+    type: String,
+    default: "",
+  },
+  subscriptionPlans: {
+    fan: {
+      type: SubscriptionPlanSchema,
+      default: {
+        enabled: false,
+        price: 5,
+        title: "Fan",
+        description: "Soutenez mon contenu",
+        features: ["Contenu exclusif", "Badge Fan"],
+      },
+    },
+    supporter: {
+      type: SubscriptionPlanSchema,
+      default: {
+        enabled: false,
+        price: 15,
+        title: "Supporter",
+        description: "Accès privilégié",
+        features: ["Contenu exclusif", "Messages privés", "Badge Supporter"],
+      },
+    },
+    vip: {
+      type: SubscriptionPlanSchema,
+      default: {
+        enabled: false,
+        price: 30,
+        title: "VIP",
+        description: "Expérience premium",
+        features: [
+          "Contenu exclusif",
+          "Messages privés",
+          "Streams privés",
+          "Badge VIP",
+        ],
+      },
+    },
   },
   subscribers: [
     {
@@ -68,4 +166,12 @@ const UserSchema = new mongoose.Schema<Users>({
   },
 })
 
-export default mongoose.models.User || mongoose.model<Users>("User", UserSchema)
+// Middleware pour mettre à jour automatiquement updatedAt
+UserSchema.pre("save", function (next) {
+  this.updatedAt = new Date()
+  next()
+})
+
+const User = mongoose.models.User || mongoose.model<Users>("User", UserSchema)
+
+export default User

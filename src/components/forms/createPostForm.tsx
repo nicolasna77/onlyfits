@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/Textarea"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Form,
   FormControl,
@@ -195,12 +195,12 @@ export default function CreatePostForm({ onSuccess }: CreatePostFormProps) {
   // Sync audience with isPublic
   useEffect(() => {
     form.setValue("isPublic", audience === "public")
-  }, [audience, form])
+  }, [audience])
 
   // Sync postContent with description
   useEffect(() => {
     form.setValue("description", postContent)
-  }, [postContent, form])
+  }, [postContent])
 
   async function onSubmit(data: FormValues) {
     console.log("🚀 Données du formulaire:", data)

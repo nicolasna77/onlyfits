@@ -1,51 +1,90 @@
-import mongoose from "mongoose"
+import mongoose, { Schema, Document, Types } from "mongoose"
 
-export interface Subscriptions extends mongoose.Document {
-  subscriber: mongoose.Types.ObjectId
-  creator: mongoose.Types.ObjectId
-  stripeSubscriptionId: string
-  status: "active" | "canceled" | "past_due"
-  currentPeriodEnd: Date
+export interface Subscriptions extends Document {
+  _id: Types.ObjectId
+  plan: string
+  referenceId: string
+  stripeCustomerId?: string
+  stripeSubscriptionId?: string
+  status:
+    | "active"
+    | "canceled"
+    | "trialing"
+    | "past_due"
+    | "incomplete"
+    | "unpaid"
+  periodStart?: Date
+  periodEnd?: Date
+  cancelAtPeriodEnd?: boolean
+  seats?: number
+  trialStart?: Date
+  trialEnd?: Date
   createdAt: Date
   updatedAt: Date
 }
 
-const subscriptionSchema = new mongoose.Schema({
-  subscriber: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
+const subscriptionSchema = new Schema<Subscriptions>(
+  {
+    plan: {
+      type: String,
+      required: true,
+    },
+    referenceId: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    stripeCustomerId: {
+      type: String,
+    },
+    stripeSubscriptionId: {
+      type: String,
+    },
+    status: {
+      type: String,
+      enum: [
+        "active",
+        "canceled",
+        "trialing",
+        "past_due",
+        "incomplete",
+        "unpaid",
+      ],
+      required: true,
+      default: "active",
+    },
+    periodStart: {
+      type: Date,
+    },
+    periodEnd: {
+      type: Date,
+    },
+    cancelAtPeriodEnd: {
+      type: Boolean,
+      default: false,
+    },
+    seats: {
+      type: Number,
+      min: 1,
+    },
+    trialStart: {
+      type: Date,
+    },
+    trialEnd: {
+      type: Date,
+    },
   },
-  creator: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
+  {
+    timestamps: true,
   },
-  stripeSubscriptionId: {
-    type: String,
-    required: true,
-  },
-  status: {
-    type: String,
-    enum: ["active", "canceled", "past_due"],
-    default: "active",
-  },
-  currentPeriodEnd: {
-    type: Date,
-    required: true,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-  updatedAt: {
-    type: Date,
-    default: Date.now,
-  },
-})
+)
 
-subscriptionSchema.index({ subscriber: 1, creator: 1 }, { unique: true })
+// Index pour optimiser les requêtes
+subscriptionSchema.index({ referenceId: 1, status: 1 })
+subscriptionSchema.index({ stripeSubscriptionId: 1 })
 
-export const Subscription =
+const Subscription =
   mongoose.models.Subscription ||
-  mongoose.model("Subscription", subscriptionSchema)
+  mongoose.model<Subscriptions>("Subscription", subscriptionSchema)
+
+export default Subscription

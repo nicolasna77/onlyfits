@@ -1,28 +1,30 @@
-import ContentCard from "@/components/ContentCard"
-import FilterDropDown from "@/components/FilterDropDown"
+// import ContentCard from "@/components/ContentCard"
+// import FilterDropDown from "@/components/FilterDropDown"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
+// import { Contents } from "@/models/Content"
 import { Contents } from "@/models/Content"
 import User, { Users } from "@/models/User"
+// import { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
-import { Calendar, Crown, Star, Users2 } from "lucide-react"
+import { getPlansByCreator } from "@/services/Plan"
+import { Calendar, Crown, Users2 } from "lucide-react"
 import { NextPage } from "next"
 import { headers } from "next/headers"
 import Image from "next/image"
 import EditProfileDialog from "@/components/EditProfileDialog"
+import FilterDropDown from "@/components/FilterDropDown"
+import ContentCard from "@/components/ContentCard"
+import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
+import CreatorPlansDisplay from "@/components/CreatorPlansDisplay"
+import ProfileStatistique from "@/components/ProfileStatistique"
+import CreatePostForm from "@/components/forms/createPostForm"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string }>
@@ -42,13 +44,45 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  console.log(session)
   const _filter = decodeFilter(filter)
-
   const user = await User.findById(id)
 
   const { posts: postsData } = await getContent(_filter, 20, 0, id)
   const posts = JSON.parse(postsData)
+
+  // Récupérer les plans du créateur
+  let creatorPlans = []
+  if (session?.user?.id !== user.id) {
+    const plansResult = await getPlansByCreator(user.id)
+    if (plansResult.success) {
+      creatorPlans = (plansResult.plans || [])
+        .filter(
+          (plan: Record<string, unknown>) =>
+            (plan.isActive as boolean) === true,
+        )
+        .map((plan: Record<string, unknown>) => ({
+          id: String(plan._id),
+          plan: String(
+            (plan.metadata as Record<string, unknown>)?.planType || plan.name,
+          ),
+          status: "active",
+          seats: Number((plan.limits as Record<string, unknown>)?.seats) || 1,
+          metadata: {
+            price: (plan.metadata as Record<string, unknown>)?.price as string,
+            description: (plan.metadata as Record<string, unknown>)
+              ?.description as string,
+            hasTrial: (
+              plan.freeTrial as Record<string, unknown>
+            )?.enabled?.toString(),
+            trialDays: (
+              plan.freeTrial as Record<string, unknown>
+            )?.days?.toString(),
+            features: (plan.metadata as Record<string, unknown>)
+              ?.features as string,
+          },
+        }))
+    }
+  }
 
   if (!id) return null
   if (!user) return <>User not found</>
@@ -127,7 +161,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                 </div>
               </CardContent>
             </Card>
-
+            {session?.user?.id === user.id && <CreatePostForm />}
             {/* Filter and content */}
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -176,72 +210,15 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
           {/* Sidebar */}
           <div className="space-y-6">
-            {/* Subscription card */}
-            <Card className="sticky top-20">
-              <CardHeader className="text-center pb-4">
-                <CardTitle className="flex items-center justify-center gap-2">
-                  <Crown className="size-5" />
-                  Abonnement
-                </CardTitle>
-                <CardDescription>
-                  Accédez à tout le contenu exclusif
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-primary">
-                    {user.subscriptionPrice
-                      ? `$${user.subscriptionPrice}`
-                      : "Gratuit"}
-                  </div>
-                  <div className="text-sm text-muted-foreground">
-                    {user.subscriptionPrice ? "/mois" : "Accès de base"}
-                  </div>
-                </div>
-
-                <Button className="w-full" size="lg">
-                  {user.subscriptionPrice ? "S&apos;abonner" : "Suivre"}
-                </Button>
-
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Star className="size-4" />
-                    <span>Contenu exclusif</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Star className="size-4" />
-                    <span>Accès prioritaire</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Star className="size-4" />
-                    <span>Support direct</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            {session?.user?.id === user.id ? (
+              <SubscriptionPlansManager userId={user.id} isOwnProfile={true} />
+            ) : (
+              <CreatorPlansDisplay initialPlans={creatorPlans} />
+            )}
 
             {/* Stats card */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Statistiques</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <div className="text-2xl font-bold text-primary">
-                      {posts.length}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      Publications
-                    </div>
-                  </div>
-                  <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <div className="text-2xl font-bold text-primary">0</div>
-                    <div className="text-xs text-muted-foreground">Abonnés</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+
+            <ProfileStatistique posts={posts} />
           </div>
         </div>
       </div>

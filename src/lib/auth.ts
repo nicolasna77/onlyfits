@@ -5,11 +5,17 @@ import { nextCookies } from "better-auth/next-js"
 import { admin } from "better-auth/plugins"
 import { resend } from "./resend"
 import { ResetPasswordEmail } from "@/emails/reset-password"
+import Stripe from "stripe"
+import { stripe } from "@better-auth/stripe"
 
 const client = await dbConnect()
 if (!client.connection.db) {
   throw new Error("Database connection not established")
 }
+
+const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: "2025-06-30.basil",
+})
 
 export const auth = betterAuth({
   database: mongodbAdapter(client.connection.db),
@@ -56,7 +62,32 @@ export const auth = betterAuth({
     admin({
       adminRoles: ["ADMIN"],
     }),
+    stripe({
+      stripeClient,
+      stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
+      createCustomerOnSignUp: true,
+      subscription: {
+        enabled: true,
+        plans: async () => {
+          const plans = await client.connection.db
+            ?.collection("plans")
+            .find({ isActive: true })
+            .toArray()
+          if (!plans) return []
+
+          return plans.map((plan) => ({
+            name: plan.name,
+            priceId: plan.priceId,
+            lookupKey: plan.lookupKey,
+            limits: plan.limits || {},
+            freeTrial: plan.freeTrial,
+            metadata: plan.metadata,
+          }))
+        },
+      },
+    }),
     nextCookies(),
   ],
 })
+
 export type Session = typeof auth.$Infer.Session

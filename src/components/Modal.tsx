@@ -1,4 +1,4 @@
-"use cllient"
+"use client"
 import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/dialog"
 import { useRouter } from "next/navigation"
 import { FunctionComponent } from "react"

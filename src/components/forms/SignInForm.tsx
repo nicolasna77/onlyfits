@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { useState } from "react"
 import { AlertCircle, Loader2 } from "lucide-react"
-import { signIn } from "@/lib/auth-client"
+import { authClient } from "@/lib/auth-client"
 import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -61,7 +61,7 @@ export default function SignIn() {
   async function onSubmit(data: FormValues) {
     try {
       setLoading(true)
-      await signIn.email(
+      await authClient.signIn.email(
         {
           email: data.email,
           password: data.password,

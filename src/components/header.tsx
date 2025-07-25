@@ -10,24 +10,10 @@ import Image from "next/image"
 import Link from "next/link"
 
 import DropDownNav from "@/components/DropDownNav"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
-import ThemeSwitcher from "./switchTheme"
+
+import ThemeSwitcher from "./SwitchTheme"
 
 export default async function Header() {
-  const session = await auth.api.getSession({
-    headers: await headers(), // you need to pass the headers object.
-  })
-
-  const user = session
-    ? {
-        id: session.user.id,
-        email: session.user.email,
-        image: session.user.image,
-        name: session.user.name,
-      }
-    : null
-
   return (
     <header className="fixed bg-background border-b border-border top-0 inset-x-0 z-50">
       <nav className="mx-auto max-w-screen-3xl px-4 flex items-center justify-between h-16">
@@ -44,7 +30,7 @@ export default async function Header() {
         <div className="hidden md:block absolute left-1/2 -translate-x-1/2"></div>
         <div className="flex items-center gap-5">
           <ThemeSwitcher />
-          <DropDownNav user={user} />
+          <DropDownNav />
 
           <Sheet>
             <SheetTrigger asChild>
