@@ -42,8 +42,8 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
   return (
     <main className="min-h-screen ">
       <div className="max-w-4xl flex flex-col gap-8 mx-auto py-8 px-4">
-        <FilterDropDown />
         {session && <CreatePostForm />}
+        <FilterDropDown />
         <div className="flex flex-col gap-8">
           {parsedPosts.map((post) => (
             <article key={post._id?.toString()}>
