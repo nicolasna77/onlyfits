@@ -12,6 +12,8 @@ about me ⭐⭐
 admin backoffice (report system / delete post) ⭐⭐
 smtp ⭐⭐
 
+- create error constants file ⭐
+
 comments should:
 
 - when added, be added in the overflow.
