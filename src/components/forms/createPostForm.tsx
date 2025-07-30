@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, Suspense } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -80,7 +80,7 @@ type CreatePostFormProps = {
   onSuccess?: () => void
 }
 
-export default function CreatePostForm({ onSuccess }: CreatePostFormProps) {
+function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
   const [loading, setLoading] = useState(false)
   const [showUrlDialog, setShowUrlDialog] = useState(false)
   const [urlInput, setUrlInput] = useState("")
@@ -498,6 +498,8 @@ export default function CreatePostForm({ onSuccess }: CreatePostFormProps) {
               >
                 {postContent.length}/{maxCharacters}
               </span>
+            </div>
+            <div>
               <Button
                 type="submit"
                 disabled={
@@ -524,5 +526,13 @@ export default function CreatePostForm({ onSuccess }: CreatePostFormProps) {
         className="hidden"
       />
     </Card>
+  )
+}
+
+export default function CreatePostForm({ onSuccess }: CreatePostFormProps) {
+  return (
+    <Suspense fallback={<div>Chargement...</div>}>
+      <CreatePostFormContent onSuccess={onSuccess} />
+    </Suspense>
   )
 }

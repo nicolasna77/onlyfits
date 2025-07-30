@@ -227,9 +227,9 @@ export default function SubscriptionPlansManager({
           </CardContent>
         </Card>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex  gap-4">
           {plans.map((plan) => (
-            <Card key={plan.id} className="relative">
+            <Card key={plan.id} className="relative flex-1">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Send, LogIn } from "lucide-react"
 import { addComment } from "@/services/Comment"
+import { authClient } from "@/lib/auth-client"
 
 type CommentFromProps = {
   contentId: string
@@ -30,6 +31,7 @@ const CommentFrom = ({
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string>("")
   const router = useRouter()
+  const { data: session } = authClient.useSession()
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -62,7 +64,7 @@ const CommentFrom = ({
     router.push("/auth/sign-in")
   }
 
-  if (!userSession) {
+  if (!session) {
     return (
       <div className="p-4 border-t border-border">
         <Button
@@ -83,7 +85,7 @@ const CommentFrom = ({
         <div className="flex items-start gap-3">
           <Avatar className="w-8 h-8">
             <AvatarFallback className="bg-primary/10 text-primary text-xs">
-              {userSession.user.name?.charAt(0) || "?"}
+              {session.user.name?.charAt(0) || "?"}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 space-y-2">
