@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Send, LogIn } from "lucide-react"
 import { addComment } from "@/services/Comment"
 import { authClient } from "@/lib/auth-client"
+import { Textarea } from "../ui/textarea"
 
 type CommentFromProps = {
   contentId: string
