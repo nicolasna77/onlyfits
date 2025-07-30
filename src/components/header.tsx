@@ -10,8 +10,7 @@ import Image from "next/image"
 import Link from "next/link"
 
 import DropDownNav from "@/components/DropDownNav"
-
-import ThemeSwitcher from "./SwitchTheme"
+import ThemeSwitcher from "@/components/switchTheme"
 
 export default async function Header() {
   return (
