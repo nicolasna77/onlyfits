@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { NextPage } from "next"
 import CreatePostForm from "@/components/forms/createPostForm"
+import InfiniteScroll from "@/components/InfiniteScroll"
 
 type Props = {
   searchParams: Promise<{
@@ -60,6 +61,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
               />
             </article>
           ))}
+          <InfiniteScroll offset={parsedPosts.length} />
         </div>
       </div>
     </main>
