@@ -11,7 +11,7 @@ type ChatRoomProps = {
 
 const ChatRoom: FunctionComponent<ChatRoomProps> = ({ chatId }) => {
   const ablyClient = new Ably.Realtime({
-    authUrl: `${window.location.origin}/api/AblyToken`,
+    authUrl: `${process.env.BETTER_AUTH_URL || "http://localhost:3000"}/api/AblyToken`,
   })
   const chatClient = new ChatClient(ablyClient)
 
