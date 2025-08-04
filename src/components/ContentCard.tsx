@@ -29,11 +29,15 @@ type ContentCardProps = {
       name: string
     }
   } | null
+  dict: {
+    share: string
+  }
 }
 
 const ContentCard: FunctionComponent<ContentCardProps> = ({
   content,
   userSession,
+  dict,
 }) => {
   const [showCommentForm, setShowCommentForm] = useState(false)
   const isUserPage = content.creator.name === undefined
@@ -143,7 +147,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           >
             <Link href={`/post/${content._id}`}>
               <Share2 className="w-4 h-4 mr-2" />
-              <span>Partager</span>
+              <span>{dict.share}</span>
             </Link>
           </Button>
           {/* ici pour test, si nico ou sryo voit ca c'est à modif */}

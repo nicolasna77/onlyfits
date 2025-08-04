@@ -1,20 +1,27 @@
 import { NextRequest, NextResponse } from "next/server"
-import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
+
+const locales = ["en", "fr"]
+const defaultLocale = "fr"
+
+function getLocale(request: NextRequest): string {
+  const acceptLang = request.headers.get("accept-language")
+  const preferred = acceptLang?.split(",")?.[0]?.split("-")?.[0]
+  return locales.includes(preferred || "") ? preferred! : defaultLocale
+}
 
 export async function middleware(request: NextRequest) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
+  const { pathname } = request.nextUrl
+  const pathnameHasLocale = locales.some(
+    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
+  )
 
-  if (!session) {
-    return NextResponse.redirect(new URL("/sign-in", request.url))
-  }
+  if (pathnameHasLocale) return
 
-  return NextResponse.next()
+  const locale = getLocale(request)
+  request.nextUrl.pathname = `/${locale}${pathname}`
+  return NextResponse.redirect(request.nextUrl)
 }
 
 export const config = {
-  runtime: "nodejs",
-  matcher: ["/dashboard"], // Apply middleware to specific routes
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api).*)"],
 }

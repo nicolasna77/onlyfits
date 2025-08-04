@@ -9,11 +9,15 @@ import { headers } from "next/headers"
 import { NextPage } from "next"
 import CreatePostForm from "@/components/forms/createPostForm"
 import InfiniteScroll from "@/components/InfiniteScroll"
+import { Lang } from "@/types/i18n"
+import { getDictionary } from "@/lib/dictionaries"
 
 type Props = {
   searchParams: Promise<{
     filter: string
+    lang: Lang
   }>
+  params: Promise<{ lang: Lang }>
 }
 const parseFilterValue = (filterValue: string): string[] | "all" => {
   if (filterValue === "all") {
@@ -26,8 +30,14 @@ const parseFilterValue = (filterValue: string): string[] | "all" => {
   return filterItems
 }
 
-const Home: NextPage<Props> = async ({ searchParams }) => {
+const Home: NextPage<Props> = async ({ searchParams, params }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
+
+  const { lang } = await params
+
+  const dict = await getDictionary(lang)
+
+  console.log(dict)
 
   const _filter = parseFilterValue(filter)
   console.log("_filter", _filter)
@@ -58,6 +68,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
                   }
                 }
                 userSession={session}
+                dict={dict.posts}
               />
             </article>
           ))}
