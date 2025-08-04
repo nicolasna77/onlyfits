@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 
-const locales = ["en", "fr"]
+const locales = ["fr", "en"]
 const defaultLocale = "fr"
 
 function getLocale(request: NextRequest): string {
   const acceptLang = request.headers.get("accept-language")
   const preferred = acceptLang?.split(",")?.[0]?.split("-")?.[0]
+
   return locales.includes(preferred || "") ? preferred! : defaultLocale
 }
 

@@ -37,10 +37,7 @@ const Home: NextPage<Props> = async ({ searchParams, params }) => {
 
   const dict = await getDictionary(lang)
 
-  console.log(dict)
-
   const _filter = parseFilterValue(filter)
-  console.log("_filter", _filter)
 
   const { posts } = await getContent(_filter, 5)
   const session = await auth.api.getSession({
@@ -48,7 +45,6 @@ const Home: NextPage<Props> = async ({ searchParams, params }) => {
   })
 
   const parsedPosts: Contents[] = JSON.parse(posts)
-  console.log("parsedPosts", parsedPosts)
 
   return (
     <main className="min-h-screen ">

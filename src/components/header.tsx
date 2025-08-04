@@ -11,12 +11,13 @@ import Link from "next/link"
 
 import DropDownNav from "@/components/DropDownNav"
 import ThemeSwitcher from "@/components/SwitchTheme"
+import { Lang } from "@/types/i18n"
 
-export default async function Header() {
+export default async function Header({ lang }: { lang: Lang }) {
   return (
     <header className="fixed bg-background border-b border-border top-0 inset-x-0 z-50">
       <nav className="mx-auto max-w-screen-3xl px-4 flex items-center justify-between h-16">
-        <Link href="/" className="text-xl font-bold">
+        <Link href={`/${lang}`} className="text-xl font-bold">
           <Image
             src="/favicon.ico"
             alt="logo"
