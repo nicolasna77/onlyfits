@@ -18,9 +18,6 @@ import {
   Eye,
   Share,
   Copy,
-  LayoutGrid,
-  Repeat2,
-  Contact,
 } from "lucide-react"
 import { headers } from "next/headers"
 import User, { type Users } from "@/models/User"
@@ -36,7 +33,6 @@ import CreatePostForm from "@/components/forms/createPostForm"
 import { getDictionary } from "@/lib/dictionaries"
 import type { Lang } from "@/types/i18n"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Dialog,
   DialogContent,
@@ -366,103 +362,45 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             </div>
           )}
 
-          <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="posts" className="gap-2">
-                <LayoutGrid className="w-4 h-4" />
-                <span className="hidden md:block">Posts</span>
-              </TabsTrigger>
-              <TabsTrigger value="reposts" className="gap-2">
-                <Repeat2 className="w-4 h-4" />
-                <span className="hidden md:block">Reposts</span>
-              </TabsTrigger>
-              <TabsTrigger value="tags" className="gap-2">
-                <Contact className="w-4 h-4" />
-                <span className="hidden md:block">Tags</span>
-              </TabsTrigger>
-            </TabsList>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold">Publications</h2>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Filtrer par :
+              </span>
+              <FilterDropDown />
+            </div>
+          </div>
 
-            <TabsContent value="posts">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold">Publications</h2>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">
-                    Filtrer par :
-                  </span>
-                  <FilterDropDown />
-                </div>
-              </div>
+          <Separator className="mb-6" />
 
-              <Separator className="mb-6" />
+          <div className="space-y-6">
+            {posts.map(
+              (
+                post: Contents & {
+                  creator: Users
+                  userLiked?: boolean
+                  _id: string
+                },
+              ) => (
+                <ContentCard key={post._id} content={post} dict={dict.posts} />
+              ),
+            )}
 
-              <div className="space-y-6">
-                {posts.map(
-                  (
-                    post: Contents & {
-                      creator: Users
-                      userLiked?: boolean
-                      _id: string
-                    },
-                  ) => (
-                    <ContentCard
-                      key={post._id}
-                      content={post}
-                      dict={dict.posts}
-                    />
-                  ),
-                )}
-
-                {posts.length === 0 && (
-                  <Card className="border-dashed">
-                    <CardContent className="p-12 text-center">
-                      <div className="space-y-2">
-                        <div className="text-4xl">📝</div>
-                        <h3 className="text-lg font-medium">
-                          Aucune publication
-                        </h3>
-                        <p className="text-muted-foreground">
-                          Cet utilisateur n&apos;a pas encore publié de contenu.
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="reposts">
-              <div className="space-y-6">
-                <Card className="border-dashed">
-                  <CardContent className="p-12 text-center">
-                    <div className="space-y-2">
-                      <div className="text-4xl">🔄</div>
-                      <h3 className="text-lg font-medium">Aucun repost</h3>
-                      <p className="text-muted-foreground">
-                        Cet utilisateur n&apos;a pas encore reposté de contenu.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="tags">
-              <div className="space-y-6">
-                <Card className="border-dashed">
-                  <CardContent className="p-12 text-center">
-                    <div className="space-y-2">
-                      <div className="text-4xl">🏷️</div>
-                      <h3 className="text-lg font-medium">Aucun tag</h3>
-                      <p className="text-muted-foreground">
-                        Cet utilisateur n&apos;a pas encore été tagué dans du
-                        contenu.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-          </Tabs>
+            {posts.length === 0 && (
+              <Card className="border-dashed">
+                <CardContent className="p-12 text-center">
+                  <div className="space-y-2">
+                    <div className="text-4xl">📝</div>
+                    <h3 className="text-lg font-medium">Aucune publication</h3>
+                    <p className="text-muted-foreground">
+                      Cet utilisateur n&apos;a pas encore publié de contenu.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </main>
 
         <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
