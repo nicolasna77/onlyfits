@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Textarea } from "@/components/ui/Textarea"
 import { Switch } from "@/components/ui/switch"
 import { Plus, Crown, Euro, Users, Star, Zap, Heart } from "lucide-react"
 import { toast } from "sonner"
