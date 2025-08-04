@@ -6,24 +6,26 @@ import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
-import { Contents } from "@/models/Content"
+import { type Contents } from "@/models/Content"
 import { getContent } from "@/services/Content"
 import { getPlansByCreator } from "@/services/Plan"
 import { Calendar, Crown, Users2 } from "lucide-react"
-import { NextPage } from "next"
 import { headers } from "next/headers"
-import User, { Users } from "@/models/User"
+import User, { type Users } from "@/models/User"
 import Image from "next/image"
 import EditProfileDialog from "@/components/EditProfileDialog"
 import FilterDropDown from "@/components/FilterDropDown"
+import type { NextPage } from "next"
 import ContentCard from "@/components/ContentCard"
 import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
 import CreatorPlansDisplay from "@/components/CreatorPlansDisplay"
 import ProfileStatistique from "@/components/ProfileStatistique"
 import CreatePostForm from "@/components/forms/createPostForm"
+import { getDictionary } from "@/lib/dictionaries"
+import type { Lang } from "@/types/i18n"
 
 type UserProfilePageProps = {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string; lang: Lang }>
   searchParams: Promise<{
     filter: string
   }>
@@ -79,6 +81,9 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
         }))
     }
   }
+
+  const { lang } = await params
+  const dict = await getDictionary(lang as Lang)
 
   if (!id) return null
   if (!user) return <>User not found</>
@@ -191,7 +196,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                   _id: string
                 },
               ) => (
-                <ContentCard key={post._id} content={post} />
+                <ContentCard key={post._id} content={post} dict={dict.posts} />
               ),
             )}
 

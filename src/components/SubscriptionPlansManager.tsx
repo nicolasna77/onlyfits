@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { Trash2, Crown, Star, Heart, Euro, Users, Zap } from "lucide-react"
 import { toast } from "sonner"
-import CreateSubscriptionForm from "./CreateSubscriptionForm"
+import CreateSubscriptionForm from "./forms/CreateSubscriptionForm"
 
 interface SubscriptionPlan {
   id: string

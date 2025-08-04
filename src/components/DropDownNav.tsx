@@ -17,6 +17,7 @@ import type { FunctionComponent } from "react"
 
 const DropDownNav: FunctionComponent = () => {
   const { data: session } = authClient.useSession()
+
   if (!session) {
     return (
       <div className="flex gap-2">

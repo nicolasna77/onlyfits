@@ -11,6 +11,7 @@ import CreatePostForm from "@/components/forms/createPostForm"
 import InfiniteScroll from "@/components/InfiniteScroll"
 import type { Lang } from "@/types/i18n"
 import { getDictionary } from "@/lib/dictionaries"
+import TopCreator from "@/components/TopCreator"
 
 type Props = {
   searchParams: Promise<{
@@ -47,31 +48,40 @@ const Home: NextPage<Props> = async ({ searchParams, params }) => {
   const parsedPosts: Contents[] = JSON.parse(posts)
 
   return (
-    <main className="min-h-screen ">
-      <div className="max-w-4xl flex flex-col gap-8 mx-auto py-8 px-4">
-        {session && <CreatePostForm />}
-        <FilterDropDown />
-        <div className="flex flex-col gap-8">
-          {parsedPosts.map((post) => (
-            <article key={post._id?.toString()}>
-              <ContentCard
-                content={
-                  post as unknown as Contents & {
-                    creator: Users
-                    userLiked?: boolean
+    <div className="min-h-screen flex ">
+      <aside className="hidden lg:block w-1/4 sticky top-20 self-start"></aside>
 
-                    _id: string
+      <main className="w-full lg:w-1/2 pb-16 lg:pb-0">
+        <div className="max-w-4xl flex-1 flex flex-col gap-8 mx-auto py-8 px-4">
+          {session && <CreatePostForm />}
+          <FilterDropDown />
+          <div className="flex flex-col gap-8">
+            {parsedPosts.map((post) => (
+              <article key={post._id?.toString()}>
+                <ContentCard
+                  content={
+                    post as unknown as Contents & {
+                      creator: Users
+                      userLiked?: boolean
+
+                      _id: string
+                    }
                   }
-                }
-                userSession={session}
-                dict={dict.posts}
-              />
-            </article>
-          ))}
-          <InfiniteScroll offset={parsedPosts.length} />
+                  userSession={session}
+                  dict={dict.posts}
+                />
+              </article>
+            ))}
+            <InfiniteScroll offset={parsedPosts.length} />
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+      <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
+        <div className="space-y-6 p-4">
+          <TopCreator />
+        </div>
+      </aside>
+    </div>
   )
 }
 

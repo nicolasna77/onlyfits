@@ -31,56 +31,42 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
-import { Calendar } from "@/components/ui/calendar"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { CalendarIcon, Plus, Crown } from "lucide-react"
-import { format } from "date-fns"
-import { fr } from "date-fns/locale"
+import { Plus, Crown, Euro, Users, Star, Zap, Heart } from "lucide-react"
 import { toast } from "sonner"
-import { cn } from "@/lib/utils"
-import { createSubscription } from "@/services/Subscription"
+import { createPlan } from "@/services/Plan"
 
 const subscriptionSchema = z.object({
   plan: z.enum(["fan", "supporter", "vip"], {
     required_error: "Veuillez sélectionner un plan",
   }),
-  referenceId: z.string().min(1, "ID utilisateur requis"),
-  stripeCustomerId: z.string().optional().or(z.literal("")),
-  stripeSubscriptionId: z.string().optional().or(z.literal("")),
-  status: z.enum([
-    "active",
-    "canceled",
-    "trialing",
-    "past_due",
-    "incomplete",
-    "unpaid",
-  ]),
-  periodStart: z.date().optional(),
-  periodEnd: z.date().optional(),
-  cancelAtPeriodEnd: z.boolean(),
+  price: z
+    .number()
+    .min(0.99, "Prix minimum 0.99€")
+    .max(999, "Prix maximum 999€"),
+  description: z
+    .string()
+    .min(10, "Description requise (min 10 caractères)")
+    .max(500, "Description trop longue"),
   seats: z
     .number()
     .min(1, "Au moins 1 siège requis")
-    .max(100, "Maximum 100 sièges"),
+    .max(1000, "Maximum 1000 sièges"),
   hasTrial: z.boolean(),
-  trialStart: z.date().optional(),
-  trialEnd: z.date().optional(),
+  trialDays: z.number().min(1).max(30).optional(),
+  isActive: z.boolean(),
 })
 
 type SubscriptionFormData = z.infer<typeof subscriptionSchema>
 
 interface CreateSubscriptionFormProps {
-  defaultReferenceId?: string
+  userId?: string
   onSuccess?: () => void
 }
 
 export default function CreateSubscriptionForm({
-  defaultReferenceId,
+  userId,
   onSuccess,
 }: CreateSubscriptionFormProps) {
   const [open, setOpen] = useState(false)
@@ -90,13 +76,12 @@ export default function CreateSubscriptionForm({
     resolver: zodResolver(subscriptionSchema),
     defaultValues: {
       plan: "fan",
-      referenceId: defaultReferenceId || "",
-      stripeCustomerId: "",
-      stripeSubscriptionId: "",
-      status: "active",
-      cancelAtPeriodEnd: false,
-      seats: 1,
+      price: 4.99,
+      description: "",
+      seats: 100,
       hasTrial: false,
+      trialDays: 7,
+      isActive: true,
     },
   })
 
@@ -105,22 +90,22 @@ export default function CreateSubscriptionForm({
   const onSubmit = async (data: SubscriptionFormData) => {
     setLoading(true)
     try {
-      // Préparer les données pour l'API
-      const subscriptionData = {
-        plan: data.plan,
-        referenceId: data.referenceId,
-        stripeCustomerId: data.stripeCustomerId || undefined,
-        stripeSubscriptionId: data.stripeSubscriptionId || undefined,
-        status: data.status,
-        periodStart: data.periodStart || undefined,
-        periodEnd: data.periodEnd || undefined,
-        cancelAtPeriodEnd: data.cancelAtPeriodEnd,
-        seats: data.seats,
-        trialStart: data.hasTrial ? data.trialStart || undefined : undefined,
-        trialEnd: data.hasTrial ? data.trialEnd || undefined : undefined,
+      const planData = {
+        name: `${data.plan.charAt(0).toUpperCase() + data.plan.slice(1)} - ${data.description.split(" ").slice(0, 3).join(" ")}`,
+        price: data.price,
+        description: data.description,
+        group: "creator_plans",
+        freeTrialDays: data.hasTrial ? data.trialDays : undefined,
+        limits: {
+          seats: data.seats,
+        },
+        metadata: {
+          planType: data.plan,
+          isActive: data.isActive.toString(),
+        },
       }
 
-      const result = await createSubscription(subscriptionData)
+      const result = await createPlan(planData)
 
       if ("error" in result && result.error) {
         toast.error(result.error.message.join(", "))
@@ -128,7 +113,7 @@ export default function CreateSubscriptionForm({
       }
 
       if (result.success) {
-        toast.success("Abonnement créé avec succès")
+        toast.success("Plan d&apos;abonnement créé avec succès !")
         form.reset()
         setOpen(false)
         onSuccess?.()
@@ -141,397 +126,264 @@ export default function CreateSubscriptionForm({
     }
   }
 
-  const getPlanLabel = (plan: string) => {
-    const labels = {
-      fan: "Fan - Niveau de base",
-      supporter: "Supporter - Niveau intermédiaire",
-      vip: "VIP - Niveau premium",
+  const getPlanConfig = (plan: string) => {
+    const configs = {
+      fan: {
+        label: "Fan - Niveau de base",
+        icon: <Heart className="size-4 text-pink-500" />,
+        description: "Pour vos fans les plus fidèles",
+        defaultPrice: 4.99,
+        defaultDescription:
+          "Accès aux contenus exclusifs, commentaires prioritaires, et plus !",
+      },
+      supporter: {
+        label: "Supporter - Niveau intermédiaire",
+        icon: <Star className="size-4 text-yellow-500" />,
+        description: "Pour vos supporters engagés",
+        defaultPrice: 9.99,
+        defaultDescription:
+          "Tout du plan Fan + contenus premium, accès anticipé, et support direct !",
+      },
+      vip: {
+        label: "VIP - Niveau premium",
+        icon: <Crown className="size-4 text-purple-500" />,
+        description: "Pour vos fans VIP",
+        defaultPrice: 19.99,
+        defaultDescription:
+          "Tout du plan Supporter + contenus ultra-exclusifs, sessions privées, et statut VIP !",
+      },
     }
-    return labels[plan as keyof typeof labels] || plan
+    return configs[plan as keyof typeof configs] || configs.fan
   }
 
-  const getPlanIcon = () => {
-    return <Crown className="size-4" />
+  const handlePlanChange = (plan: string) => {
+    const config = getPlanConfig(plan)
+    form.setValue("plan", plan as "fan" | "supporter" | "vip")
+    form.setValue("price", config.defaultPrice)
+    form.setValue("description", config.defaultDescription)
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2">
+        <Button className="gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70">
           <Plus className="size-4" />
-          Créer un abonnement
+          Ajouter un plan
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Créer un nouvel abonnement</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Crown className="size-5 text-primary" />
+            {userId
+              ? "Créer votre plan d&apos;abonnement"
+              : "Créer un plan d&apos;abonnement"}
+          </DialogTitle>
           <DialogDescription>
-            Ajoutez un abonnement directement dans la base de données
+            {userId
+              ? "Définissez votre plan d&apos;abonnement pour monétiser votre contenu"
+              : "Créez un plan d&apos;abonnement pour un créateur"}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Plan */}
-              <FormField
-                control={form.control}
-                name="plan"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Plan d&apos;abonnement</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sélectionner un plan" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {["fan", "supporter", "vip"].map((plan) => (
+            {/* Plan avec configuration automatique */}
+            <FormField
+              control={form.control}
+              name="plan"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Type de plan</FormLabel>
+                  <Select
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                      handlePlanChange(value)
+                    }}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionner un plan" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {["fan", "supporter", "vip"].map((plan) => {
+                        const config = getPlanConfig(plan)
+                        return (
                           <SelectItem key={plan} value={plan}>
                             <div className="flex items-center gap-2">
-                              {getPlanIcon()}
-                              {getPlanLabel(plan)}
+                              {config.icon}
+                              <div>
+                                <div className="font-medium">
+                                  {config.label}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  {config.description}
+                                </div>
+                              </div>
                             </div>
                           </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                        )
+                      })}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              {/* Référence ID */}
+            {/* Prix */}
+            <FormField
+              control={form.control}
+              name="price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2">
+                    <Euro className="size-4" />
+                    Prix mensuel (€)
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      step={0.01}
+                      placeholder="9.99"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Prix en euros par mois pour vos abonnés
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Description */}
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description du plan</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Décrivez ce que vos abonnés recevront..."
+                      className="min-h-[80px]"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Expliquez les avantages et exclusivités de ce plan
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Sièges */}
+            <FormField
+              control={form.control}
+              name="seats"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2">
+                    <Users className="size-4" />
+                    Limite d&apos;abonnés
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      placeholder="100"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Nombre maximum d&apos;abonnés autorisés (0 = illimité)
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Période d'essai */}
+            <FormField
+              control={form.control}
+              name="hasTrial"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <FormLabel className="text-base flex items-center gap-2">
+                      <Zap className="size-4" />
+                      Période d&apos;essai
+                    </FormLabel>
+                    <FormDescription>
+                      Offrir une période d&apos;essai gratuite
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            {watchHasTrial && (
               <FormField
                 control={form.control}
-                name="referenceId"
+                name="trialDays"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ID Utilisateur</FormLabel>
+                    <FormLabel>Durée de l&apos;essai (jours)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Entrez l'ID utilisateur" {...field} />
+                      <Input
+                        type="number"
+                        min={1}
+                        max={30}
+                        placeholder="7"
+                        {...field}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
                     </FormControl>
                     <FormDescription>
-                      L&apos;ID de l&apos;utilisateur qui s&apos;abonne
+                      Nombre de jours d&apos;essai gratuit
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </div>
+            )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Stripe Customer ID */}
-              <FormField
-                control={form.control}
-                name="stripeCustomerId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Stripe Customer ID (optionnel)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="cus_..."
-                        {...field}
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Stripe Subscription ID */}
-              <FormField
-                control={form.control}
-                name="stripeSubscriptionId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Stripe Subscription ID (optionnel)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="sub_..."
-                        {...field}
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Statut */}
-              <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Statut</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="active">Actif</SelectItem>
-                        <SelectItem value="trialing">En essai</SelectItem>
-                        <SelectItem value="canceled">Annulé</SelectItem>
-                        <SelectItem value="past_due">En retard</SelectItem>
-                        <SelectItem value="incomplete">Incomplet</SelectItem>
-                        <SelectItem value="unpaid">Impayé</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Sièges */}
-              <FormField
-                control={form.control}
-                name="seats"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre de sièges</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={1}
-                        max={100}
-                        {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Annulation en fin de période */}
-              <FormField
-                control={form.control}
-                name="cancelAtPeriodEnd"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col justify-end">
-                    <div className="flex items-center space-x-2">
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <FormLabel className="text-sm">
-                        Annuler en fin de période
-                      </FormLabel>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* Période */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="periodStart"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>Début de période (optionnel)</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            className={cn(
-                              "pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground",
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP", { locale: fr })
-                            ) : (
-                              <span>Sélectionner une date</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) => date < new Date("1900-01-01")}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="periodEnd"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>Fin de période (optionnel)</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            className={cn(
-                              "pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground",
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP", { locale: fr })
-                            ) : (
-                              <span>Sélectionner une date</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) => date < new Date("1900-01-01")}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* Période d'essai */}
-            <div className="space-y-4">
-              <FormField
-                control={form.control}
-                name="hasTrial"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-base">
-                        Période d&apos;essai
-                      </FormLabel>
-                      <FormDescription>
-                        Activer une période d&apos;essai pour cet abonnement
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-
-              {watchHasTrial && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="trialStart"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col">
-                        <FormLabel>Début de l&apos;essai</FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                className={cn(
-                                  "pl-3 text-left font-normal",
-                                  !field.value && "text-muted-foreground",
-                                )}
-                              >
-                                {field.value ? (
-                                  format(field.value, "PPP", { locale: fr })
-                                ) : (
-                                  <span>Sélectionner une date</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                              mode="single"
-                              selected={field.value}
-                              onSelect={field.onChange}
-                              disabled={(date) => date < new Date("1900-01-01")}
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="trialEnd"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col">
-                        <FormLabel>Fin de l&apos;essai</FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                className={cn(
-                                  "pl-3 text-left font-normal",
-                                  !field.value && "text-muted-foreground",
-                                )}
-                              >
-                                {field.value ? (
-                                  format(field.value, "PPP", { locale: fr })
-                                ) : (
-                                  <span>Sélectionner une date</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                              mode="single"
-                              selected={field.value}
-                              onSelect={field.onChange}
-                              disabled={(date) => date < new Date("1900-01-01")}
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+            {/* Statut actif */}
+            <FormField
+              control={form.control}
+              name="isActive"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <FormLabel className="text-base">Plan actif</FormLabel>
+                    <FormDescription>
+                      Activer immédiatement ce plan
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
               )}
-            </div>
+            />
 
             <DialogFooter>
               <Button
@@ -542,8 +394,12 @@ export default function CreateSubscriptionForm({
               >
                 Annuler
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? "Création..." : "Créer l'abonnement"}
+              <Button
+                type="submit"
+                disabled={loading}
+                className="bg-primary hover:bg-primary/90"
+              >
+                {loading ? "Création..." : "Créer le plan"}
               </Button>
             </DialogFooter>
           </form>

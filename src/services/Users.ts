@@ -1,6 +1,8 @@
 "use server"
 
 import { auth } from "@/lib/auth"
+import User from "@/models/User"
+import { Content } from "@/models/Content"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -42,5 +44,113 @@ export const signUp = async (email: string, password: string, name: string) => {
       success: false,
       message: e.message || "An unknown error has occurred.",
     }
+  }
+}
+
+export const getTopUsers = async () => {
+  const thirtyDaysAgo = new Date()
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+
+  // Version diagnostique pour voir tous les utilisateurs avec leurs stats
+  const allUsersWithStats = await User.aggregate([
+    {
+      $lookup: {
+        from: "contents",
+        localField: "_id",
+        foreignField: "creator",
+        as: "recentPosts",
+      },
+    },
+    {
+      $addFields: {
+        recentPostsCount: {
+          $size: {
+            $filter: {
+              input: "$recentPosts",
+              cond: { $gte: ["$$this.createdAt", thirtyDaysAgo] },
+            },
+          },
+        },
+        totalPostsCount: { $size: "$recentPosts" },
+        subscribersCount: { $size: { $ifNull: ["$subscribers", []] } },
+      },
+    },
+    {
+      $addFields: {
+        creatorScore: {
+          $add: [
+            { $multiply: ["$recentPostsCount", 10] },
+            { $multiply: ["$subscribersCount", 5] },
+            { $multiply: ["$totalPostsCount", 2] },
+          ],
+        },
+      },
+    },
+    {
+      $sort: { creatorScore: -1 },
+    },
+    {
+      $limit: 5,
+    },
+    {
+      $project: {
+        _id: 1,
+        name: 1,
+        email: 1,
+        profileImage: 1,
+        bio: 1,
+        bannerImage: 1,
+        subscribersCount: 1,
+        recentPostsCount: 1,
+        totalPostsCount: 1,
+        creatorScore: 1,
+        subscriptionPlans: 1,
+        createdAt: 1,
+      },
+    },
+  ])
+
+  return allUsersWithStats
+}
+
+export const getDatabaseStats = async () => {
+  const totalUsers = await User.countDocuments()
+  const totalContents = await Content.countDocuments()
+
+  const usersWithPosts = await User.aggregate([
+    {
+      $lookup: {
+        from: "contents",
+        localField: "_id",
+        foreignField: "creator",
+        as: "posts",
+      },
+    },
+    {
+      $match: {
+        "posts.0": { $exists: true },
+      },
+    },
+    {
+      $count: "count",
+    },
+  ])
+
+  const usersWithSubscribers = await User.aggregate([
+    {
+      $match: {
+        $expr: { $gt: [{ $size: { $ifNull: ["$subscribers", []] } }, 0] },
+      },
+    },
+    {
+      $count: "count",
+    },
+  ])
+
+  return {
+    totalUsers,
+    totalContents,
+    usersWithPosts: usersWithPosts[0]?.count || 0,
+    usersWithSubscribers: usersWithSubscribers[0]?.count || 0,
   }
 }
