@@ -3,7 +3,7 @@ import { Messages } from "@/components/Messages"
 import { ChatClient } from "@ably/chat"
 import { ChatClientProvider, ChatRoomProvider } from "@ably/chat/react"
 import * as Ably from "ably"
-import { FunctionComponent } from "react"
+import type { FunctionComponent } from "react"
 
 type ChatRoomProps = {
   chatId: string

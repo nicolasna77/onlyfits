@@ -1,4 +1,4 @@
-import Comment, { Comments } from "@/models/Comment"
+import Comment, { type Comments } from "@/models/Comment"
 import { Content } from "@/models/Content"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,7 +12,7 @@ import {
   Share2,
   Bookmark,
 } from "lucide-react"
-import { NextPage } from "next"
+import type { NextPage } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"

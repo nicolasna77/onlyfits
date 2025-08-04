@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/multi-select"
 import { decodeFilter, encodeFilter } from "@/lib/encodeFilter"
 import { parseAsString, useQueryState } from "nuqs"
-import { FunctionComponent } from "react"
+import type { FunctionComponent } from "react"
 
 const FilterDropDown: FunctionComponent = () => {
   const [filter, setFilter] = useQueryState(

@@ -13,7 +13,7 @@ import {
 import { authClient } from "@/lib/auth-client"
 import { Mail, User } from "lucide-react"
 import Link from "next/link"
-import { FunctionComponent } from "react"
+import type { FunctionComponent } from "react"
 
 const DropDownNav: FunctionComponent = () => {
   const { data: session } = authClient.useSession()

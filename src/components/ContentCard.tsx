@@ -13,12 +13,12 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Contents } from "@/models/Content"
-import { Users } from "@/models/User"
+import type { Contents } from "@/models/Content"
+import type { Users } from "@/models/User"
 import { Bookmark, Calendar, MessageCircle, Share2 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { FunctionComponent, useState } from "react"
+import { type FunctionComponent, useState } from "react"
 import CommentFrom from "./forms/CommentFrom"
 
 type ContentCardProps = {

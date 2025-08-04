@@ -11,7 +11,7 @@ import Link from "next/link"
 
 import DropDownNav from "@/components/DropDownNav"
 import ThemeSwitcher from "@/components/SwitchTheme"
-import { Lang } from "@/types/i18n"
+import type { Lang } from "@/types/i18n"
 
 export default async function Header({ lang }: { lang: Lang }) {
   return (

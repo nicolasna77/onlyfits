@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
-import { FunctionComponent } from "react"
+import type { FunctionComponent } from "react"
 import { Heart, MessageCircle } from "lucide-react"
 
 type CommentProps = {
