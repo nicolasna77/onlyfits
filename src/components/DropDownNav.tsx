@@ -13,10 +13,38 @@ import {
 import { authClient } from "@/lib/auth-client"
 import { Mail, User } from "lucide-react"
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import type { FunctionComponent } from "react"
 
 const DropDownNav: FunctionComponent = () => {
-  const { data: session } = authClient.useSession()
+  const { data: session, isPending } = authClient.useSession()
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  // Ne pas rendre le contenu jusqu'à ce que le composant soit monté côté client
+  if (!isMounted) {
+    return (
+      <div className="flex gap-2">
+        <div className={buttonVariants({ variant: "default" })}>
+          S&apos;identifier
+        </div>
+      </div>
+    )
+  }
+
+  // Afficher un état de chargement pendant que la session se charge
+  if (isPending) {
+    return (
+      <div className="flex gap-2">
+        <div className={buttonVariants({ variant: "default" })}>
+          Chargement...
+        </div>
+      </div>
+    )
+  }
 
   if (!session) {
     return (

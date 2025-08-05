@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
+import createMiddleware from "next-intl/middleware"
+import { routing } from "./i18n/routing"
+
+export default createMiddleware(routing)
 
 const locales = ["fr", "en"]
 const defaultLocale = "fr"

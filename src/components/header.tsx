@@ -1,3 +1,4 @@
+"use client"
 import {
   Sheet,
   SheetContent,
@@ -8,10 +9,18 @@ import {
 import { Menu } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import DropDownNav from "@/components/DropDownNav"
 import ThemeSwitcher from "@/components/SwitchTheme"
-import { Lang } from "@/types/i18n"
-export default function Header({ lang }: { lang: Lang }) {
+import { AutoComplete } from "@/components/SearchAutoComplete"
+
+export default function Header() {
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
   return (
     <header className="fixed bg-background border-b border-border top-0 inset-x-0 z-50">
       <nav className="mx-auto max-w-screen-3xl px-4 flex items-center justify-between h-16">
@@ -25,7 +34,23 @@ export default function Header({ lang }: { lang: Lang }) {
             priority
           />
         </Link>
-        <div className="hidden md:block absolute left-1/2 -translate-x-1/2"></div>
+        <div className="block absolute w-1/4 left-1/2 -translate-x-1/2">
+          {isMounted ? (
+            <AutoComplete
+              selectedValue={"Search"}
+              onSelectedValueChange={(value) => {
+                console.log(value)
+              }}
+              searchValue={"Search"}
+              onSearchValueChange={(value) => {
+                console.log(value)
+              }}
+              items={[]}
+            />
+          ) : (
+            <div className="w-64 h-10 bg-muted rounded-md animate-pulse" />
+          )}
+        </div>
         <div className="flex items-center gap-5">
           <ThemeSwitcher />
           <DropDownNav />

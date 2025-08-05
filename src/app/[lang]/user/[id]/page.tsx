@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
@@ -9,16 +9,7 @@ import { searchParamsCache } from "@/lib/searchParamsCache"
 import { type Contents } from "@/models/Content"
 import { getContent } from "@/services/Content"
 import { getPlansByCreator } from "@/services/Plan"
-import {
-  Calendar,
-  Crown,
-  UserPlus,
-  MapPin,
-  Mail,
-  Eye,
-  Share,
-  Copy,
-} from "lucide-react"
+import { Crown, UserPlus, Copy, Share2 } from "lucide-react"
 import { headers } from "next/headers"
 import User, { type Users } from "@/models/User"
 import Image from "next/image"
@@ -28,7 +19,6 @@ import type { NextPage } from "next"
 import ContentCard from "@/components/ContentCard"
 import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
 import CreatorPlansDisplay from "@/components/CreatorPlansDisplay"
-import ProfileStatistique from "@/components/ProfileStatistique"
 import CreatePostForm from "@/components/forms/createPostForm"
 import { getDictionary } from "@/lib/dictionaries"
 import type { Lang } from "@/types/i18n"
@@ -118,7 +108,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
           <Image
             src={
               user.bannerImage ||
-              "https://placehold.co/3840x2160/020617/FFFFFF?text=2025+OnlyFits"
+              "https://placehold.co/3840x2160/020617/FFFFFF?text=OnlyFits"
             }
             className="w-full h-48 object-cover lg:h-96 rounded-lg"
             alt="Banner"
@@ -126,7 +116,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             height={400}
             unoptimized={true}
           />
-          <Avatar className="absolute bottom-0 left-4 transform translate-y-1/2 w-24 h-24 lg:w-30 lg:h-30 border-background">
+          <Avatar className="absolute bottom-0 left-4 transform translate-y-1/2 w-16 h-16 lg:w-30 lg:h-30 border-background">
             <AvatarImage
               src={user.profileImage || "/default-avatar.png"}
               alt={user.name}
@@ -149,7 +139,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             <p className="text-muted-foreground">@{user.email}</p>
           </div>
 
-          <div className="hidden lg:flex items-end gap-2">
+          <div className="flex items-end gap-2">
             {session?.user?.id === user.id ? (
               <EditProfileDialog currentUsername={user.name || ""} />
             ) : (
@@ -162,7 +152,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             <Dialog>
               <DialogTrigger asChild>
                 <Button size="icon" variant="outline">
-                  <Share className="w-4 h-4" />
+                  <Share2 className="w-4 h-4" />
                 </Button>
               </DialogTrigger>
               <DialogContent className="lg:max-w-md">
@@ -214,140 +204,10 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             </div>
           </div>
         </div>
-
-        <div className="mt-4 flex lg:hidden gap-2">
-          {session?.user?.id === user.id ? (
-            <EditProfileDialog currentUsername={user.name || ""} />
-          ) : (
-            <Button className="w-full">
-              <UserPlus className="w-4 h-4 mr-2" />
-              Follow
-            </Button>
-          )}
-
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button className="w-full" variant="outline">
-                <Eye className="w-4 h-4 mr-2" />
-                Voir détails
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Détails</DialogTitle>
-              </DialogHeader>
-              <ul className="space-y-2">
-                {user.location && (
-                  <li className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <MapPin className="w-4 h-4 mr-2" />
-                    </div>
-                    <span className="break-all flex-1">{user.location}</span>
-                  </li>
-                )}
-                {user.email && (
-                  <li className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <Mail className="w-4 h-4 mr-2" />
-                    </div>
-                    <span className="break-all flex-1">{user.email}</span>
-                  </li>
-                )}
-                {user.createdAt && (
-                  <li className="flex items-center">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    <span>
-                      Membre depuis {new Date(user.createdAt).getFullYear()}
-                    </span>
-                  </li>
-                )}
-              </ul>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button type="button" variant="secondary">
-                    Fermer
-                  </Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button size="icon" className="w-1/4 min-w-9" variant="outline">
-                <Share className="w-4 h-4" />
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="lg:max-w-md">
-              <DialogHeader>
-                <DialogTitle>Partager le profil</DialogTitle>
-                <DialogDescription>
-                  Quiconque a ce lien pourra voir ce profil.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="flex items-center space-x-2">
-                <div className="grid flex-1 gap-2">
-                  <Label htmlFor="link" className="sr-only">
-                    Lien
-                  </Label>
-                  <Input
-                    id="link"
-                    defaultValue={`https://onlyfits.com/user/${user.id}`}
-                    readOnly
-                  />
-                </div>
-                <Button type="submit" size="icon">
-                  <span className="sr-only">Copier</span>
-                  <Copy className="w-4 h-4" />
-                </Button>
-              </div>
-              <DialogFooter className="sm:justify-start">
-                <DialogClose asChild>
-                  <Button type="button" variant="secondary">
-                    Fermer
-                  </Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
       </div>
 
       <div className="container mx-auto  px-4 flex gap-8">
         <aside className="hidden lg:block space-y-4 w-1/4 sticky top-20 mb-4 self-start">
-          <Card>
-            <CardHeader>
-              <CardTitle>Détails</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {user.location && (
-                  <li className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <MapPin className="w-4 h-4 mr-2" />
-                    </div>
-                    <span className="break-all flex-1">{user.location}</span>
-                  </li>
-                )}
-                {user.email && (
-                  <li className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <Mail className="w-4 h-4 mr-2" />
-                    </div>
-                    <span className="break-all flex-1">{user.email}</span>
-                  </li>
-                )}
-                {user.createdAt && (
-                  <li className="flex items-center">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    <span>
-                      Membre depuis {new Date(user.createdAt).getFullYear()}
-                    </span>
-                  </li>
-                )}
-              </ul>
-            </CardContent>
-          </Card>
           {session?.user?.id === user.id ? (
             <SubscriptionPlansManager userId={user.id} isOwnProfile={true} />
           ) : (
@@ -405,7 +265,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
         <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
           <div className="space-y-6">
-            <ProfileStatistique posts={posts} />
             <TopCreator />
           </div>
         </aside>

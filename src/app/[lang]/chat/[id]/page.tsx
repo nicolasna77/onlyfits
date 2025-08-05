@@ -1,6 +1,6 @@
 import ChatRoom from "@/components/ChatRoom"
 import { auth } from "@/lib/auth"
-import { NextPage } from "next"
+import type { NextPage } from "next"
 import { headers } from "next/headers"
 
 type MessagePageProps = {
@@ -16,7 +16,7 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
     headers: await headers(),
   })
 
-  const [user1, user2] = sortParticipants(session?.user!.id!, id)
+  const [user1, user2] = sortParticipants(session?.user?.id ?? "", id)
 
   const chatId = `chat:${user1}:${user2}`
   console.log(`chat id: ${chatId}`)
