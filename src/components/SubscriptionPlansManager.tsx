@@ -188,19 +188,6 @@ export default function SubscriptionPlansManager({
 
   return (
     <div className="space-y-6">
-      {/* Header avec bouton de création pour le créateur */}
-      {isOwnProfile && (
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold">Mes plans d&apos;abonnement</h2>
-            <p className="text-muted-foreground">
-              Gérez vos plans pour monétiser votre contenu
-            </p>
-          </div>
-          <CreateSubscriptionForm userId={userId} onSuccess={fetchPlans} />
-        </div>
-      )}
-
       {/* Liste des plans */}
       {plans.length === 0 ? (
         <Card className="border-dashed">
