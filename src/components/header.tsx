@@ -14,13 +14,38 @@ import DropDownNav from "@/components/DropDownNav"
 import ThemeSwitcher from "@/components/SwitchTheme"
 import { AutoComplete } from "@/components/SearchAutoComplete"
 import LocaleSwitcher from "./LocalSwitcher"
+import { getSearchResults } from "@/services/search"
 
 export default function Header() {
   const [isMounted, setIsMounted] = useState(false)
-
+  const [searchValue, setSearchValue] = useState("")
+  const [items, setItems] = useState<
+    { value: string; label: string; type: "user" | "content" }[]
+  >([])
   useEffect(() => {
     setIsMounted(true)
   }, [])
+
+  const handleSearch = async (value: string) => {
+    const results = await getSearchResults(value)
+    console.log(results)
+    const mappedItems = [
+      ...results.users.map(
+        (user: { id: string; name: string; email: string }) => ({
+          value: user.id,
+          label: `${user.name} (${user.email})`,
+          type: "user" as const,
+        }),
+      ),
+      ...results.contents.map((content: { id: string; title: string }) => ({
+        value: content.id,
+        label: content.title,
+        type: "content" as const,
+      })),
+    ]
+    setItems(mappedItems)
+  }
+  console.log(items)
 
   return (
     <header className="fixed bg-background border-b border-border top-0 inset-x-0 z-50">
@@ -38,15 +63,11 @@ export default function Header() {
         <div className="block absolute w-1/4 left-1/2 -translate-x-1/2">
           {isMounted ? (
             <AutoComplete
-              selectedValue={"dezdz"}
-              onSelectedValueChange={(value) => {
-                console.log(value)
-              }}
-              searchValue={"dezdz"}
-              onSearchValueChange={(value) => {
-                handleSearch(value)
-              }}
-              items={[]}
+              selectedValue={searchValue}
+              onSelectedValueChange={setSearchValue}
+              searchValue={searchValue}
+              onSearchValueChange={handleSearch}
+              items={items}
             />
           ) : (
             <div className="w-64 h-10 bg-muted rounded-md animate-pulse" />

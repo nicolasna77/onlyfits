@@ -1,8 +1,8 @@
 "use server"
 
 import dbConnect from "@/lib/dbConnect"
-import { Content, Contents } from "@/models/Content"
-import User, { Users } from "@/models/User"
+import { Content, type Contents } from "@/models/Content"
+import User, { type Users } from "@/models/User"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { Types } from "mongoose"

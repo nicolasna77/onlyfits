@@ -1,7 +1,11 @@
+"use server"
+
+import dbConnect from "@/lib/dbConnect"
 import User from "@/models/User"
 import { Content } from "@/models/Content"
 
 export const getSearchResults = async (query: string) => {
+  await dbConnect()
   const results = await User.find({
     $or: [
       { name: { $regex: query, $options: "i" } },
@@ -15,12 +19,12 @@ export const getSearchResults = async (query: string) => {
     ],
   })
   const users = results.map((user) => ({
-    id: user._id,
+    id: user._id.toString(), // <-- conversion ici
     name: user.name,
     email: user.email,
   }))
   const contents = contentResults.map((content) => ({
-    id: content._id,
+    id: content._id.toString(), // <-- conversion ici
     title: content.title,
     description: content.description,
   }))

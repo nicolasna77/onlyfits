@@ -1,7 +1,7 @@
 "use client"
 import { cn } from "@/lib/utils"
 import { Command as CommandPrimitive } from "cmdk"
-import { Check } from "lucide-react"
+import { Check, FileIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import {
   Command,
@@ -13,13 +13,15 @@ import {
 import { Input } from "./ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "./ui/popover"
 import { Skeleton } from "./ui/skeleton"
+import { Avatar, AvatarFallback } from "./ui/avatar"
+type ItemType = { value: string; label: string; type: "user" | "content" }
 
 type Props<T extends string> = {
   selectedValue: T
   onSelectedValueChange: (value: T) => void
   searchValue: string
   onSearchValueChange: (value: string) => void
-  items: { value: T; label: string }[]
+  items: ItemType[]
   isLoading?: boolean
   emptyMessage?: string
   placeholder?: string
@@ -129,6 +131,20 @@ export function AutoComplete<T extends string>({
                             : "opacity-0",
                         )}
                       />
+                      {/* Ajoute une icône ou un badge selon le type */}
+                      {option.type === "user" ? (
+                        <span className="mr-2 text-blue-500">
+                          <Avatar>
+                            <AvatarFallback>
+                              {option.label.charAt(0)}
+                            </AvatarFallback>
+                          </Avatar>
+                        </span>
+                      ) : (
+                        <span className="mr-2 text-green-500">
+                          <FileIcon />
+                        </span>
+                      )}
                       {option.label}
                     </CommandItem>
                   ))}
