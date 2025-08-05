@@ -4,8 +4,8 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import "../globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import Header from "@/components/header"
-import type { Lang } from "@/types/i18n"
+import Header from "@/components/Header"
+import { NextIntlClientProvider } from "next-intl"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,31 +25,30 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
   modal,
-  params,
 }: Readonly<{
   children: React.ReactNode
   modal: React.ReactNode
-  params: Promise<{ lang: Lang }>
 }>) {
-  const { lang } = await params
   return (
     <html lang="fr" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable}  bg-background`}
       >
         <NuqsAdapter>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <Header lang={lang} />
-            <div className="mt-16">
-              {modal}
-              {children}
-            </div>
-          </ThemeProvider>
+          <NextIntlClientProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <Header />
+              <div className="mt-16">
+                {modal}
+                {children}
+              </div>
+            </ThemeProvider>
+          </NextIntlClientProvider>
         </NuqsAdapter>
         <Toaster />
       </body>

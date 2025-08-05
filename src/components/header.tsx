@@ -13,6 +13,7 @@ import { useEffect, useState } from "react"
 import DropDownNav from "@/components/DropDownNav"
 import ThemeSwitcher from "@/components/SwitchTheme"
 import { AutoComplete } from "@/components/SearchAutoComplete"
+import LocaleSwitcher from "./LocalSwitcher"
 
 export default function Header() {
   const [isMounted, setIsMounted] = useState(false)
@@ -37,13 +38,13 @@ export default function Header() {
         <div className="block absolute w-1/4 left-1/2 -translate-x-1/2">
           {isMounted ? (
             <AutoComplete
-              selectedValue={"Search"}
+              selectedValue={"dezdz"}
               onSelectedValueChange={(value) => {
                 console.log(value)
               }}
-              searchValue={"Search"}
+              searchValue={"dezdz"}
               onSearchValueChange={(value) => {
-                console.log(value)
+                handleSearch(value)
               }}
               items={[]}
             />
@@ -53,6 +54,7 @@ export default function Header() {
         </div>
         <div className="flex items-center gap-5">
           <ThemeSwitcher />
+          <LocaleSwitcher />
           <DropDownNav />
           <Sheet>
             <SheetTrigger asChild>
