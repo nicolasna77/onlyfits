@@ -1,14 +1,14 @@
 "use client"
 
-import { useState, useTransition } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { useRouter } from "next/navigation"
+import { useState, useTransition } from "react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Send, LogIn } from "lucide-react"
-import { addComment } from "@/services/Comment"
 import { authClient } from "@/lib/auth-client"
-import { Textarea } from "../ui/textarea"
+import { addComment } from "@/services/Comment"
+import { LogIn, Send } from "lucide-react"
+import { Textarea } from "../ui/Textarea"
 
 type CommentFromProps = {
   contentId: string

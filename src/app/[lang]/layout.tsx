@@ -1,11 +1,11 @@
+import Header from "@/components/header"
+import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import type { Metadata } from "next"
+import { NextIntlClientProvider } from "next-intl"
 import { Geist, Geist_Mono } from "next/font/google"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import "../globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import Header from "@/components/Header"
-import { NextIntlClientProvider } from "next-intl"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
