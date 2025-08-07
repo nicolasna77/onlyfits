@@ -10,76 +10,85 @@ const sortParticipants = (id1: string, id2: string) => {
 type ErrorResult = { error: { message: string[]; code: number } }
 
 const getChatHistory = async (userId: string) => {
-  const rooms = await ChatRoom.find({ participants: userId }).sort({
-    lastMessageAt: -1,
-  })
-  return rooms
-}
-
-const setLastMessageAt = async (
-  chatRoomId: string,
-  date: Date,
-): Promise<unknown | ErrorResult> => {
-  if (!chatRoomId || !date) {
+  if (!userId) {
     return {
       error: {
-        message: ["ERR_SET_LAST_MESSAGE_AT_INVALID_PARAMS"],
+        message: ["ERR_USER_ID_REQUIRED"],
         code: HTTP_STATUS.BAD_REQUEST,
       },
     }
   }
 
-  const updatedChatRoom = await ChatRoom.findByIdAndUpdate(
-    chatRoomId,
-    { lastMessageAt: date },
-    { new: true },
-  )
+  const chatRooms = await ChatRoom.find({ participants: userId })
+    .populate("participants")
+    .sort({ lastMessageAt: -1 })
+    .lean()
 
-  if (!updatedChatRoom) {
-    return {
-      error: {
-        message: ["ERR_CHAT_ROOM_NOT_FOUND"],
-        code: HTTP_STATUS.NOT_FOUND,
-      },
-    }
-  }
-
-  return updatedChatRoom
+  return chatRooms
 }
 
-const updateLastMessageAtNow = async (
+const updateChatRoom = async (
   chatRoomId: string,
-): Promise<unknown | ErrorResult> => {
+): Promise<unknown | { error: { message: string[]; code: number } }> => {
   if (!chatRoomId) {
     return {
       error: {
-        message: ["ERR_UPDATE_LAST_MESSAGE_AT_NOW_INVALID_ID"],
+        message: ["ERR_SET_LAST_MESSAGE_AT_INVALID_ID"],
         code: HTTP_STATUS.BAD_REQUEST,
       },
     }
   }
 
-  const updatedChatRoom = await ChatRoom.findByIdAndUpdate(
-    chatRoomId,
-    { lastMessageAt: new Date() },
-    { new: true },
-  )
-
-  if (!updatedChatRoom) {
+  let chatRoom
+  try {
+    chatRoom = await ChatRoom.findById(chatRoomId)
+  } catch {
     return {
       error: {
-        message: ["ERR_CHAT_ROOM_NOT_FOUND"],
-        code: HTTP_STATUS.NOT_FOUND,
+        message: ["ERR_DATABASE_FIND_BY_ID"],
+        code: HTTP_STATUS.BAD_REQUEST,
       },
     }
   }
 
-  return updatedChatRoom
-}
+  if (!chatRoom) {
+    const participants = chatRoomId.split(":").slice(1)
+    if (participants.length !== 2) {
+      return {
+        error: {
+          message: ["ERR_SET_LAST_MESSAGE_AT_INVALID_CHAT_ROOM_ID_FORMAT"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
+    }
+    try {
+      chatRoom = await ChatRoom.create({
+        _id: chatRoomId,
+        participants,
+        lastMessageAt: new Date(),
+      })
+      return { success: true, message: "Chat room created successfully" }
+    } catch {
+      return {
+        error: {
+          message: ["ERR_DATABASE_CREATE_CHAT_ROOM"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
+    }
+  }
 
-export {
-  getChatHistory,
-  setLastMessageAt,
-  sortParticipants,
-  updateLastMessageAtNow,
+  chatRoom.lastMessageAt = new Date()
+  try {
+    await chatRoom.save()
+  } catch {
+    return {
+      error: {
+        message: ["ERR_DATABASE_SAVE_CHAT_ROOM"],
+        code: HTTP_STATUS.BAD_REQUEST,
+      },
+    }
+  }
+  return { success: true, message: "Chat room created successfully" }
 }
+export { getChatHistory, sortParticipants, updateChatRoom }

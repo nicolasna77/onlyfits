@@ -16,7 +16,11 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
     headers: await headers(),
   })
 
-  const [user1, user2] = sortParticipants(session?.user?.id ?? "", id)
+  if (!session || !session.user || !session.user.id) {
+    throw new Error("ERR_UNAUTHORIZED")
+  }
+
+  const [user1, user2] = sortParticipants(session.user.id, id)
 
   const chatId = `chat:${user1}:${user2}`
   console.log(`chat id: ${chatId}`)

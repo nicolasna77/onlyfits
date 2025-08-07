@@ -1,5 +1,5 @@
 "use client"
-import { Messages } from "@/components/Messages"
+import Messages from "@/components/Messages"
 import { ChatClient } from "@ably/chat"
 import { ChatClientProvider, ChatRoomProvider } from "@ably/chat/react"
 import * as Ably from "ably"
@@ -19,7 +19,7 @@ const ChatRoom: FunctionComponent<ChatRoomProps> = ({ chatId }) => {
     <ChatClientProvider client={chatClient}>
       <ChatRoomProvider name={chatId}>
         <div>
-          <Messages />
+          <Messages chatId={chatId} />
         </div>
       </ChatRoomProvider>
     </ChatClientProvider>

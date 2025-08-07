@@ -1,8 +1,9 @@
 "use server"
 
 import { auth } from "@/lib/auth"
-import User from "@/models/User"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { Content } from "@/models/Content"
+import User from "@/models/User"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -153,4 +154,42 @@ export const getDatabaseStats = async () => {
     usersWithPosts: usersWithPosts[0]?.count || 0,
     usersWithSubscribers: usersWithSubscribers[0]?.count || 0,
   }
+}
+
+export const findUserById = async (userId: string) => {
+  if (!userId) {
+    return {
+      error: {
+        message: ["ERR_USER_ID_REQUIRED"],
+        code: HTTP_STATUS.BAD_REQUEST,
+      },
+    }
+  }
+  let user
+  try {
+    user = await User.findById(userId)
+  } catch (unknownError) {
+    if (
+      typeof unknownError === "object" &&
+      unknownError !== null &&
+      "name" in unknownError &&
+      (unknownError as { name: string }).name === "CastError"
+    ) {
+      return {
+        error: {
+          message: ["ERR_USER_ID_INVALID"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
+    }
+  }
+  if (!user) {
+    return {
+      error: {
+        message: ["ERR_USER_NOT_FOUND"],
+        code: HTTP_STATUS.NOT_FOUND,
+      },
+    }
+  }
+  return user
 }
