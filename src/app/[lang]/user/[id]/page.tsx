@@ -1,41 +1,42 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { auth } from "@/lib/auth"
-import dbConnect from "@/lib/dbConnect"
-import { decodeFilter } from "@/lib/encodeFilter"
-import { searchParamsCache } from "@/lib/searchParamsCache"
-import { type Contents } from "@/models/Content"
-import { getContent } from "@/services/Content"
-import { getPlansByCreator } from "@/services/Plan"
-import { Crown, UserPlus, Copy, Share2 } from "lucide-react"
-import { headers } from "next/headers"
-import User, { type Users } from "@/models/User"
-import Image from "next/image"
+import ContentCard from "@/components/ContentCard"
+import CreatorPlansDisplay from "@/components/CreatorPlansDisplay"
 import EditProfileDialog from "@/components/EditProfileDialog"
 import FilterDropDown from "@/components/FilterDropDown"
-import type { NextPage } from "next"
-import ContentCard from "@/components/ContentCard"
-import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
-import CreatorPlansDisplay from "@/components/CreatorPlansDisplay"
 import CreatePostForm from "@/components/forms/createPostForm"
-import { getDictionary } from "@/lib/dictionaries"
-import type { Lang } from "@/types/i18n"
+import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
+import TopCreator from "@/components/TopCreator"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import TopCreator from "@/components/TopCreator"
+import { Separator } from "@/components/ui/separator"
+import { auth } from "@/lib/auth"
+import dbConnect from "@/lib/dbConnect"
+import { getDictionary } from "@/lib/dictionaries"
+import { decodeFilter } from "@/lib/encodeFilter"
+import { searchParamsCache } from "@/lib/searchParamsCache"
+import { type Contents } from "@/models/Content"
+import User, { type Users } from "@/models/User"
+import { getContent } from "@/services/Content"
+import { getPlansByCreator } from "@/services/Plan"
+import type { Lang } from "@/types/i18n"
+import { Copy, Crown, MessageCircleMore, Share2, UserPlus } from "lucide-react"
+import type { NextPage } from "next"
+import { headers } from "next/headers"
+import Image from "next/image"
+import Link from "next/link"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string; lang: Lang }>
@@ -143,10 +144,18 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             {session?.user?.id === user.id ? (
               <EditProfileDialog currentUsername={user.name || ""} />
             ) : (
-              <Button variant="outline">
-                <UserPlus className="size-4 mr-2" />
-                Follow
-              </Button>
+              <>
+                <Button asChild>
+                  <Link href={`/chat/${user._id}`}>
+                    <MessageCircleMore />
+                    <span>Chat</span>
+                  </Link>
+                </Button>
+                <Button variant="outline">
+                  <UserPlus className="size-4 mr-2" />
+                  Follow
+                </Button>
+              </>
             )}
 
             <Dialog>
