@@ -72,3 +72,5 @@ const getChatHistory = async (userAId: string, userBId: string) => {
     message: "message envoyé avec succès",
   }
 }
+
+export { getChatHistory, sendMessage, sortParticipants }
