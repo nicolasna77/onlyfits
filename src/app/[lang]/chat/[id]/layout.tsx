@@ -11,7 +11,8 @@ const ChatRoomWithIdLayout = async ({
   children,
   params,
 }: ChatRoomWithIdLayoutProps) => {
-  const userResult = await findUserById(params.id)
+  const id = await params.id
+  const userResult = await findUserById(id)
   if ("error" in userResult) {
     return (
       <div className="min-h-screen flex items-center justify-center text-foreground">
@@ -24,7 +25,7 @@ const ChatRoomWithIdLayout = async ({
     <div className="min-h-screen text-foreground">
       <div className="p-4 border-b border-zinc-200 dark:border-zinc-700">
         <Link
-          href={`/user/${params.id}`}
+          href={`/user/${id}`}
           className="text-lg font-semibold hover:underline"
         >
           {userName}

@@ -1,7 +1,7 @@
+import ChatRoomItem from "@/components/ChatRoomItem"
 import { auth } from "@/lib/auth"
 import { getChatHistory } from "@/services/ChatRoom"
 import { headers } from "next/headers"
-import Link from "next/link"
 import type { ReactNode } from "react"
 
 type ChatLayoutProps = {
@@ -51,29 +51,13 @@ const ChatLayout = async ({ children, params }: ChatLayoutProps) => {
                 (participant: any) => participant._id?.toString() !== myId,
               )
 
-              const otherParticipantId =
-                otherParticipant?._id?.toString() || "Unknown"
-
-              // Do not duplicate the current userId item
-              if (otherParticipantId === myId) {
-                return null
-              }
-
               return (
-                <li key={room._id} className="flex flex-col">
-                  <span className="text-sm text-zinc-700 dark:text-zinc-200">
-                    To:
-                    <Link
-                      href={`/chat/${otherParticipantId}`}
-                      className="hover:underline"
-                    >
-                      {otherParticipant?.name || otherParticipantId}
-                    </Link>
-                  </span>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {new Date(room.lastMessageAt).toLocaleString()}
-                  </span>
-                </li>
+                <ChatRoomItem
+                  key={room._id}
+                  userName={otherParticipant.name}
+                  userId={otherParticipant._id}
+                  lastMessageAt={room.lastMessageAt}
+                />
               )
             })
           )}
