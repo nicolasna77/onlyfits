@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/Textarea"
+import { Textarea } from "@/components/ui/textarea"
 import { addContent } from "@/services/Content"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {

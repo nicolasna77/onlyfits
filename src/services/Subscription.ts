@@ -288,3 +288,62 @@ export async function deleteSubscription(subscriptionId: string) {
     }
   }
 }
+
+// Fonctions wrapper pour être utilisées depuis les composants client
+export async function getUserActiveSubscriptions() {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session?.user?.id) {
+      return { error: "Non autorisé" }
+    }
+
+    return await getActiveSubscription(session.user.id)
+  } catch (error) {
+    console.error("Erreur:", error)
+    return { error: "Erreur lors de la récupération" }
+  }
+}
+
+export async function createUserSubscription(plan: string, creatorId?: string) {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session?.user?.id) {
+      return { error: { message: ["Non autorisé"], code: 401 } }
+    }
+
+    // Générer un timestamp unique pour éviter les conflits
+    const uniqueRef = `${session.user.id}_${Date.now()}`
+
+    return await createSubscription({
+      plan,
+      referenceId: uniqueRef,
+      status: "active"
+    })
+  } catch (error) {
+    console.error("Erreur:", error)
+    return { error: { message: ["Erreur lors de la création"], code: 500 } }
+  }
+}
+
+export async function cancelUserSubscription(subscriptionId: string) {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session?.user?.id) {
+      return { error: { message: ["Non autorisé"], code: 401 } }
+    }
+
+    return await cancelSubscription(subscriptionId)
+  } catch (error) {
+    console.error("Erreur:", error)
+    return { error: { message: ["Erreur lors de l'annulation"], code: 500 } }
+  }
+}

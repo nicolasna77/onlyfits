@@ -4,6 +4,8 @@ export interface Subscriptions extends Document {
   _id: Types.ObjectId
   plan: string
   referenceId: string
+  subscriber?: Types.ObjectId
+  creator?: Types.ObjectId
   stripeCustomerId?: string
   stripeSubscriptionId?: string
   status:
@@ -33,6 +35,16 @@ const subscriptionSchema = new Schema<Subscriptions>(
       type: String,
       required: true,
       index: true,
+    },
+    subscriber: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    creator: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User", 
+      default: null,
     },
     stripeCustomerId: {
       type: String,
@@ -82,6 +94,8 @@ const subscriptionSchema = new Schema<Subscriptions>(
 // Index pour optimiser les requêtes
 subscriptionSchema.index({ referenceId: 1, status: 1 })
 subscriptionSchema.index({ stripeSubscriptionId: 1 })
+// Index unique pour éviter les doublons subscriber-creator
+subscriptionSchema.index({ subscriber: 1, creator: 1 }, { unique: true, sparse: true })
 
 const Subscription =
   mongoose.models.Subscription ||

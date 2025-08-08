@@ -15,6 +15,7 @@ import { Trash2, Crown, Star, Heart, Euro, Users, Zap } from "lucide-react"
 import { toast } from "sonner"
 import CreateSubscriptionForm from "./forms/CreateSubscriptionForm"
 import { getPlansByCreator } from "@/services/Plan"
+import { getSubscriptionsByUser } from "@/services/Subscription"
 
 interface SubscriptionPlan {
   id: string
@@ -240,7 +241,6 @@ export default function SubscriptionPlansManager({
                     <span className="text-sm text-muted-foreground">/mois</span>
                   </div>
                 )}
-
                 {/* Sièges */}
                 <div className="flex items-center gap-2">
                   <Users className="size-4 text-muted-foreground" />
@@ -250,7 +250,6 @@ export default function SubscriptionPlansManager({
                       : `${plan.seats} abonnés max`}
                   </span>
                 </div>
-
                 {/* Période d'essai */}
                 {plan.metadata?.hasTrial === "true" && (
                   <div className="flex items-center gap-2">
@@ -260,7 +259,6 @@ export default function SubscriptionPlansManager({
                     </span>
                   </div>
                 )}
-
                 {/* Actions */}
                 {isOwnProfile ? (
                   <div className="flex items-center justify-between pt-4 border-t">
@@ -286,8 +284,13 @@ export default function SubscriptionPlansManager({
                   </div>
                 ) : (
                   <div className="pt-4 border-t">
-                    <Button className="w-full bg-primary hover:bg-primary/90">
-                      S&apos;abonnerdzez
+                    <Button
+                      onClick={async () =>
+                        await getSubscriptionsByUser(plan.id)
+                      }
+                      className="w-full bg-primary hover:bg-primary/90"
+                    >
+                      S&apos;abonnerder
                     </Button>
                   </div>
                 )}

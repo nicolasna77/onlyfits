@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Card,
   CardContent,
@@ -12,6 +12,11 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Crown, Users, Zap, Check } from "lucide-react"
 import { toast } from "sonner"
+import {
+  createUserSubscription,
+  getUserActiveSubscriptions,
+  cancelUserSubscription,
+} from "@/services/Subscription"
 
 interface CreatorPlan {
   id: string
@@ -27,6 +32,13 @@ interface CreatorPlan {
   }
 }
 
+interface UserSubscription {
+  _id: string
+  plan: string
+  status: string
+  referenceId: string
+}
+
 interface CreatorPlansDisplayProps {
   initialPlans?: CreatorPlan[]
 }
@@ -36,15 +48,109 @@ export default function CreatorPlansDisplay({
 }: CreatorPlansDisplayProps) {
   const [plans] = useState<CreatorPlan[]>(initialPlans)
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
+  const [userSubscriptions, setUserSubscriptions] = useState<
+    UserSubscription[]
+  >([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const loadUserSubscriptions = async () => {
+      try {
+        const result = await getUserActiveSubscriptions()
+        if (result && !result.error && Array.isArray(result)) {
+          setUserSubscriptions(result)
+        } else if (result?.error) {
+          console.error("Erreur:", result.error)
+        }
+      } catch (error) {
+        console.error("Erreur lors du chargement des abonnements:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadUserSubscriptions()
+  }, [])
+
+  const isSubscribedToPlan = (planName: string) => {
+    return userSubscriptions.some(
+      (sub) =>
+        sub.plan === planName &&
+        (sub.status === "active" || sub.status === "trialing"),
+    )
+  }
+
+  const getUserSubscriptionForPlan = (planName: string) => {
+    return userSubscriptions.find(
+      (sub) =>
+        sub.plan === planName &&
+        (sub.status === "active" || sub.status === "trialing"),
+    )
+  }
 
   const handleSubscribe = async (planId: string) => {
     try {
       setSelectedPlan(planId)
-      toast.info("Fonctionnalité d&apos;abonnement à venir")
+
+      const result = await createUserSubscription(planId)
+
+      if (result.error) {
+        toast.error(result.error.message[0] || "Erreur lors de l'abonnement")
+        setSelectedPlan(null)
+        return
+      }
+
+      toast.success("Abonnement créé avec succès!")
+      // Recharger les abonnements
+      const updatedResult = await getUserActiveSubscriptions()
+      if (
+        updatedResult &&
+        !updatedResult.error &&
+        Array.isArray(updatedResult)
+      ) {
+        setUserSubscriptions(updatedResult)
+      }
       setTimeout(() => setSelectedPlan(null), 2000)
     } catch (error) {
       console.error("Erreur:", error)
-      toast.error("Erreur lors de l&apos;abonnement")
+      toast.error("Erreur lors de l'abonnement")
+      setSelectedPlan(null)
+    }
+  }
+
+  const handleUnsubscribe = async (planId: string) => {
+    try {
+      setSelectedPlan(planId)
+      const subscription = getUserSubscriptionForPlan(planId)
+
+      if (!subscription) {
+        toast.error("Abonnement introuvable")
+        setSelectedPlan(null)
+        return
+      }
+
+      const result = await cancelUserSubscription(subscription._id)
+
+      if (result.error) {
+        toast.error(result.error.message[0] || "Erreur lors de l'annulation")
+        setSelectedPlan(null)
+        return
+      }
+
+      toast.success("Abonnement annulé avec succès!")
+      // Recharger les abonnements
+      const updatedResult = await getUserActiveSubscriptions()
+      if (
+        updatedResult &&
+        !updatedResult.error &&
+        Array.isArray(updatedResult)
+      ) {
+        setUserSubscriptions(updatedResult)
+      }
+      setTimeout(() => setSelectedPlan(null), 2000)
+    } catch (error) {
+      console.error("Erreur:", error)
+      toast.error("Erreur lors de l'annulation")
       setSelectedPlan(null)
     }
   }
@@ -71,7 +177,8 @@ export default function CreatorPlansDisplay({
       <CardContent className="space-y-4">
         {plans.map((plan) => {
           const features = parseFeatures(plan.metadata?.features)
-          const isSelected = selectedPlan === plan.id
+          const isSelected = selectedPlan === plan.plan
+          const isSubscribed = isSubscribedToPlan(plan.plan)
 
           return (
             <Card
@@ -157,22 +264,45 @@ export default function CreatorPlansDisplay({
                       </span>
                     </div>
 
-                    {/* Subscribe button */}
-                    <Button
-                      size="sm"
-                      onClick={() => handleSubscribe(plan.id)}
-                      disabled={isSelected}
-                      className="w-full"
-                    >
-                      {isSelected ? (
-                        <>
-                          <Check className="size-4 mr-1" />
-                          Traitement...
-                        </>
-                      ) : (
-                        "S'abonner"
-                      )}
-                    </Button>
+                    {/* Subscribe/Unsubscribe button */}
+                    {loading ? (
+                      <Button size="sm" disabled className="w-full">
+                        Chargement...
+                      </Button>
+                    ) : isSubscribed ? (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleUnsubscribe(plan.plan)}
+                        disabled={isSelected}
+                        className="w-full"
+                      >
+                        {isSelected ? (
+                          <>
+                            <Check className="size-4 mr-1" />
+                            Traitement...
+                          </>
+                        ) : (
+                          "Se désabonner"
+                        )}
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={() => handleSubscribe(plan.plan)}
+                        disabled={isSelected}
+                        className="w-full"
+                      >
+                        {isSelected ? (
+                          <>
+                            <Check className="size-4 mr-1" />
+                            Traitement...
+                          </>
+                        ) : (
+                          "S'abonner"
+                        )}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardContent>
