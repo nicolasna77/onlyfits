@@ -1,7 +1,7 @@
 "use client"
 import { cn } from "@/lib/utils"
 import { Command as CommandPrimitive } from "cmdk"
-import { Check, FileIcon } from "lucide-react"
+import { Check, FileIcon, SearchIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import {
   Command,
@@ -14,6 +14,7 @@ import { Input } from "./ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "./ui/popover"
 import { Skeleton } from "./ui/skeleton"
 import { Avatar, AvatarFallback } from "./ui/avatar"
+import { useRouter } from "next/navigation"
 type ItemType = { value: string; label: string; type: "user" | "content" }
 
 type Props<T extends string> = {
@@ -64,19 +65,10 @@ export function AutoComplete<T extends string>({
       reset()
     }
   }
-
-  const onSelectItem = (inputValue: string) => {
-    if (inputValue === selectedValue) {
-      reset()
-    } else {
-      onSelectedValueChange(inputValue as T)
-      onSearchValueChange(labels[inputValue] ?? "")
-    }
-    setOpen(false)
-  }
+  const router = useRouter()
 
   return (
-    <div className="flex items-center">
+    <div className="relative mx-auto w-full max-w-xs">
       <Popover open={open} onOpenChange={setOpen}>
         <Command shouldFilter={false}>
           <PopoverAnchor asChild>
@@ -89,7 +81,21 @@ export function AutoComplete<T extends string>({
               onFocus={() => setOpen(true)}
               onBlur={onInputBlur}
             >
-              <Input placeholder={placeholder} className="w-full" />
+              <div className="relative">
+                <Input
+                  placeholder={placeholder}
+                  className="peer h-8 ps-8 pe-10"
+                  type="search"
+                />
+                <div className="text-muted-foreground/80 pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-2 peer-disabled:opacity-50">
+                  <SearchIcon size={16} />
+                </div>
+                <div className="text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center justify-center pe-2">
+                  <kbd className="text-muted-foreground/70 inline-flex h-5 max-h-full items-center rounded border px-1 font-[inherit] text-[0.625rem] font-medium">
+                    ⌘K
+                  </kbd>
+                </div>
+              </div>
             </CommandPrimitive.Input>
           </PopoverAnchor>
           {!open && <CommandList aria-hidden="true" className="hidden" />}
@@ -121,7 +127,13 @@ export function AutoComplete<T extends string>({
                       key={option.value}
                       value={option.value}
                       onMouseDown={(e) => e.preventDefault()}
-                      onSelect={onSelectItem}
+                      onSelect={() => {
+                        router.push(
+                          option.type === "user"
+                            ? `/user/${option.value}`
+                            : `/post/${option.value}`,
+                        )
+                      }}
                     >
                       <Check
                         className={cn(
@@ -132,6 +144,7 @@ export function AutoComplete<T extends string>({
                         )}
                       />
                       {/* Ajoute une icône ou un badge selon le type */}
+
                       {option.type === "user" ? (
                         <span className="mr-2 text-blue-500">
                           <Avatar>

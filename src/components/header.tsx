@@ -1,20 +1,14 @@
 "use client"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
-import { Menu, MessageCircle } from "lucide-react"
+import { MessageCircle, SearchIcon } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import DropDownNav from "@/components/DropDownNav"
-import ThemeSwitcher from "@/components/SwitchTheme"
 import { AutoComplete } from "@/components/SearchAutoComplete"
 import LocaleSwitcher from "./LocalSwitcher"
 import { getSearchResults } from "@/services/search"
+import { Button } from "./ui/button"
+import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover"
 
 export default function Header() {
   const [isMounted, setIsMounted] = useState(false)
@@ -54,55 +48,63 @@ export default function Header() {
   }, [searchValue])
 
   return (
-    <header className="fixed bg-background border-b border-border top-0 inset-x-0 z-50">
-      <nav className="mx-auto max-w-screen-3xl px-4 flex items-center justify-between h-16">
-        <Link href="/" className="text-xl font-bold">
-          <Image
-            src="/favicon.ico"
-            alt="logo"
-            width={40}
-            height={40}
-            quality={100}
-            priority
-          />
-        </Link>
-        <div className="block absolute w-1/4 left-1/2 -translate-x-1/2">
-          {isMounted ? (
-            <AutoComplete
-              selectedValue={searchValue}
-              onSelectedValueChange={setSearchValue}
-              searchValue={searchValue}
-              onSearchValueChange={setSearchValue}
-              items={items}
+    <header className="fixed bg-background w-full mx-auto  top-0 z-50 border-b border-border px-4 md:px-6">
+      <div className="flex h-16 items-center justify-between gap-4">
+        <div className="flex-1">
+          <Link href="/" className="text-xl font-bold">
+            <Image
+              src="/favicon.ico"
+              alt="logo"
+              width={40}
+              height={40}
+              quality={100}
+              priority
             />
-          ) : (
-            <div className="w-64 h-10 bg-muted rounded-md animate-pulse" />
-          )}
-        </div>
-        <div className="flex items-center gap-5">
-          <Link href="/chat">
-            <MessageCircle className="h-6 w-6" />
           </Link>
-          <ThemeSwitcher />
+        </div>
+
+        <div className="grow max-sm:hidden">
+          {/* Search form */}
+          <div className="relative mx-auto w-full max-w-xs">
+            {isMounted ? (
+              <AutoComplete
+                selectedValue={searchValue}
+                onSelectedValueChange={setSearchValue}
+                searchValue={searchValue}
+                onSearchValueChange={setSearchValue}
+                items={items}
+              />
+            ) : (
+              <div className="w-64 h-10 bg-muted rounded-md animate-pulse" />
+            )}
+          </div>
+        </div>
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <div className="sm:hidden">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button>
+                  <SearchIcon className="h-5 w-5" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent>
+                <AutoComplete
+                  selectedValue={searchValue}
+                  onSelectedValueChange={setSearchValue}
+                  searchValue={searchValue}
+                  onSearchValueChange={setSearchValue}
+                  items={items}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+          <Link href="/chat">
+            <MessageCircle className="h-5 w-5" />
+          </Link>
           <LocaleSwitcher />
           <DropDownNav />
-          <Sheet>
-            <SheetTrigger asChild>
-              <button
-                className="md:hidden p-2 hover:bg-accent rounded-md transition-colors"
-                aria-label="Ouvrir le menu"
-              >
-                <Menu className="h-6 w-6" />
-              </button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="h-1/2">
-              <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
-              </SheetHeader>
-            </SheetContent>
-          </Sheet>
         </div>
-      </nav>
+      </div>
     </header>
   )
 }

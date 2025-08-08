@@ -2,11 +2,12 @@ import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import dbConnect from "./dbConnect"
 import { nextCookies } from "better-auth/next-js"
-import { admin } from "better-auth/plugins"
 import { resend } from "./resend"
 import { ResetPasswordEmail } from "@/emails/reset-password"
 import Stripe from "stripe"
 import { stripe } from "@better-auth/stripe"
+import { admin as adminPlugin } from "better-auth/plugins"
+import { admin, creator, user } from "./permissions"
 
 const client = await dbConnect()
 if (!client.connection.db) {
@@ -59,8 +60,12 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    admin({
-      adminRoles: ["ADMIN"],
+    adminPlugin({
+      roles: {
+        admin,
+        user,
+        creator,
+      },
     }),
     stripe({
       stripeClient,
