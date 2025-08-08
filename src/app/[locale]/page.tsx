@@ -9,17 +9,13 @@ import { headers } from "next/headers"
 import type { NextPage } from "next"
 import CreatePostForm from "@/components/forms/createPostForm"
 import InfiniteScroll from "@/components/InfiniteScroll"
-import type { Lang } from "@/types/i18n"
-import { getDictionary } from "@/lib/dictionaries"
 import TopCreator from "@/components/TopCreator"
 import { Bug } from "lucide-react"
 
 type Props = {
   searchParams: Promise<{
     filter: string
-    lang: Lang
   }>
-  params: Promise<{ lang: Lang }>
 }
 
 const parseFilterValue = (filterValue: string): string[] | "all" => {
@@ -33,10 +29,8 @@ const parseFilterValue = (filterValue: string): string[] | "all" => {
   return filterItems
 }
 
-const Home: NextPage<Props> = async ({ searchParams, params }) => {
+const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
-  const { lang } = await params
-  const dict = await getDictionary(lang)
   const _filter = parseFilterValue(filter)
   const { posts } = await getContent(_filter, 5)
   const session = await auth.api.getSession({
@@ -84,7 +78,6 @@ const Home: NextPage<Props> = async ({ searchParams, params }) => {
                       }
                     }
                     userSession={session}
-                    dict={dict.posts}
                   />
                 </article>
               ))

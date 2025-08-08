@@ -6,10 +6,9 @@ import type { ReactNode } from "react"
 
 type ChatLayoutProps = {
   children: ReactNode
-  params: { id: string; lang: string }
 }
 
-const ChatLayout = async ({ children, params }: ChatLayoutProps) => {
+const ChatLayout = async ({ children }: ChatLayoutProps) => {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
