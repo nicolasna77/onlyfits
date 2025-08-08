@@ -9,7 +9,7 @@ const sortParticipants = (id1: string, id2: string) => {
   return [id1, id2].sort() as [string, string]
 }
 
-const sendMessage = async (
+export const sendMessage = async (
   senderId: string,
   receiverId: string,
   content: string,
@@ -55,7 +55,7 @@ const sendMessage = async (
   }
 }
 
-const getChatHistory = async (userAId: string, userBId: string) => {
+export const getChatHistory = async (userAId: string, userBId: string) => {
   const [userA, userB] = sortParticipants(userAId, userBId)
 
   const participants = [new Types.ObjectId(userA), new Types.ObjectId(userB)]

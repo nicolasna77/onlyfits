@@ -22,30 +22,37 @@ export default function Header() {
   const [items, setItems] = useState<
     { value: string; label: string; type: "user" | "content" }[]
   >([])
+
   useEffect(() => {
     setIsMounted(true)
   }, [])
 
-  const handleSearch = async (value: string) => {
-    const results = await getSearchResults(value)
-    console.log(results)
-    const mappedItems = [
-      ...results.users.map(
-        (user: { id: string; name: string; email: string }) => ({
-          value: user.id,
-          label: `${user.name} (${user.email})`,
-          type: "user" as const,
-        }),
-      ),
-      ...results.contents.map((content: { id: string; title: string }) => ({
-        value: content.id,
-        label: content.title,
-        type: "content" as const,
-      })),
-    ]
-    setItems(mappedItems)
-  }
-  console.log(items)
+  // Déclenche la recherche quand searchValue change
+  useEffect(() => {
+    const fetchResults = async () => {
+      if (!searchValue) {
+        setItems([])
+        return
+      }
+      const results = await getSearchResults(searchValue)
+      const mappedItems = [
+        ...results.users.map(
+          (user: { id: string; name: string; email: string }) => ({
+            value: user.id,
+            label: `${user.name} (${user.email})`,
+            type: "user" as const,
+          }),
+        ),
+        ...results.contents.map((content: { id: string; title: string }) => ({
+          value: content.id,
+          label: content.title,
+          type: "content" as const,
+        })),
+      ]
+      setItems(mappedItems)
+    }
+    fetchResults()
+  }, [searchValue])
 
   return (
     <header className="fixed bg-background border-b border-border top-0 inset-x-0 z-50">
@@ -66,7 +73,7 @@ export default function Header() {
               selectedValue={searchValue}
               onSelectedValueChange={setSearchValue}
               searchValue={searchValue}
-              onSearchValueChange={handleSearch}
+              onSearchValueChange={setSearchValue}
               items={items}
             />
           ) : (

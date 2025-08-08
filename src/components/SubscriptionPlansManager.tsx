@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch"
 import { Trash2, Crown, Star, Heart, Euro, Users, Zap } from "lucide-react"
 import { toast } from "sonner"
 import CreateSubscriptionForm from "./forms/CreateSubscriptionForm"
+import { getPlansByCreator } from "@/services/Plan"
 
 interface SubscriptionPlan {
   id: string
@@ -41,9 +42,8 @@ export default function SubscriptionPlansManager({
   const [plans, setPlans] = useState<SubscriptionPlan[]>([])
   const [loading, setLoading] = useState(true)
 
-  const fetchPlans = async () => {
+  const fetchPlans = useCallback(async () => {
     try {
-      const { getPlansByCreator } = await import("@/services/Plan")
       const result = await getPlansByCreator(userId)
 
       if (result.success) {
@@ -80,11 +80,11 @@ export default function SubscriptionPlansManager({
     } finally {
       setLoading(false)
     }
-  }
+  }, [userId])
 
   useEffect(() => {
     fetchPlans()
-  }, [userId])
+  }, [fetchPlans])
 
   const getPlanIcon = (plan: string) => {
     switch (plan) {

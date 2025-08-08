@@ -215,7 +215,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
           )}
         </aside>
 
-        <main className="w-full lg:w-1/2 pb-16 lg:pb-0">
+        <main className="w-full lg:w-2/3 pb-16 lg:pb-0">
           {session?.user?.id === user.id && (
             <div className="mb-6">
               <CreatePostForm />

@@ -150,7 +150,7 @@ export function AutoComplete<T extends string>({
                   ))}
                 </CommandGroup>
               ) : null}
-              {!isLoading ? (
+              {!isLoading && searchValue.length > 0 ? (
                 <CommandEmpty>{emptyMessage ?? "No items."}</CommandEmpty>
               ) : null}
             </CommandList>
