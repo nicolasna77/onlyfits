@@ -28,7 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Textarea } from "@/components/ui/textarea"
+import { Textarea } from "@/components/ui/Textarea"
 import { createPlan } from "@/services/Plan"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Crown, Euro, Heart, Plus, Star, Users, Zap } from "lucide-react"

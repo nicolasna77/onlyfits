@@ -2,10 +2,12 @@ import Header from "@/components/Header"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import type { Metadata } from "next"
-import { NextIntlClientProvider } from "next-intl"
 import { Geist, Geist_Mono } from "next/font/google"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import "../globals.css"
+import { NextIntlClientProvider, hasLocale } from "next-intl"
+import { notFound } from "next/navigation"
+import { routing } from "@/i18n/routing"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,12 +27,19 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
   modal,
+  params,
 }: Readonly<{
   children: React.ReactNode
   modal: React.ReactNode
+  params: Promise<{ locale: string }>
 }>) {
+  const { locale } = await params
+  if (!hasLocale(routing.locales, locale)) {
+    notFound()
+  }
+
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable}  bg-background`}
       >

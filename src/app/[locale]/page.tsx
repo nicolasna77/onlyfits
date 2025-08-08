@@ -1,25 +1,21 @@
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
-import InfiniteScroll from "@/components/InfiniteScroll"
-import TopCreator from "@/components/TopCreator"
-import { auth } from "@/lib/auth"
-import { getDictionary } from "@/lib/dictionaries"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
-import type { Lang } from "@/types/i18n"
-import { Bug } from "lucide-react"
-import type { NextPage } from "next"
+import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
+import type { NextPage } from "next"
+import InfiniteScroll from "@/components/InfiniteScroll"
+import TopCreator from "@/components/TopCreator"
+import { Bug } from "lucide-react"
 
 type Props = {
   searchParams: Promise<{
     filter: string
-    lang: Lang
   }>
-  params: Promise<{ lang: Lang }>
 }
 
 const parseFilterValue = (filterValue: string): string[] | "all" => {
@@ -33,10 +29,8 @@ const parseFilterValue = (filterValue: string): string[] | "all" => {
   return filterItems
 }
 
-const Home: NextPage<Props> = async ({ searchParams, params }) => {
+const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
-  const { lang } = await params
-  const dict = await getDictionary(lang)
   const _filter = parseFilterValue(filter)
   const { posts } = await getContent(_filter, 5)
   const session = await auth.api.getSession({
@@ -84,7 +78,6 @@ const Home: NextPage<Props> = async ({ searchParams, params }) => {
                       }
                     }
                     userSession={session}
-                    dict={dict.posts}
                   />
                 </article>
               ))

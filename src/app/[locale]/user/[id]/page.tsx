@@ -24,7 +24,6 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
-import { getDictionary } from "@/lib/dictionaries"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import { type Contents } from "@/models/Content"
@@ -39,7 +38,7 @@ import Image from "next/image"
 import Link from "next/link"
 
 type UserProfilePageProps = {
-  params: Promise<{ id: string; lang: Lang }>
+  params: Promise<{ id: string; locale: Lang }>
   searchParams: Promise<{
     filter: string
   }>
@@ -95,9 +94,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
         }))
     }
   }
-
-  const { lang } = await params
-  const dict = await getDictionary(lang as Lang)
 
   if (!id) return null
   if (!user) return <>User not found</>
@@ -252,7 +248,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                   _id: string
                 },
               ) => (
-                <ContentCard key={post._id} content={post} dict={dict.posts} />
+                <ContentCard key={post._id} content={post} />
               ),
             )}
 

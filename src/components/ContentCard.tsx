@@ -20,6 +20,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { type FunctionComponent, useState } from "react"
 import CommentFrom from "./forms/CommentFrom"
+import { useTranslations } from "next-intl"
 
 type ContentCardProps = {
   content: Contents & { creator: Users; userLiked?: boolean; _id: string }
@@ -29,16 +30,13 @@ type ContentCardProps = {
       name: string
     }
   } | null
-  dict: {
-    share: string
-  }
 }
 
 const ContentCard: FunctionComponent<ContentCardProps> = ({
   content,
   userSession,
-  dict,
 }) => {
+  const t = useTranslations("posts")
   const [showCommentForm, setShowCommentForm] = useState(false)
   const isUserPage = content.creator.name === undefined
   return (
@@ -147,7 +145,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           >
             <Link href={`/post/${content._id}`}>
               <Share2 className="w-4 h-4 mr-2" />
-              <span>{dict.share}</span>
+              <span>{t("share")}</span>
             </Link>
           </Button>
           {/* ici pour test, si nico ou sryo voit ca c'est à modif */}

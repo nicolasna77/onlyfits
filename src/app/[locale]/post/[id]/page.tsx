@@ -16,19 +16,13 @@ import type { NextPage } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import type { Lang } from "@/types/i18n"
-import { getDictionary } from "@/lib/dictionaries"
 
 interface PostTestProps {
-  params: Promise<{ id: string; lang: Lang }>
+  params: Promise<{ id: string }>
 }
 
 const PostPage: NextPage<PostTestProps> = async ({ params }) => {
-  const { id, lang } = await params
-
-  const dict = await getDictionary(lang)
-
-  console.log(dict)
+  const { id } = await params
 
   const post = await Content.findById(id).populate({
     path: "commentsOverflow",
