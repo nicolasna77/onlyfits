@@ -15,7 +15,7 @@ type MessagesProps = {
 }
 
 const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
-  const [message, setMessage] = useState("My first message with Ably Chat!")
+  const [message, setMessage] = useState("")
   const [messages, setMessages] = useState<Message[]>([])
 
   const [isPending, startTransition] = useTransition()
@@ -41,6 +41,8 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   }
 
   const handleSend = async () => {
+    if (!message.trim()) return
+
     try {
       await sendMessageAbly({ text: message })
 
@@ -60,69 +62,38 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   }
 
   return (
-    <div
-      style={{
-        maxWidth: "600px",
-        minWidth: "400px",
-        margin: "20px auto",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <div
-        className="messages-container"
-        style={{
-          height: "400px",
-          overflowY: "auto",
-          border: "1px solid #e0e0e0",
-          borderRadius: "8px",
-          marginBottom: "20px",
-          padding: "16px",
-          backgroundColor: "#f8f9fa",
-        }}
-      >
-        {messages.map((msg, index) => (
-          <div
-            key={index}
-            className="message"
-            style={{
-              backgroundColor: "white",
-              padding: "10px 15px",
-              borderRadius: "12px",
-              marginBottom: "8px",
-              boxShadow: "0 1px 2px rgba(0,0,0,0.1)",
-              maxWidth: "80%",
-            }}
-          >
-            <div
-              style={{ fontSize: "0.8em", color: "#666", marginBottom: "4px" }}
-            >
-              {new Date(msg.timestamp).toLocaleTimeString()}
-            </div>
-            <div style={{ wordBreak: "break-word", color: "#333" }}>
-              {msg.text}
-            </div>
+    <div className="flex flex-col min-h-10 w-full mx-auto font-sans">
+      {/* Messages container */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-muted/50 rounded-t-lg border-x border-t border-border">
+        {messages.length === 0 ? (
+          <div className="flex items-center justify-center h-32 text-muted-foreground">
+            Aucun message pour le moment
           </div>
-        ))}
+        ) : (
+          messages.map((msg, index) => (
+            <div key={index} className="flex justify-end">
+              <div className="max-w-xs lg:max-w-md px-4 py-2 rounded-lg bg-primary text-primary-foreground shadow-sm">
+                <div className="text-xs opacity-75 mb-1">
+                  {new Date(msg.timestamp).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </div>
+                <div className="break-words">{msg.text}</div>
+              </div>
+            </div>
+          ))
+        )}
       </div>
-      <div
-        className="input-container"
-        style={{
-          display: "flex",
-          gap: "10px",
-        }}
-      >
+
+      {/* Input container */}
+      <div className="flex items-center gap-3 p-4 bg-card border border-border rounded-b-lg">
         <input
           type="text"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Type your message..."
-          style={{
-            flex: 1,
-            padding: "10px",
-            borderRadius: "4px",
-            border: "1px solid #e0e0e0",
-            fontSize: "16px",
-          }}
+          placeholder="Tapez votre message..."
+          className="flex-1 px-4 py-3 text-sm bg-input border-0 rounded-lg focus:ring-2 focus:ring-ring transition-colors placeholder:text-muted-foreground"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault()
@@ -130,20 +101,12 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
             }
           }}
         />
-        {/* Button for sending messages */}
         <button
-          onClick={async () => handleSend()}
-          style={{
-            padding: "10px 20px",
-            backgroundColor: "#007bff",
-            color: "white",
-            border: "none",
-            borderRadius: "4px",
-            cursor: "pointer",
-            fontSize: "16px",
-          }}
+          onClick={handleSend}
+          disabled={!message.trim() || isPending}
+          className="px-6 py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground rounded-lg font-medium text-sm transition-colors disabled:cursor-not-allowed"
         >
-          Send
+          {isPending ? "..." : "Envoyer"}
         </button>
       </div>
     </div>

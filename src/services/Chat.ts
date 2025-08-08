@@ -8,11 +8,7 @@ import { Types } from "mongoose"
 
 const MAX_MESSAGES_PER_BUCKET = 100
 
-const sortParticipants = (id1: string, id2: string) => {
-  return [id1, id2].sort() as [string, string]
-}
-
-export const sendMessage = async (
+const sendMessage = async (
   senderId: string,
   receiverId: string,
   content: string,
