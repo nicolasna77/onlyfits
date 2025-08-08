@@ -1,13 +1,25 @@
 "use client"
-import { ChatMessageEvent, Message, OrderBy } from "@ably/chat"
+import { updateChatRoom } from "@/services/ChatRoom"
+import type { ChatMessageEvent, Message } from "@ably/chat"
+import { OrderBy } from "@ably/chat"
 import { useMessages } from "@ably/chat/react"
-import { useState } from "react"
+import {
+  useEffect,
+  useState,
+  useTransition,
+  type FunctionComponent,
+} from "react"
 
-// This is a simple chat component that uses the useMessages hook in Ably Chat to send and receive messages.
-export function Messages() {
-  // Setup some state for the messages and a listener for chat messages using the useMessages hook
+type MessagesProps = {
+  chatId: string
+}
+
+const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   const [message, setMessage] = useState("My first message with Ably Chat!")
   const [messages, setMessages] = useState<Message[]>([])
+
+  const [isPending, startTransition] = useTransition()
+
   const { sendMessage: sendMessageAbly, history } = useMessages({
     listener: (event: ChatMessageEvent) => {
       console.log("received message", event.message)
@@ -15,35 +27,38 @@ export function Messages() {
     },
   })
 
-  // Fetch initial history and set as initial state for messages
-  // This runs once on mount
-  useState(() => {
+  useEffect(() => {
+    // Fixed: useState -> useEffect for side effects
     history({ limit: 50, orderBy: OrderBy.OldestFirst }).then((result) => {
       setMessages(result.items)
     })
-  })
+  }, [history]) // Added dependency array
 
   const handleGetMessages = () => {
-    // fetch the last 3 messages, oldest to newest
     history({ limit: 50, orderBy: OrderBy.OldestFirst }).then((result) =>
       console.log("Previous messages: ", result.items),
     )
   }
 
-  // This function takes the message from the input field and sends it to the chat using the send function
-  // returned from the useMessages hook
   const handleSend = async () => {
     try {
       await sendMessageAbly({ text: message })
 
-      console.log("sent message", message)
-      setMessage("") // Clear input after successful send
+      startTransition(async () => {
+        const result = await updateChatRoom(chatId)
+
+        if ("error" in result) {
+          console.error("❌ Error in server action:", result.error)
+        } else {
+          console.log("✅ Server action completed successfully:", result)
+        }
+      })
+      setMessage("")
     } catch (error) {
       console.error("error sending message", error)
     }
   }
 
-  // This is a very simple UI that displays the messages and a text input for sending messages.
   return (
     <div
       style={{
@@ -53,7 +68,6 @@ export function Messages() {
         fontFamily: "Arial, sans-serif",
       }}
     >
-      {/* Container for the messages */}
       <div
         className="messages-container"
         style={{
@@ -79,7 +93,6 @@ export function Messages() {
               maxWidth: "80%",
             }}
           >
-            {/* Display the message timestamp and text */}
             <div
               style={{ fontSize: "0.8em", color: "#666", marginBottom: "4px" }}
             >
@@ -98,7 +111,6 @@ export function Messages() {
           gap: "10px",
         }}
       >
-        {/* Input field for sending messages */}
         <input
           type="text"
           value={message}
@@ -120,7 +132,7 @@ export function Messages() {
         />
         {/* Button for sending messages */}
         <button
-          onClick={handleSend}
+          onClick={async () => handleSend()}
           style={{
             padding: "10px 20px",
             backgroundColor: "#007bff",
@@ -134,10 +146,8 @@ export function Messages() {
           Send
         </button>
       </div>
-
-      <div>
-        <button onClick={handleGetMessages}>Get Messages</button>
-      </div>
     </div>
   )
 }
+
+export default Messages

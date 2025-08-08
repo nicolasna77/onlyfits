@@ -1,18 +1,14 @@
 "use client"
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog"
 import {
   Form,
@@ -23,6 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -30,12 +27,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { Plus, Crown, Euro, Users, Star, Zap, Heart } from "lucide-react"
-import { toast } from "sonner"
+import { Textarea } from "@/components/ui/Textarea"
 import { createPlan } from "@/services/Plan"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Crown, Euro, Heart, Plus, Star, Users, Zap } from "lucide-react"
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
 
 const subscriptionSchema = z.object({
   plan: z.enum(["fan", "supporter", "vip"], {

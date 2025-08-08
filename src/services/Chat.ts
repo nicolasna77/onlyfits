@@ -1,15 +1,22 @@
 "use server"
+//  dept: if the user wants to move away from ably he can use this
+// todo: idk
 
 import Chat from "@/models/Chat"
+import { sortParticipants } from "@/services/ChatRoom"
 import { Types } from "mongoose"
 
 const MAX_MESSAGES_PER_BUCKET = 100
 
+<<<<<<< HEAD
 const sortParticipants = (id1: string, id2: string) => {
   return [id1, id2].sort() as [string, string]
 }
 
 export const sendMessage = async (
+=======
+const sendMessage = async (
+>>>>>>> 46a1f20a20f9047da5937a6e5df0fb8b6fe43b87
   senderId: string,
   receiverId: string,
   content: string,
@@ -72,3 +79,5 @@ export const getChatHistory = async (userAId: string, userBId: string) => {
     message: "message envoyé avec succès",
   }
 }
+
+// export { getChatHistory, sendMessage }
