@@ -6,7 +6,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { Menu } from "lucide-react"
+import { Menu, MessageCircle } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -27,7 +27,6 @@ export default function Header() {
     setIsMounted(true)
   }, [])
 
-  // Déclenche la recherche quand searchValue change
   useEffect(() => {
     const fetchResults = async () => {
       if (!searchValue) {
@@ -81,6 +80,9 @@ export default function Header() {
           )}
         </div>
         <div className="flex items-center gap-5">
+          <Link href="/chat">
+            <MessageCircle className="h-6 w-6" />
+          </Link>
           <ThemeSwitcher />
           <LocaleSwitcher />
           <DropDownNav />
