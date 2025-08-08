@@ -1,15 +1,18 @@
-import ChatRoomItem from "@/components/ChatRoomItem"
+import ChatRoomList from "@/components/ChatRoomList"
 import { auth } from "@/lib/auth"
 import { getChatHistory } from "@/services/ChatRoom"
 import { headers } from "next/headers"
-import type { ReactNode } from "react"
+import type { FunctionComponent, ReactNode } from "react"
 
-type ChatLayoutProps = {
+type ChatRoomLayoutProps = {
   children: ReactNode
-  params: { id: string; lang: string }
+  current?: string
 }
 
-const ChatLayout = async ({ children, params }: ChatLayoutProps) => {
+const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
+  children,
+  current = null,
+}) => {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
@@ -35,37 +38,18 @@ const ChatLayout = async ({ children, params }: ChatLayoutProps) => {
     )
   }
 
+  // todo: fix type
   const chatRooms = chatRoomsResult as any[]
 
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
         <h2 className="text-lg font-semibold mb-4">Last Messages Sent</h2>
-        <ul className="space-y-4">
-          {chatRooms.length === 0 ? (
-            <li className="text-muted-foreground">No messages sent yet.</li>
-          ) : (
-            chatRooms.map((room: any) => {
-              const participants = room.participants || []
-              const otherParticipant = participants.find(
-                (participant: any) => participant._id?.toString() !== myId,
-              )
-
-              return (
-                <ChatRoomItem
-                  key={room._id}
-                  userName={otherParticipant.name}
-                  userId={otherParticipant._id}
-                  lastMessageAt={room.lastMessageAt}
-                />
-              )
-            })
-          )}
-        </ul>
+        <ChatRoomList chatRooms={chatRooms} userId={myId} current={current} />
       </aside>
       <main className="flex-1">{children}</main>
     </div>
   )
 }
 
-export default ChatLayout
+export default ChatRoomLayout
