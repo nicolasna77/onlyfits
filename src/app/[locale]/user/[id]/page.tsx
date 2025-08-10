@@ -3,24 +3,13 @@ import CreatorPlansDisplay from "@/components/CreatorPlansDisplay"
 import EditProfileDialog from "@/components/EditProfileDialog"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
+import ShareProfilePopup from "@/components/ShareProfilePopup"
 import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
 import TopCreator from "@/components/TopCreator"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
@@ -31,7 +20,7 @@ import User, { type Users } from "@/models/User"
 import { getContent } from "@/services/Content"
 import { getPlansByCreator } from "@/services/Plan"
 import type { Lang } from "@/types/i18n"
-import { Copy, Crown, MessageCircleMore, Share2, UserPlus } from "lucide-react"
+import { Crown, MessageCircleMore, UserPlus } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Image from "next/image"
@@ -154,44 +143,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
               </>
             )}
 
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button size="icon" variant="outline">
-                  <Share2 className="w-4 h-4" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="lg:max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Partager le profil</DialogTitle>
-                  <DialogDescription>
-                    Quiconque a ce lien pourra voir ce profil.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="flex items-center space-x-2">
-                  <div className="grid flex-1 gap-2">
-                    <Label htmlFor="link" className="sr-only">
-                      Lien
-                    </Label>
-                    <Input
-                      id="link"
-                      defaultValue={`${process.env.NEXT_PUBLIC_APP_URL}/user/${user.id}`}
-                      readOnly
-                    />
-                  </div>
-                  <Button type="submit" size="icon">
-                    <span className="sr-only">Copier</span>
-                    <Copy className="w-4 h-4" />
-                  </Button>
-                </div>
-                <DialogFooter className="sm:justify-start">
-                  <DialogClose asChild>
-                    <Button type="button" variant="secondary">
-                      Fermer
-                    </Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <ShareProfilePopup userId={user.id} />
           </div>
         </div>
 
