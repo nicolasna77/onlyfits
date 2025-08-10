@@ -11,9 +11,6 @@ importers:
       '@ably/chat':
         specifier: ^0.11.0
         version: 0.11.0(ably@2.10.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
-      '@ably/chat':
-        specifier: ^0.11.0
-        version: 0.11.0(ably@2.10.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@babel/plugin-transform-typescript':
         specifier: ^7.27.1
         version: 7.27.1(@babel/core@7.27.3)
