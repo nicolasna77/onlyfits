@@ -5,5 +5,78 @@
   "LocaleSwitcher": {
     "label": "Changer de langue",
     "locale": "{locale, select, fr {Français} en {Anglais} other {Inconnu}}"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "close": "Fermer",
+    "back": "Retour",
+    "processing": "Traitement..."
+  },
+  "auth": {
+    "signIn": "Se connecter",
+    "signUp": "S'inscrire",
+    "signOut": "Se déconnecter",
+    "email": "Email",
+    "password": "Mot de passe",
+    "name": "Nom",
+    "forgotPassword": "Mot de passe oublié ?"
+  },
+  "subscription": {
+    "subscribe": "S'abonner",
+    "unsubscribe": "Se désabonner",
+    "subscribed": "Abonné",
+    "plans": "Plans d'abonnement",
+    "monthly": "Mensuel",
+    "annual": "Annuel",
+    "price": "Prix",
+    "features": "Fonctionnalités",
+    "choosePlan": "Choisir ce plan",
+    "currentPlan": "Plan actuel",
+    "noDescription": "Aucune description",
+    "perMonth": "par mois",
+    "daysTrial": "j essai",
+    "unlimited": "Illimité",
+    "subscriptionCreated": "Abonnement créé avec succès!",
+    "subscriptionError": "Erreur lors de l'abonnement",
+    "subscriptionNotFound": "Abonnement introuvable",
+    "cancelError": "Erreur lors de l'annulation",
+    "subscriptionCanceled": "Abonnement annulé avec succès!"
+  },
+  "profile": {
+    "profile": "Mon profil",
+    "editProfile": "Modifier le profil",
+    "bio": "Bio",
+    "followers": "Abonnés",
+    "following": "Abonnements",
+    "posts": "Publications"
+  },
+  "nav": {
+    "home": "Accueil",
+    "explore": "Explorer",
+    "messages": "Messages",
+    "profile": "Profil",
+    "settings": "Paramètres"
+  },
+  "forms": {
+    "required": "Ce champ est requis",
+    "invalidEmail": "Email invalide",
+    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
+    "submit": "Soumettre",
+    "uploading": "Téléchargement...",
+    "selectFile": "Sélectionner un fichier"
+  },
+  "chat": {
+    "newMessage": "Nouveau message",
+    "typeMessage": "Tapez votre message...",
+    "send": "Envoyer",
+    "online": "En ligne",
+    "offline": "Hors ligne"
   }
 }

@@ -12,12 +12,16 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { authClient } from "@/lib/auth-client"
 import { Mail, User } from "lucide-react"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import type { FunctionComponent } from "react"
 import ThemeSwitcher from "./SwitchTheme"
 
 const DropDownNav: FunctionComponent = () => {
+  const t = useTranslations('auth')
+  const tCommon = useTranslations('common')
+  const tProfile = useTranslations('profile')
   const { data: session, isPending } = authClient.useSession()
   const [isMounted, setIsMounted] = useState(false)
 
@@ -30,7 +34,7 @@ const DropDownNav: FunctionComponent = () => {
     return (
       <div className="flex gap-2">
         <div className={buttonVariants({ variant: "default" })}>
-          S&apos;identifier
+          {t('signIn')}
         </div>
       </div>
     )
@@ -41,7 +45,7 @@ const DropDownNav: FunctionComponent = () => {
     return (
       <div className="flex gap-2">
         <div className={buttonVariants({ variant: "default" })}>
-          Chargement...
+          {tCommon('loading')}
         </div>
       </div>
     )
@@ -54,7 +58,7 @@ const DropDownNav: FunctionComponent = () => {
           href="/auth/sign-in"
           className={buttonVariants({ variant: "default" })}
         >
-          S&apos;identifier
+          {t('signIn')}
         </Link>
       </div>
     )
@@ -91,7 +95,7 @@ const DropDownNav: FunctionComponent = () => {
             className="flex items-center gap-2"
           >
             <User className="size-4" />
-            <span>Mon profil</span>
+            <span>{tProfile('profile')}</span>
           </Link>
         </DropdownMenuItem>
         <ThemeSwitcher />

@@ -5,5 +5,78 @@
   "LocaleSwitcher": {
     "label": "Change language",
     "locale": "{locale, select, fr {French} en {English} other {Unknown}}"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close",
+    "back": "Back",
+    "processing": "Processing..."
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "forgotPassword": "Forgot password?"
+  },
+  "subscription": {
+    "subscribe": "Subscribe",
+    "unsubscribe": "Unsubscribe",
+    "subscribed": "Subscribed",
+    "plans": "Subscription Plans",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "price": "Price",
+    "features": "Features",
+    "choosePlan": "Choose Plan",
+    "currentPlan": "Current Plan",
+    "noDescription": "No description",
+    "perMonth": "per month",
+    "daysTrial": "d trial",
+    "unlimited": "Unlimited",
+    "subscriptionCreated": "Subscription created successfully!",
+    "subscriptionError": "Subscription error",
+    "subscriptionNotFound": "Subscription not found",
+    "cancelError": "Cancellation error",
+    "subscriptionCanceled": "Subscription canceled successfully!"
+  },
+  "profile": {
+    "profile": "My Profile",
+    "editProfile": "Edit Profile",
+    "bio": "Bio",
+    "followers": "Followers",
+    "following": "Following",
+    "posts": "Posts"
+  },
+  "nav": {
+    "home": "Home",
+    "explore": "Explore",
+    "messages": "Messages",
+    "profile": "Profile",
+    "settings": "Settings"
+  },
+  "forms": {
+    "required": "This field is required",
+    "invalidEmail": "Invalid email",
+    "passwordTooShort": "Password must be at least 8 characters",
+    "submit": "Submit",
+    "uploading": "Uploading...",
+    "selectFile": "Select file"
+  },
+  "chat": {
+    "newMessage": "New message",
+    "typeMessage": "Type your message...",
+    "send": "Send",
+    "online": "Online",
+    "offline": "Offline"
   }
 }

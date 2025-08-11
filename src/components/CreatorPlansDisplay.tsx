@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Crown, Users, Zap, Check } from "lucide-react"
 import { toast } from "sonner"
+import { useTranslations } from "next-intl"
 import {
   createUserSubscription,
   getUserActiveSubscriptions,
@@ -46,6 +47,8 @@ interface CreatorPlansDisplayProps {
 export default function CreatorPlansDisplay({
   initialPlans = [],
 }: CreatorPlansDisplayProps) {
+  const t = useTranslations('subscription')
+  const tCommon = useTranslations('common')
   const [plans] = useState<CreatorPlan[]>(initialPlans)
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
   const [userSubscriptions, setUserSubscriptions] = useState<
@@ -100,7 +103,7 @@ export default function CreatorPlansDisplay({
         return
       }
 
-      toast.success("Abonnement créé avec succès!")
+      toast.success(t('subscriptionCreated'))
       // Recharger les abonnements
       const updatedResult = await getUserActiveSubscriptions()
       if (
@@ -113,7 +116,7 @@ export default function CreatorPlansDisplay({
       setTimeout(() => setSelectedPlan(null), 2000)
     } catch (error) {
       console.error("Erreur:", error)
-      toast.error("Erreur lors de l'abonnement")
+      toast.error(t('subscriptionError'))
       setSelectedPlan(null)
     }
   }
@@ -124,7 +127,7 @@ export default function CreatorPlansDisplay({
       const subscription = getUserSubscriptionForPlan(planId)
 
       if (!subscription) {
-        toast.error("Abonnement introuvable")
+        toast.error(t('subscriptionNotFound'))
         setSelectedPlan(null)
         return
       }
@@ -132,12 +135,12 @@ export default function CreatorPlansDisplay({
       const result = await cancelUserSubscription(subscription._id)
 
       if (result.error) {
-        toast.error(result.error.message[0] || "Erreur lors de l'annulation")
+        toast.error(result.error.message[0] || t('cancelError'))
         setSelectedPlan(null)
         return
       }
 
-      toast.success("Abonnement annulé avec succès!")
+      toast.success(t('subscriptionCanceled'))
       // Recharger les abonnements
       const updatedResult = await getUserActiveSubscriptions()
       if (
@@ -203,7 +206,7 @@ export default function CreatorPlansDisplay({
                                 : plan.plan}
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                          {plan.metadata?.description || "Aucune description"}
+                          {plan.metadata?.description || t('noDescription')}
                         </p>
                       </div>
                     </div>
@@ -212,7 +215,7 @@ export default function CreatorPlansDisplay({
                     {features.length > 0 && (
                       <div className="space-y-1">
                         <div className="text-xs font-medium text-muted-foreground">
-                          Fonctionnalités :
+                          {t('features')} :
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {features.slice(0, 3).map((feature, idx) => (
@@ -243,7 +246,7 @@ export default function CreatorPlansDisplay({
                           {plan.metadata.price}€
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          par mois
+                          {t('perMonth')}
                         </div>
                       </div>
                     )}
@@ -252,7 +255,7 @@ export default function CreatorPlansDisplay({
                     {plan.metadata?.hasTrial === "true" && (
                       <Badge variant="outline" className="text-xs">
                         <Zap className="size-3 mr-1" />
-                        {plan.metadata.trialDays}j essai
+                        {plan.metadata.trialDays}{t('daysTrial')}
                       </Badge>
                     )}
 
@@ -260,14 +263,14 @@ export default function CreatorPlansDisplay({
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Users className="size-3" />
                       <span>
-                        {plan.seats === 0 ? "Illimité" : `${plan.seats} max`}
+                        {plan.seats === 0 ? t('unlimited') : `${plan.seats} max`}
                       </span>
                     </div>
 
                     {/* Subscribe/Unsubscribe button */}
                     {loading ? (
                       <Button size="sm" disabled className="w-full">
-                        Chargement...
+                        {tCommon('loading')}
                       </Button>
                     ) : isSubscribed ? (
                       <Button
@@ -280,10 +283,10 @@ export default function CreatorPlansDisplay({
                         {isSelected ? (
                           <>
                             <Check className="size-4 mr-1" />
-                            Traitement...
+                            {tCommon('processing')}
                           </>
                         ) : (
-                          "Se désabonner"
+                          t('unsubscribe')
                         )}
                       </Button>
                     ) : (
@@ -296,10 +299,10 @@ export default function CreatorPlansDisplay({
                         {isSelected ? (
                           <>
                             <Check className="size-4 mr-1" />
-                            Traitement...
+                            {tCommon('processing')}
                           </>
                         ) : (
-                          "S'abonner"
+                          t('subscribe')
                         )}
                       </Button>
                     )}
