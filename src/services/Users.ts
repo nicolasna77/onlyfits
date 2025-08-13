@@ -5,8 +5,6 @@ import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import type { Types } from "mongoose"
-import { headers } from "next/headers"
 
 export const signIn = async (email: string, password: string) => {
   try {
