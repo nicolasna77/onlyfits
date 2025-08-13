@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth"
 import { authClient } from "@/lib/auth-client"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import Subscription from "@/models/Subscription"
 import { headers } from "next/headers"
@@ -80,7 +81,7 @@ export async function createSubscription(subscriptionData: {
       return {
         error: {
           message: ["Un abonnement actif existe déjà pour cet utilisateur"],
-          code: 409,
+          code: HTTP_STATUS.CONFLICT,
         },
       }
     }
@@ -114,7 +115,7 @@ export async function createSubscription(subscriptionData: {
       return {
         error: {
           message: [error.message],
-          code: 500,
+          code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
         },
       }
     }
@@ -122,7 +123,7 @@ export async function createSubscription(subscriptionData: {
     return {
       error: {
         message: ["Erreur interne du serveur"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -138,7 +139,7 @@ export async function cancelSubscription(subscriptionId: string) {
       return {
         error: {
           message: ["Abonnement introuvable"],
-          code: 404,
+          code: HTTP_STATUS.NOT_FOUND,
         },
       }
     }
@@ -157,7 +158,7 @@ export async function cancelSubscription(subscriptionId: string) {
     return {
       error: {
         message: ["Erreur lors de l'annulation"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -181,7 +182,7 @@ export async function getSubscriptionsByUser(referenceId: string) {
     return {
       error: {
         message: ["Erreur lors de la récupération"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -204,7 +205,7 @@ export async function getSubscriptionsByPlan(planName: string) {
     return {
       error: {
         message: ["Erreur lors de la récupération"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -227,7 +228,7 @@ export async function updateSubscription(
       return {
         error: {
           message: ["Plan introuvable"],
-          code: 404,
+          code: HTTP_STATUS.NOT_FOUND,
         },
       }
     }
@@ -251,7 +252,7 @@ export async function updateSubscription(
     return {
       error: {
         message: ["Erreur lors de la mise à jour"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -267,7 +268,7 @@ export async function deleteSubscription(subscriptionId: string) {
       return {
         error: {
           message: ["Plan introuvable"],
-          code: 404,
+          code: HTTP_STATUS.NOT_FOUND,
         },
       }
     }
@@ -283,7 +284,7 @@ export async function deleteSubscription(subscriptionId: string) {
     return {
       error: {
         message: ["Erreur lors de la suppression"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -314,7 +315,9 @@ export async function createUserSubscription(plan: string, creatorId?: string) {
     })
 
     if (!session?.user?.id) {
-      return { error: { message: ["Non autorisé"], code: 401 } }
+      return {
+        error: { message: ["Non autorisé"], code: HTTP_STATUS.UNAUTHORIZED },
+      }
     }
 
     // Générer un timestamp unique pour éviter les conflits
@@ -323,11 +326,16 @@ export async function createUserSubscription(plan: string, creatorId?: string) {
     return await createSubscription({
       plan,
       referenceId: uniqueRef,
-      status: "active"
+      status: "active",
     })
   } catch (error) {
     console.error("Erreur:", error)
-    return { error: { message: ["Erreur lors de la création"], code: 500 } }
+    return {
+      error: {
+        message: ["Erreur lors de la création"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }
 
@@ -338,12 +346,19 @@ export async function cancelUserSubscription(subscriptionId: string) {
     })
 
     if (!session?.user?.id) {
-      return { error: { message: ["Non autorisé"], code: 401 } }
+      return {
+        error: { message: ["Non autorisé"], code: HTTP_STATUS.UNAUTHORIZED },
+      }
     }
 
     return await cancelSubscription(subscriptionId)
   } catch (error) {
     console.error("Erreur:", error)
-    return { error: { message: ["Erreur lors de l'annulation"], code: 500 } }
+    return {
+      error: {
+        message: ["Erreur lors de l'annulation"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }

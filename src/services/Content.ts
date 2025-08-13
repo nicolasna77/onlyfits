@@ -1,11 +1,12 @@
 "use server"
 
+import { auth } from "@/lib/auth"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { Content, type Contents } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
 import { Types } from "mongoose"
+import { headers } from "next/headers"
 
 const getContent = async (
   filter: string[] | "all",
@@ -95,17 +96,29 @@ const addLike: (
       headers: await headers(),
     })
     if (!session) {
-      return { error: { message: ["Non autorisé"], code: 401 } }
+      return {
+        error: { message: ["Non autorisé"], code: HTTP_STATUS.UNAUTHORIZED },
+      }
     }
 
     // Validation du contentId
     if (!contentId || !Types.ObjectId.isValid(contentId)) {
-      return { error: { message: ["ID de contenu invalide"], code: 400 } }
+      return {
+        error: {
+          message: ["ID de contenu invalide"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
     }
 
     const userId = session.user.id
     if (!Types.ObjectId.isValid(userId)) {
-      return { error: { message: ["ID utilisateur invalide"], code: 400 } }
+      return {
+        error: {
+          message: ["ID utilisateur invalide"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
     }
 
     await dbConnect()
@@ -113,7 +126,12 @@ const addLike: (
     // Vérifier que le contenu existe
     const content = await Content.findById(contentId)
     if (!content) {
-      return { error: { message: ["Contenu introuvable"], code: 404 } }
+      return {
+        error: {
+          message: ["Contenu introuvable"],
+          code: HTTP_STATUS.NOT_FOUND,
+        },
+      }
     }
 
     // Convertir l'userId en ObjectId pour la comparaison
@@ -153,7 +171,10 @@ const addLike: (
 
     if (!updatedContent) {
       return {
-        error: { message: ["Erreur lors de la mise à jour"], code: 500 },
+        error: {
+          message: ["Erreur lors de la mise à jour"],
+          code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        },
       }
     }
 
@@ -167,14 +188,26 @@ const addLike: (
     // Gestion spécifique des erreurs MongoDB
     if (error instanceof Error) {
       if (error.name === "CastError") {
-        return { error: { message: ["ID invalide"], code: 400 } }
+        return {
+          error: { message: ["ID invalide"], code: HTTP_STATUS.BAD_REQUEST },
+        }
       }
       if (error.name === "ValidationError") {
-        return { error: { message: ["Données invalides"], code: 400 } }
+        return {
+          error: {
+            message: ["Données invalides"],
+            code: HTTP_STATUS.BAD_REQUEST,
+          },
+        }
       }
     }
 
-    return { error: { message: ["Erreur interne du serveur"], code: 500 } }
+    return {
+      error: {
+        message: ["Erreur interne du serveur"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }
 
@@ -193,23 +226,45 @@ const addContent = async (data: {
       headers: await headers(),
     })
     if (!session) {
-      return { error: { message: ["Non autorisé"], code: 401 } }
+      return {
+        error: { message: ["Non autorisé"], code: HTTP_STATUS.UNAUTHORIZED },
+      }
     }
 
     // Validation des données
     if (!data.title?.trim()) {
-      return { error: { message: ["Le titre est requis"], code: 400 } }
+      return {
+        error: {
+          message: ["Le titre est requis"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
     }
     if (!data.url?.trim()) {
-      return { error: { message: ["L'URL est requise"], code: 400 } }
+      return {
+        error: {
+          message: ["L'URL est requise"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
     }
     if (!["text", "video", "image", "pdf"].includes(data.type)) {
-      return { error: { message: ["Type de contenu invalide"], code: 400 } }
+      return {
+        error: {
+          message: ["Type de contenu invalide"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
     }
 
     // Validation du program_id s'il est fourni
     if (data.program_id && !Types.ObjectId.isValid(data.program_id)) {
-      return { error: { message: ["ID de programme invalide"], code: 400 } }
+      return {
+        error: {
+          message: ["ID de programme invalide"],
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
     }
 
     await dbConnect()
@@ -254,15 +309,30 @@ const addContent = async (data: {
     // Gestion spécifique des erreurs MongoDB
     if (error instanceof Error) {
       if (error.name === "ValidationError") {
-        return { error: { message: ["Données invalides"], code: 400 } }
+        return {
+          error: {
+            message: ["Données invalides"],
+            code: HTTP_STATUS.BAD_REQUEST,
+          },
+        }
       }
       if (error.name === "CastError") {
-        return { error: { message: ["Format de données invalide"], code: 400 } }
+        return {
+          error: {
+            message: ["Format de données invalide"],
+            code: HTTP_STATUS.BAD_REQUEST,
+          },
+        }
       }
     }
 
-    return { error: { message: ["Erreur interne du serveur"], code: 500 } }
+    return {
+      error: {
+        message: ["Erreur interne du serveur"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }
 
-export { getContent, getLikes, addLike, addContent }
+export { addContent, addLike, getContent, getLikes }

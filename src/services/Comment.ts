@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import { headers } from "next/headers"
 
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import Comment, { Comments } from "@/models/Comment"
 import { Content } from "@/models/Content"
 
@@ -23,7 +24,10 @@ const addComment: (
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  if (!session) return { error: { message: ["Unauthorized"], code: 401 } }
+  if (!session)
+    return {
+      error: { message: ["Unauthorized"], code: HTTP_STATUS.UNAUTHORIZED },
+    }
 
   const creatorId = session.user.id
 
@@ -32,7 +36,9 @@ const addComment: (
   const content = await Content.exists({ _id: contentId })
 
   if (!content) {
-    return { error: { message: ["Content not found"], code: 404 } }
+    return {
+      error: { message: ["Content not found"], code: HTTP_STATUS.UNAUTHORIZED },
+    }
   }
 
   // If commentsSubset has not reached max_comments_allowed, add comment directly to commentsSubset

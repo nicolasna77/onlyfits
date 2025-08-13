@@ -1,8 +1,9 @@
 "use server"
 
+import { auth } from "@/lib/auth"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import Plan from "@/models/Plan"
-import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import Stripe from "stripe"
 
@@ -28,7 +29,7 @@ export async function createPlan(planData: {
       return {
         error: {
           message: ["Non autorisé"],
-          code: 401,
+          code: HTTP_STATUS.UNAUTHORIZED,
         },
       }
     }
@@ -93,7 +94,7 @@ export async function createPlan(planData: {
     return {
       error: {
         message: ["Erreur lors de la création du plan"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -117,7 +118,7 @@ export async function getPlansByCreator(creatorId: string) {
     return {
       error: {
         message: ["Erreur lors de la récupération"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -140,7 +141,7 @@ export async function getAllActivePlans() {
     return {
       error: {
         message: ["Erreur lors de la récupération"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -168,7 +169,7 @@ export async function updatePlan(
       return {
         error: {
           message: ["Non autorisé"],
-          code: 401,
+          code: HTTP_STATUS.UNAUTHORIZED,
         },
       }
     }
@@ -181,7 +182,7 @@ export async function updatePlan(
       return {
         error: {
           message: ["Plan introuvable"],
-          code: 404,
+          code: HTTP_STATUS.NOT_FOUND,
         },
       }
     }
@@ -191,7 +192,7 @@ export async function updatePlan(
       return {
         error: {
           message: ["Non autorisé"],
-          code: 403,
+          code: HTTP_STATUS.FORBIDDEN,
         },
       }
     }
@@ -215,7 +216,7 @@ export async function updatePlan(
     return {
       error: {
         message: ["Erreur lors de la mise à jour"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -231,7 +232,7 @@ export async function deletePlan(planId: string) {
       return {
         error: {
           message: ["Non autorisé"],
-          code: 401,
+          code: HTTP_STATUS.UNAUTHORIZED,
         },
       }
     }
@@ -244,7 +245,7 @@ export async function deletePlan(planId: string) {
       return {
         error: {
           message: ["Plan introuvable"],
-          code: 404,
+          code: HTTP_STATUS.NOT_FOUND,
         },
       }
     }
@@ -254,7 +255,7 @@ export async function deletePlan(planId: string) {
       return {
         error: {
           message: ["Non autorisé"],
-          code: 403,
+          code: HTTP_STATUS.FORBIDDEN,
         },
       }
     }
@@ -272,7 +273,7 @@ export async function deletePlan(planId: string) {
     return {
       error: {
         message: ["Erreur lors de la suppression"],
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
