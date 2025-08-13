@@ -2,8 +2,11 @@
 
 import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
+import dbConnect from "@/lib/dbConnect"
 import { Content } from "@/models/Content"
-import User from "@/models/User"
+import User, { type Users } from "@/models/User"
+import type { Types } from "mongoose"
+import { headers } from "next/headers"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -192,4 +195,20 @@ export const findUserById = async (userId: string) => {
     }
   }
   return user
+}
+
+export const getUsers = async (
+  search: string | null = null,
+): Promise<{ users: string }> => {
+  await dbConnect()
+  const query: { name?: RegExp } = {}
+  if (search) {
+    query.name = new RegExp(search, "i")
+  }
+
+  const usersQuery = User.find(query)
+
+  const users: Users[] | (Users[] & { user: Users }) = await usersQuery
+
+  return { users: JSON.stringify(users) }
 }
