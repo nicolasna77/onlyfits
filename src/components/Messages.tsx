@@ -34,12 +34,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
     })
   }, [history]) // Added dependency array
 
-  const handleGetMessages = () => {
-    history({ limit: 50, orderBy: OrderBy.OldestFirst }).then((result) =>
-      console.log("Previous messages: ", result.items),
-    )
-  }
-
   const handleSend = async () => {
     if (!message.trim()) return
 

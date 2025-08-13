@@ -10,7 +10,7 @@ const ChatRoomWithIdLayout = async ({
   children,
   params,
 }: ChatRoomWithIdLayoutProps) => {
-  const id = await params.id
+  const { id } = await params
 
   return <ChatRoomLayout current={id}> {children}</ChatRoomLayout>
 }

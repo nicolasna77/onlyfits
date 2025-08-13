@@ -39,13 +39,17 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   }
 
   // todo: fix type
-  const chatRooms = chatRoomsResult as any[]
+  const chatRooms = chatRoomsResult
 
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
         <h2 className="text-lg font-semibold mb-4">Last Messages Sent</h2>
-        <ChatRoomList chatRooms={chatRooms} userId={myId} current={current} />
+        <ChatRoomList
+          chatRooms={chatRooms}
+          userId={myId}
+          current={current ?? undefined}
+        />
       </aside>
       <main className="flex-1">{children}</main>
     </div>

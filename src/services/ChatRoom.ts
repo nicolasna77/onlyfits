@@ -9,7 +9,15 @@ const sortParticipants = (id1: string, id2: string) => {
 
 type ErrorResult = { error: { message: string[]; code: number } }
 
-const getChatHistory = async (userId: string) => {
+export type PopulatedChatRoom = Omit<typeof ChatRoom, "participants"> & {
+  _id: string
+  participants: { _id: string; name: string }[]
+  lastMessageAt: string
+}
+
+const getChatHistory = async (
+  userId: string,
+): Promise<PopulatedChatRoom[] | ErrorResult> => {
   if (!userId) {
     return {
       error: {
@@ -20,11 +28,11 @@ const getChatHistory = async (userId: string) => {
   }
 
   const chatRooms = await ChatRoom.find({ participants: userId })
-    .populate("participants")
+    .populate("participants", "_id name")
     .sort({ lastMessageAt: -1 })
-    .lean()
+    .lean({ virtuals: true })
 
-  return chatRooms
+  return chatRooms as unknown as PopulatedChatRoom[]
 }
 
 const updateChatRoom = async (

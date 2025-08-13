@@ -1,8 +1,6 @@
-import type { FunctionComponent } from "react"
+import type { NextPage } from "next"
 
-type ChatListPageProps = {}
-
-const ChatListPage: FunctionComponent<ChatListPageProps> = () => {
+const ChatListPage: NextPage = () => {
   return <></>
 }
 

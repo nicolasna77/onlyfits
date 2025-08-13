@@ -1,15 +1,9 @@
 import ChatRoomItem from "@/components/ChatRoomItem"
+import type { PopulatedChatRoom } from "@/services/ChatRoom"
 import type { FunctionComponent } from "react"
 
 type ChatRoomListProps = {
-  chatRooms: {
-    _id: string
-    participants: {
-      _id: string
-      name: string
-    }[]
-    lastMessageAt: string
-  }[]
+  chatRooms: PopulatedChatRoom[]
   userId: string
   current?: string
 }
@@ -37,9 +31,11 @@ const ChatRoomList: FunctionComponent<ChatRoomListProps> = ({
             name: "Unknown",
           },
         ],
-        lastMessageAt: "",
+        lastMessageAt: new Date(),
+        createdAt: new Date(),
         __isPlaceholder: true,
-      }
+      } as unknown as PopulatedChatRoom & { __isPlaceholder: boolean }
+
       rooms = [placeholderRoom, ...rooms]
     }
   }
@@ -50,10 +46,11 @@ const ChatRoomList: FunctionComponent<ChatRoomListProps> = ({
         {rooms.length === 0 ? (
           <li className="text-muted-foreground">No messages sent yet.</li>
         ) : (
-          rooms.map((room: any) => {
+          rooms.map((room) => {
+            console.log("room", room)
             const participants = room.participants || []
             const otherParticipant = participants.find(
-              (participant: any) => participant._id?.toString() !== userId,
+              (participant) => participant._id?.toString() !== userId,
             ) || { name: "Unknown", _id: "" }
 
             const isCurrent =
@@ -61,7 +58,7 @@ const ChatRoomList: FunctionComponent<ChatRoomListProps> = ({
 
             return (
               <div
-                key={room._id + (room.__isPlaceholder ? "-placeholder" : "")}
+                key={room._id}
                 className={
                   isCurrent ? "bg-zinc-200 dark:bg-zinc-700 rounded-md" : ""
                 }
