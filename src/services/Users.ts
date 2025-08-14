@@ -9,6 +9,7 @@ import {
 import dbConnect from "@/lib/dbConnect"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
+import { errorHandling } from "@/lib/errorHandling"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -205,38 +206,50 @@ export const getUsers = async (
   | { users: string }
   | {
       error: {
-        message: string[]
+        message: string
         code: HttpStatusCode
       }
     }
 > => {
-  const session = await auth.api.getSession({
-    headers: await headers(), // you need to pass the headers object.
-  })
+  try {
+    const id = (
+      await errorHandling(
+        "unauthorized.session",
+        async () =>
+          auth.api.getSession({
+            headers: await headers(), // you need to pass the headers object.
+          }),
+        HTTP_STATUS.UNAUTHORIZED,
+      )
+    )?.user.id
 
-  if (session === null) {
-    return {
-      error: {
-        message: ["User not authenticated"],
-        code: HTTP_STATUS.BAD_REQUEST,
+    await errorHandling(
+      "unauthorized.admin",
+      async () => {
+        const { success } = await auth.api.userHasPermission({
+          body: {
+            userId: id,
+            role: "admin",
+            permissions: { user: ["list", "update"] },
+          },
+        })
+        return success
       },
+      HTTP_STATUS.UNAUTHORIZED,
+    )
+  } catch (error) {
+    if (!(error instanceof Error && error.cause)) {
+      throw new Error(
+        "Error in getUserIdFromSession (cause is probably missing from error object)",
+      )
     }
-  }
-
-  const data = await auth.api.userHasPermission({
-    body: {
-      userId: session?.user.id,
-      role: "admin",
-      permissions: { user: ["list", "update"] },
-    },
-  })
-
-  if (data.success === false) {
-    return {
-      error: {
-        message: ["You do not have permission to access this resource."],
-        code: HTTP_STATUS.UNAUTHORIZED,
-      },
+    if ("code" in (error.cause as object)) {
+      return {
+        error: {
+          message: error.message,
+          code: HTTP_STATUS.UNAUTHORIZED,
+        },
+      }
     }
   }
 

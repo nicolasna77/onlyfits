@@ -78,5 +78,11 @@
     "send": "Envoyer",
     "online": "En ligne",
     "offline": "Hors ligne"
+  },
+  "errors": {
+    "unauthorized": {
+      "session": "Session invalide",
+      "admin": "Vous n'avez pas la permission d'effectuer cette action"
+    }
   }
 }
