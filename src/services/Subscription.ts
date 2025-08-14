@@ -308,7 +308,10 @@ export async function getUserActiveSubscriptions() {
   }
 }
 
-export async function createUserSubscription(plan: string, creatorId?: string) {
+export async function createUserSubscription(
+  plan: string,
+  // creatorId?: string
+) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),

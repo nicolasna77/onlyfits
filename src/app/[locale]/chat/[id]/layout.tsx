@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 type ChatRoomWithIdLayoutProps = {
   children: ReactNode
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 const ChatRoomWithIdLayout = async ({

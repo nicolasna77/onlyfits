@@ -7,7 +7,7 @@ import React, { type FC } from "react"
 import type { z } from "zod"
 
 type Props = {
-  data: (Users & { id: number })[]
+  data: Users[]
 }
 
 // email: string

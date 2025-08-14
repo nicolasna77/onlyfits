@@ -1,6 +1,7 @@
 import mongoose from "mongoose"
 
 export interface Users extends mongoose.Document {
+  _id: mongoose.Types.ObjectId
   email: string
   name: string
   role: string

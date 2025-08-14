@@ -7,12 +7,10 @@ const Page = async () => {
   const users = await getUsers()
 
   const rawData: Users[] = JSON.parse(users.users)
-  const data = rawData.map((item) => (item.toObject ? item.toObject() : item))
-  const fields = data.map((item, index) => ({
-    ...item,
-    id: index + 1,
-  }))
-  return <UsersTable data={fields} />
+  const data: Users[] = rawData.map((item) =>
+    item.toObject ? item.toObject() : item,
+  )
+  return <UsersTable data={data} />
 }
 
 export default Page
