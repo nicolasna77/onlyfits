@@ -9,7 +9,7 @@ import {
 import dbConnect from "@/lib/dbConnect"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import { errorHandling } from "@/lib/errorHandling"
+import errorHandling from "@/lib/errorHandling"
 
 export const signIn = async (email: string, password: string) => {
   try {

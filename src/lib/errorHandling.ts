@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server"
 
-const errorHandling = async <T>(
+export default async function errorHandling<T>(
   translation: string,
   func: () => Promise<T> | T,
   code: number,
-): Promise<T> => {
+): Promise<T> {
   const t = await getTranslations("errors")
   const res = await func()
   const error = new Error(t(translation), {
@@ -15,4 +15,3 @@ const errorHandling = async <T>(
 
   return res
 }
-export { errorHandling }
