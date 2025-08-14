@@ -1,7 +1,11 @@
 "use server"
 
 import { auth } from "@/lib/auth"
-import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
+import { headers } from "next/headers"
+import {
+  HTTP_STATUS,
+  type HttpStatusCode,
+} from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
@@ -197,7 +201,45 @@ export const findUserById = async (userId: string) => {
 
 export const getUsers = async (
   search: string | null = null,
-): Promise<{ users: string }> => {
+): Promise<
+  | { users: string }
+  | {
+      error: {
+        message: string[]
+        code: HttpStatusCode
+      }
+    }
+> => {
+  const session = await auth.api.getSession({
+    headers: await headers(), // you need to pass the headers object.
+  })
+
+  if (session === null) {
+    return {
+      error: {
+        message: ["User not authenticated"],
+        code: HTTP_STATUS.BAD_REQUEST,
+      },
+    }
+  }
+
+  const data = await auth.api.userHasPermission({
+    body: {
+      userId: session?.user.id,
+      role: "admin",
+      permissions: { user: ["list", "update"] },
+    },
+  })
+
+  if (data.success === false) {
+    return {
+      error: {
+        message: ["You do not have permission to access this resource."],
+        code: HTTP_STATUS.UNAUTHORIZED,
+      },
+    }
+  }
+
   await dbConnect()
   const query: { name?: RegExp } = {}
   if (search) {

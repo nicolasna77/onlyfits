@@ -1,7 +1,8 @@
 import { createAccessControl } from "better-auth/plugins/access"
 
 export const statement = {
-  project: ["create", "share", "update", "delete"], // <-- Permissions available for created roles
+  project: ["create", "share", "update", "delete", "list"], // <-- Permissions available for created roles
+  user: ["create", "update", "delete", "list"], // <-- Permissions available for created roles
 } as const
 
 const ac = createAccessControl(statement)
@@ -11,7 +12,8 @@ export const user = ac.newRole({
 })
 
 export const admin = ac.newRole({
-  project: ["create", "update", "delete", "share"],
+  project: ["create", "update", "delete", "share", "list"],
+  user: ["create", "update", "delete", "list"],
 })
 
 export const creator = ac.newRole({

@@ -4,7 +4,6 @@ export interface Users extends mongoose.Document {
   _id: mongoose.Types.ObjectId
   email: string
   name: string
-  role: string
   profileImage: string
   bio: string
   bannerImage: string
@@ -38,6 +37,11 @@ export interface Users extends mongoose.Document {
   subscriptions: mongoose.Types.ObjectId[]
   createdAt: Date
   updatedAt: Date
+  //admin section
+  role: string
+  banned?: boolean
+  banReason?: string
+  banExpires?: Date
 }
 
 const SubscriptionPlanSchema = new mongoose.Schema(
