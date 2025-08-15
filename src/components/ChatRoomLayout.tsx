@@ -28,12 +28,20 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   if ("error" in chatRoomsResult) {
     console.error("Error fetching chat history:", chatRoomsResult.error)
     return (
-      <div className="flex  bg-background">
-        <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
-          <h2 className="text-lg font-semibold mb-4">{t("title")}</h2>
+      <div className="flex bg-background h-screen overflow-hidden">
+        <aside
+          className={`w-full sm:w-1/3 lg:w-1/4 border-r border-border p-4 overflow-y-auto ${current ? "hidden sm:block" : "block"}`}
+        >
+          <h2 className="text-lg font-semibold mb-4 text-foreground">
+            {t("title")}
+          </h2>
           <div className="text-muted-foreground">{t("error")}</div>
         </aside>
-        <main className="flex-1">{children}</main>
+        <main
+          className={`flex-1 overflow-hidden ${current ? "block" : "hidden sm:block"}`}
+        >
+          {children}
+        </main>
       </div>
     )
   }
@@ -42,16 +50,22 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   const chatRooms = chatRoomsResult
 
   return (
-    <div className="flex  bg-background">
-      <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
-        <h2 className="text-lg font-semibold mb-4">{t("title")}</h2>
+    <div className="flex bg-background  overflow-hidden">
+      <aside
+        className={`w-full sm:w-1/3 lg:w-1/4 border-r border-border p-4 overflow-y-auto ${current ? "hidden sm:block" : "block"}`}
+      >
+        <h2 className="text-lg font-semibold mb-4 text-foreground">
+          {t("title")}
+        </h2>
         <ChatRoomList
           chatRooms={chatRooms}
           userId={myId}
           current={current ?? undefined}
         />
       </aside>
-      <main className="flex-1">{children}</main>
+      <main className={`flex-1  ${current ? "block" : "hidden sm:block"}`}>
+        {children}
+      </main>
     </div>
   )
 }

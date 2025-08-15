@@ -7,11 +7,11 @@ const ChatListPage: NextPage = async () => {
 
   return (
     <ChatRoomLayout>
-      <div className="flex flex-col items-center justify-center h-full py-20 text-center text-muted-foreground">
-        <h2 className="text-2xl font-semibold mb-2">
+      <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground px-4 overflow-hidden">
+        <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold mb-2 max-w-md">
           {t("noMessageSelected")}
         </h2>
-        <p className="text-base">{t("selectChatToStart")}</p>
+        <p className="text-sm sm:text-base lg:text-lg max-w-sm">{t("selectChatToStart")}</p>
       </div>
     </ChatRoomLayout>
   )
