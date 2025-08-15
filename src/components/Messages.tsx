@@ -10,6 +10,7 @@ import {
   useTransition,
   type FunctionComponent,
 } from "react"
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 
 type MessagesProps = {
   chatId: string
@@ -78,8 +79,16 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
             return (
               <div
                 key={index}
-                className={`flex ${isMine ? "justify-end" : "justify-start"}`}
+                className={`flex gap-2 ${isMine ? "justify-end" : "justify-start"}`}
               >
+                {!isMine && (
+                  <Avatar className="w-8 h-8 flex-shrink-0">
+                    <AvatarFallback className="bg-muted text-muted-foreground text-xs">
+                      ?
+                    </AvatarFallback>
+                    <AvatarImage></AvatarImage>
+                  </Avatar>
+                )}
                 <div
                   className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm ${
                     isMine
@@ -87,14 +96,22 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
                       : "bg-muted text-foreground"
                   }`}
                 >
-                  <div className="text-xs opacity-75 mb-1">
+                  <div className="break-words">{msg.text}</div>
+                  <div className="text-xs opacity-75 text-right mb-1">
                     {new Date(msg.timestamp).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
                   </div>
-                  <div className="break-words">{msg.text}</div>
                 </div>
+                {isMine && (
+                  <Avatar className="w-8 h-8 flex-shrink-0">
+                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                      {session?.user?.name?.charAt(0).toUpperCase() || "M"}
+                    </AvatarFallback>
+                    <AvatarImage></AvatarImage>
+                  </Avatar>
+                )}
               </div>
             )
           })
