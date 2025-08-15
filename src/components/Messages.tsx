@@ -1,4 +1,5 @@
 "use client"
+import { authClient } from "@/lib/auth-client"
 import { updateChatRoom } from "@/services/ChatRoom"
 import type { ChatMessageEvent, Message } from "@ably/chat"
 import { OrderBy } from "@ably/chat"
@@ -19,6 +20,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   const [messages, setMessages] = useState<Message[]>([])
 
   const [isPending, startTransition] = useTransition()
+  const { data: session } = authClient.useSession()
 
   const { sendMessage: sendMessageAbly, history } = useMessages({
     listener: (event: ChatMessageEvent) => {
@@ -28,11 +30,12 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   })
 
   useEffect(() => {
-    // Fixed: useState -> useEffect for side effects
     history({ limit: 50, orderBy: OrderBy.OldestFirst }).then((result) => {
       setMessages(result.items)
     })
   }, [history]) // Added dependency array
+
+  console.log(messages)
 
   const handleSend = async () => {
     if (!message.trim()) return
@@ -68,19 +71,33 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
             Aucun message pour le moment
           </div>
         ) : (
-          messages.map((msg, index) => (
-            <div key={index} className="flex justify-end">
-              <div className="max-w-xs lg:max-w-md px-4 py-2 rounded-lg bg-primary text-primary-foreground shadow-sm">
-                <div className="text-xs opacity-75 mb-1">
-                  {new Date(msg.timestamp).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
+          messages.map((msg, index) => {
+            const isMine = msg.clientId === session?.user?.id
+            console.log("msg", msg.clientId)
+            console.log("session", session?.user?.id)
+            return (
+              <div
+                key={index}
+                className={`flex ${isMine ? "justify-end" : "justify-start"}`}
+              >
+                <div
+                  className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm ${
+                    isMine
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground"
+                  }`}
+                >
+                  <div className="text-xs opacity-75 mb-1">
+                    {new Date(msg.timestamp).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </div>
+                  <div className="break-words">{msg.text}</div>
                 </div>
-                <div className="break-words">{msg.text}</div>
               </div>
-            </div>
-          ))
+            )
+          })
         )}
       </div>
 
