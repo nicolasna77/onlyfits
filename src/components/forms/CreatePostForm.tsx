@@ -45,7 +45,7 @@ import {
 } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Suspense, useEffect, useRef, useState } from "react"
+import { Suspense, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -192,16 +192,6 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
     }
   }
 
-  // Sync audience with isPublic
-  useEffect(() => {
-    form.setValue("isPublic", audience === "public")
-  }, [audience])
-
-  // Sync postContent with description
-  useEffect(() => {
-    form.setValue("description", postContent)
-  }, [postContent])
-
   async function onSubmit(data: FormValues) {
     console.log("🚀 Données du formulaire:", data)
 
@@ -259,15 +249,21 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
     form.watch("title") || postContent || selectedImages.length > 0
 
   return (
-    <Card className="w-full mx-auto">
-      <CardHeader className="pb-3">
+    <Card className="w-full mx-auto rounded-3xl shadow-xl backdrop-blur-lg transition-all">
+      <CardHeader className="pb-4">
         <div className="flex items-center gap-3">
-          <Avatar className="size-12">
+          <Avatar className="w-11 h-11 ring-2 ring-primary/10">
             <AvatarImage src="/default-avatar.png" alt="Profil utilisateur" />
-            <AvatarFallback>JD</AvatarFallback>
+            <AvatarFallback className="bg-primary/5 text-primary font-medium">JD</AvatarFallback>
           </Avatar>
           <div className="flex-1">
-            <Select value={audience} onValueChange={setAudience}>
+            <Select
+              value={audience}
+              onValueChange={(value) => {
+                setAudience(value)
+                form.setValue("isPublic", value === "public")
+              }}
+            >
               <SelectTrigger className="w-fit border-none shadow-none p-0 h-auto">
                 <SelectValue>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -328,7 +324,10 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
               <Textarea
                 placeholder="Quoi de neuf ?"
                 value={postContent}
-                onChange={(e) => setPostContent(e.target.value)}
+                onChange={(e) => {
+                  setPostContent(e.target.value)
+                  form.setValue("description", e.target.value)
+                }}
                 className="min-h-[120px] border-none resize-none text-base placeholder:text-muted-foreground focus-visible:ring-0"
                 maxLength={maxCharacters}
                 disabled={loading}
@@ -367,21 +366,33 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
               <Badge
                 variant="secondary"
                 className="cursor-pointer hover:bg-secondary/80"
-                onClick={() => setPostContent(postContent + " #tendance")}
+                onClick={() => {
+                  const newContent = postContent + " #tendance"
+                  setPostContent(newContent)
+                  form.setValue("description", newContent)
+                }}
               >
                 #tendance
               </Badge>
               <Badge
                 variant="secondary"
                 className="cursor-pointer hover:bg-secondary/80"
-                onClick={() => setPostContent(postContent + " #inspiration")}
+                onClick={() => {
+                  const newContent = postContent + " #inspiration"
+                  setPostContent(newContent)
+                  form.setValue("description", newContent)
+                }}
               >
                 #inspiration
               </Badge>
               <Badge
                 variant="secondary"
                 className="cursor-pointer hover:bg-secondary/80"
-                onClick={() => setPostContent(postContent + " #quotidien")}
+                onClick={() => {
+                  const newContent = postContent + " #quotidien"
+                  setPostContent(newContent)
+                  form.setValue("description", newContent)
+                }}
               >
                 #quotidien
               </Badge>

@@ -61,12 +61,7 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
   }
 
   return (
-    <Button
-      onClick={handleLike}
-      disabled={isPending}
-      variant="ghost"
-      className="py-3 h-auto rounded-none hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors disabled:opacity-50"
-    >
+    <Button onClick={handleLike} disabled={isPending} variant="ghost">
       {isLiked ? (
         <Heart className="w-4 h-4 mr-2 text-red-500 fill-red-500 transition-colors" />
       ) : (

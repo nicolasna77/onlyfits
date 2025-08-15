@@ -40,7 +40,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   const [showCommentForm, setShowCommentForm] = useState(false)
   const isUserPage = content.creator.name === undefined
   return (
-    <Card className="w-full  mx-auto rounded-3xl border-zinc-200 dark:border-zinc-700 shadow-xl backdrop-blur-lg transition-all">
+    <Card className="w-full  mx-auto rounded-3xl   backdrop-blur-lg transition-all">
       {/* Header */}
       {!isUserPage && (
         <CardHeader className="pb-4">
@@ -123,8 +123,8 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
       </CardContent>
 
       {/* Reactions Footer */}
-      <CardFooter className="p-0">
-        <div className="grid grid-cols-3 divide-x divide-border w-full text-sm text-center">
+      <CardFooter>
+        <div className="flex gap-4 text-sm text-center">
           <Likes
             id={content._id}
             number_of_likes={content.number_of_likes}
@@ -132,17 +132,12 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           />
           <Button
             variant="ghost"
-            className="py-3 h-auto rounded-none hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+            size={"icon"}
             onClick={() => setShowCommentForm(!showCommentForm)}
           >
-            <MessageCircle className="w-4 h-4 mr-2" />
-            <span>Commenter</span>
+            <MessageCircle className="w-4 h-4" />
           </Button>
-          <Button
-            variant="ghost"
-            className="py-3 h-auto rounded-none hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
-            asChild
-          >
+          <Button variant="ghost" asChild>
             <Link href={`/post/${content._id}`}>
               <Share2 className="w-4 h-4 mr-2" />
               <span>{t("share")}</span>
