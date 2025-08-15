@@ -79,7 +79,9 @@
     "online": "Online",
     "offline": "Offline",
     "noMessageSelected": "No message selected",
-    "selectChatToStart": "Please select a chat to start messaging."
+    "selectChatToStart": "Please select a chat to start messaging.",
+    "error": "Error loading chat history",
+    "title": "Last Messages Sent"
   },
   "errors": {
     "unauthorized": {

@@ -1,6 +1,7 @@
 import ChatRoomList from "@/components/ChatRoomList"
 import { auth } from "@/lib/auth"
 import { getChatHistory } from "@/services/ChatRoom"
+import { getTranslations } from "next-intl/server"
 import { headers } from "next/headers"
 import type { FunctionComponent, ReactNode } from "react"
 
@@ -20,6 +21,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
     return <div>Unauthorized</div>
   }
 
+  const t = await getTranslations("chat")
   const myId = session.user.id
   const chatRoomsResult = await getChatHistory(myId)
 
@@ -28,10 +30,8 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
     return (
       <div className="flex min-h-screen bg-background">
         <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
-          <h2 className="text-lg font-semibold mb-4">Last Messages Sent</h2>
-          <div className="text-muted-foreground">
-            Error loading chat history.
-          </div>
+          <h2 className="text-lg font-semibold mb-4">{t("title")}</h2>
+          <div className="text-muted-foreground">{t("error")}</div>
         </aside>
         <main className="flex-1">{children}</main>
       </div>
@@ -44,7 +44,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
-        <h2 className="text-lg font-semibold mb-4">Last Messages Sent</h2>
+        <h2 className="text-lg font-semibold mb-4">{t("title")}</h2>
         <ChatRoomList
           chatRooms={chatRooms}
           userId={myId}

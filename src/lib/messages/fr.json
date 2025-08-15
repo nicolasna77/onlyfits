@@ -79,7 +79,9 @@
     "online": "En ligne",
     "offline": "Hors ligne",
     "noMessageSelected": "Aucun message sélectionné",
-    "selectChatToStart": "Veuillez sélectionner un chat pour commencer à discuter."
+    "selectChatToStart": "Veuillez sélectionner un chat pour commencer à discuter.",
+    "error": "Erreur lors du chargement de l'historique du chat",
+    "title": "Derniers messages envoyés"
   },
   "errors": {
     "unauthorized": {
