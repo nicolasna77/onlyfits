@@ -15,7 +15,7 @@ export default function LocaleSwitcher() {
 
   return (
     <LocaleSwitcherSelect defaultValue={locale} label={t("label")}>
-      <SelectTrigger className="w-[70px]">
+      <SelectTrigger>
         <SelectValue placeholder={locale.toUpperCase()} />
       </SelectTrigger>
       <SelectContent>

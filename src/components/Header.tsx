@@ -1,5 +1,5 @@
 "use client"
-import { MessageCircle, SearchIcon } from "lucide-react"
+import { MessageSquareText, SearchIcon } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -7,7 +7,7 @@ import DropDownNav from "@/components/DropDownNav"
 import { AutoComplete } from "@/components/SearchAutoComplete"
 import LocaleSwitcher from "./LocalSwitcher"
 import { getSearchResults } from "@/services/search"
-import { Button } from "./ui/button"
+import { Button, buttonVariants } from "./ui/button"
 import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover"
 
 export default function Header() {
@@ -83,7 +83,7 @@ export default function Header() {
           <div className="sm:hidden">
             <Popover>
               <PopoverTrigger asChild>
-                <Button>
+                <Button variant={"outline"} size={"icon"}>
                   <SearchIcon className="h-5 w-5" />
                 </Button>
               </PopoverTrigger>
@@ -98,8 +98,8 @@ export default function Header() {
               </PopoverContent>
             </Popover>
           </div>
-          <Link href="/chat">
-            <MessageCircle className="h-5 w-5" />
+          <Link className={buttonVariants({ variant: "outline" })} href="/chat">
+            <MessageSquareText className="h-5 w-5" />
           </Link>
           <LocaleSwitcher />
           <DropDownNav />
