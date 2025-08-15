@@ -13,10 +13,9 @@ const MAX_COMMENTS_ALLOWED = 5
 
 type AddCommentResult =
   | { success: true; comment: Comments }
-  | { error: { message: string; code: 401 } }
+  | { error: { message: string; code: number } }
   | undefined
 
-// addComment("test", post._id, post.number_of_comments)
 const addComment = async (
   text: string,
   contentId: string,
@@ -27,7 +26,6 @@ const addComment = async (
     await dbConnect()
     await getContentApiHelper(contentId)
 
-    // If commentsSubset has not reached max_comments_allowed, add comment directly to commentsSubset
     if (commentsLength < MAX_COMMENTS_ALLOWED) {
       const newComment = {
         text,

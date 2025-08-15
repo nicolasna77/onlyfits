@@ -66,9 +66,8 @@ const updateChatRoom = async (
       "badRequest.chatroomID",
       async () => {
         const chatRoom = await ChatRoom.findById(chatRoomId)
-        // early return (goto  "if (chatRoom && chatRoom.success)")
         if (chatRoom) return chatRoom
-        // sinon, create
+
         const res = await errorHandling(
           "internal.create",
           async () => {

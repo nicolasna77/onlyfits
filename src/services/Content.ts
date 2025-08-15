@@ -91,7 +91,12 @@ const addLike = async (
   contentId: string,
 ): Promise<
   | { likes: number; action: "liked" | "unliked" }
-  | { error: { message: string[]; code: number } }
+  | {
+      error: {
+        message: string[]
+        code: (typeof HTTP_STATUS)[keyof typeof HTTP_STATUS]
+      }
+    }
   | undefined
   | null
 > => {
