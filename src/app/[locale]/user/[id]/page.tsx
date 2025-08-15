@@ -54,7 +54,12 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   let creatorPlans = []
   if (session?.user?.id !== user.id) {
     const plansResult = await getPlansByCreator(user.id)
-    if (plansResult.success) {
+    if (
+      plansResult &&
+      "success" in plansResult &&
+      plansResult.success &&
+      "plans" in plansResult
+    ) {
       creatorPlans = (plansResult.plans || [])
         .filter(
           (plan: Record<string, unknown>) =>

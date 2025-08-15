@@ -1,15 +1,15 @@
 "use server"
 
 import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
 import {
   HTTP_STATUS,
   type HttpStatusCode,
 } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
+import { errorHandling, returnError } from "@/lib/errorHandling"
+import { castId, checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import errorHandling from "@/lib/errorHandling"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -163,41 +163,22 @@ export const getDatabaseStats = async () => {
 }
 
 export const findUserById = async (userId: string) => {
-  if (!userId) {
-    return {
-      error: {
-        message: ["ERR_USER_ID_REQUIRED"],
-        code: HTTP_STATUS.BAD_REQUEST,
-      },
-    }
-  }
-  let user
   try {
-    user = await User.findById(userId)
-  } catch (unknownError) {
-    if (
-      typeof unknownError === "object" &&
-      unknownError !== null &&
-      "name" in unknownError &&
-      (unknownError as { name: string }).name === "CastError"
-    ) {
-      return {
-        error: {
-          message: ["ERR_USER_ID_INVALID"],
-          code: HTTP_STATUS.BAD_REQUEST,
-        },
-      }
-    }
-  }
-  if (!user) {
-    return {
-      error: {
-        message: ["ERR_USER_NOT_FOUND"],
-        code: HTTP_STATUS.NOT_FOUND,
+    await checkId(userId)
+    const id = await castId(userId)
+
+    return await errorHandling(
+      "badRequest.userID",
+      async () => {
+        const user = await User.findById(id)
+
+        return user
       },
-    }
+      HTTP_STATUS.BAD_REQUEST,
+    )
+  } catch (error) {
+    return returnError(error)
   }
-  return user
 }
 
 export const getUsers = async (
@@ -212,16 +193,7 @@ export const getUsers = async (
     }
 > => {
   try {
-    const id = (
-      await errorHandling(
-        "unauthorized.session",
-        async () =>
-          auth.api.getSession({
-            headers: await headers(), // you need to pass the headers object.
-          }),
-        HTTP_STATUS.UNAUTHORIZED,
-      )
-    )?.user.id
+    const id = await getUserIdFromSession()
 
     await errorHandling(
       "unauthorized.admin",
@@ -238,19 +210,7 @@ export const getUsers = async (
       HTTP_STATUS.UNAUTHORIZED,
     )
   } catch (error) {
-    if (!(error instanceof Error && error.cause)) {
-      throw new Error(
-        "Error in getUserIdFromSession (cause is probably missing from error object)",
-      )
-    }
-    if ("code" in (error.cause as object)) {
-      return {
-        error: {
-          message: error.message,
-          code: HTTP_STATUS.UNAUTHORIZED,
-        },
-      }
-    }
+    returnError(error)
   }
 
   await dbConnect()

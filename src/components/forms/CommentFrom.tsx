@@ -51,8 +51,8 @@ const CommentFrom = ({
       setError("")
       const result = await addComment(commentText, contentId, commentsLength)
 
-      if ("error" in result) {
-        setError(result.error.message.join(", "))
+      if (result && "error" in result) {
+        setError(result.error.message)
       } else {
         setCommentText("")
         onClose?.()

@@ -1,7 +1,7 @@
 "use client"
 import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/dialog"
 import { useRouter } from "next/navigation"
-import { FunctionComponent } from "react"
+import type { FunctionComponent } from "react"
 
 type ModalProps = {
   children: React.ReactNode

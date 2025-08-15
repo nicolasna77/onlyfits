@@ -43,7 +43,11 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
       startTransition(async () => {
         const result = await updateChatRoom(chatId)
 
-        if ("error" in result) {
+        if (
+          typeof result === "object" &&
+          result !== null &&
+          "error" in result
+        ) {
           console.error("❌ Error in server action:", result.error)
         } else {
           console.log("✅ Server action completed successfully:", result)

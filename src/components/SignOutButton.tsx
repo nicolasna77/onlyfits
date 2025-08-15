@@ -3,7 +3,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { authClient } from "@/lib/auth-client"
 import { LogOut } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { FunctionComponent } from "react"
+import type { FunctionComponent } from "react"
 
 const SignOutButton: FunctionComponent = () => {
   const router = useRouter()

@@ -1,24 +1,16 @@
 "use client"
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
   CardDescription,
   CardFooter,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { useState } from "react"
-import { AlertCircle, Loader2 } from "lucide-react"
-import { authClient } from "@/lib/auth-client"
-import Link from "next/link"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { useTranslations } from "next-intl"
 import {
   Form,
   FormControl,
@@ -27,24 +19,31 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { ControllerRenderProps, Resolver } from "react-hook-form"
+import { Input } from "@/components/ui/input"
+import { authClient } from "@/lib/auth-client"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { AlertCircle, Loader2 } from "lucide-react"
+import { useTranslations } from "next-intl"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useState } from "react"
+import type { ControllerRenderProps, Resolver } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { toast } from "sonner"
-import { useRouter } from "next/navigation"
-import { useSearchParams } from "next/navigation"
-import { AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Alert } from "@/components/ui/alert"
+import { z } from "zod"
 
-const createFormSchema = (t: (key: string) => string) => z.object({
-  email: z.string().email(t('invalidEmail')),
-  password: z.string().min(1, t('required')),
-  rememberMe: z.boolean(),
-})
+const createFormSchema = (t: (key: string) => string) =>
+  z.object({
+    email: z.string().email(t("invalidEmail")),
+    password: z.string().min(1, t("required")),
+    rememberMe: z.boolean(),
+  })
 
 type FormValues = z.infer<ReturnType<typeof createFormSchema>>
 
 export default function SignIn() {
-  const t = useTranslations('auth')
-  const tForms = useTranslations('forms')
+  const t = useTranslations("auth")
+  const tForms = useTranslations("forms")
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get("callbackUrl")
   const router = useRouter()
@@ -53,7 +52,7 @@ export default function SignIn() {
   const [loading, setLoading] = useState(false)
 
   const formSchema = createFormSchema(tForms)
-  
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema) as Resolver<FormValues>,
     defaultValues: {
@@ -123,7 +122,7 @@ export default function SignIn() {
                   field: ControllerRenderProps<FormValues, "email">
                 }) => (
                   <FormItem>
-                    <FormLabel>{t('email')}</FormLabel>
+                    <FormLabel>{t("email")}</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
@@ -146,12 +145,12 @@ export default function SignIn() {
                 }) => (
                   <FormItem>
                     <div className="flex items-center justify-between">
-                      <FormLabel>{t('password')}</FormLabel>
+                      <FormLabel>{t("password")}</FormLabel>
                       <Link
                         href="/auth/forgot-password"
                         className="text-sm text-primary hover:underline"
                       >
-                        {t('forgotPassword')}
+                        {t("forgotPassword")}
                       </Link>
                     </div>
                     <FormControl>

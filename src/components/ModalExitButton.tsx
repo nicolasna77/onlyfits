@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button"
 import { X } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { FunctionComponent } from "react"
+import type { FunctionComponent } from "react"
 
 const ModalExitButton: FunctionComponent = () => {
   const router = useRouter()

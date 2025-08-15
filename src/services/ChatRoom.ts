@@ -1,13 +1,20 @@
 "use server"
 // todo: i18n for error msgs
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
+import { errorHandling, returnError } from "@/lib/errorHandling"
+import { checkId } from "@/lib/getAuthApiHelper"
 import ChatRoom from "@/models/ChatRoom"
 
 const sortParticipants = (id1: string, id2: string) => {
   return [id1, id2].sort() as [string, string]
 }
 
-type ErrorResult = { error: { message: string[]; code: number } }
+type ErrorResult = {
+  error: {
+    message: string
+    code: (typeof HTTP_STATUS)[keyof typeof HTTP_STATUS]
+  }
+}
 
 export type PopulatedChatRoom = Omit<typeof ChatRoom, "participants"> & {
   _id: string
@@ -18,11 +25,15 @@ export type PopulatedChatRoom = Omit<typeof ChatRoom, "participants"> & {
 const getChatHistory = async (
   userId: string,
 ): Promise<PopulatedChatRoom[] | ErrorResult> => {
-  if (!userId) {
+  try {
+    await checkId(userId)
+  } catch (error) {
+    const errorResult = returnError(error)
+    if (errorResult) return errorResult
     return {
       error: {
-        message: ["ERR_USER_ID_REQUIRED"],
-        code: HTTP_STATUS.BAD_REQUEST,
+        message: "Unknown error",
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       },
     }
   }
@@ -37,66 +48,56 @@ const getChatHistory = async (
 
 const updateChatRoom = async (
   chatRoomId: string,
-): Promise<unknown | { error: { message: string[]; code: number } }> => {
-  if (!chatRoomId) {
-    return {
-      error: {
-        message: ["ERR_SET_LAST_MESSAGE_AT_INVALID_ID"],
-        code: HTTP_STATUS.BAD_REQUEST,
-      },
-    }
-  }
-
-  let chatRoom
+): Promise<unknown | { error: { message: string; code: number } }> => {
   try {
-    chatRoom = await ChatRoom.findById(chatRoomId)
-  } catch {
-    return {
-      error: {
-        message: ["ERR_DATABASE_FIND_BY_ID"],
-        code: HTTP_STATUS.BAD_REQUEST,
-      },
-    }
-  }
+    const participants = await errorHandling(
+      "badRequest.chatroomID",
+      () => {
+        if (!chatRoomId) return null
+        const participants = chatRoomId.split(":").slice(1)
+        if (participants.length !== 2) return null
 
-  if (!chatRoom) {
-    const participants = chatRoomId.split(":").slice(1)
-    if (participants.length !== 2) {
-      return {
-        error: {
-          message: ["ERR_SET_LAST_MESSAGE_AT_INVALID_CHAT_ROOM_ID_FORMAT"],
-          code: HTTP_STATUS.BAD_REQUEST,
-        },
-      }
-    }
-    try {
-      chatRoom = await ChatRoom.create({
-        _id: chatRoomId,
-        participants,
-        lastMessageAt: new Date(),
-      })
-      return { success: true, message: "Chat room created successfully" }
-    } catch {
-      return {
-        error: {
-          message: ["ERR_DATABASE_CREATE_CHAT_ROOM"],
-          code: HTTP_STATUS.BAD_REQUEST,
-        },
-      }
-    }
-  }
-
-  chatRoom.lastMessageAt = new Date()
-  try {
-    await chatRoom.save()
-  } catch {
-    return {
-      error: {
-        message: ["ERR_DATABASE_SAVE_CHAT_ROOM"],
-        code: HTTP_STATUS.BAD_REQUEST,
+        return participants
       },
+      HTTP_STATUS.BAD_REQUEST,
+    )
+
+    const chatRoom = await errorHandling(
+      "badRequest.chatroomID",
+      async () => {
+        const chatRoom = await ChatRoom.findById(chatRoomId)
+        if (chatRoom) return chatRoom
+
+        const res = await errorHandling(
+          "internal.create",
+          async () => {
+            await ChatRoom.create({
+              _id: chatRoomId,
+              participants,
+              lastMessageAt: new Date(),
+            })
+
+            return { success: true, message: "Chat room created successfully" }
+          },
+          HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        )
+        return res
+      },
+      HTTP_STATUS.BAD_REQUEST,
+    )
+    if (chatRoom && chatRoom.success) {
+      return chatRoom
     }
+    chatRoom.lastMessageAt = new Date()
+    await errorHandling(
+      "internal.update",
+      async () => chatRoom.save(),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
+
+    return { success: true, message: "Chat room created successfully" }
+  } catch (error) {
+    return returnError(error)
   }
-  return { success: true, message: "Chat room created successfully" }
 }
 export { getChatHistory, sortParticipants, updateChatRoom }

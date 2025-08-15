@@ -83,6 +83,28 @@
     "unauthorized": {
       "session": "Invalid session",
       "admin": "You do not have permission to perform this action"
+    },
+    "conflict": {
+      "subscription": "An active subscription already exists for this user"
+    },
+    "badRequest": {
+      "userID": "user ID is required",
+      "invalidUserID": "invalid user ID format",
+      "chatroomID": "chatroom ID is required / is of wrong format",
+      "title": "Title is required",
+      "url": "Url is required",
+      "type": "Invalid content type",
+      "program": "Invalid program ID"
+    },
+    "notFound": {
+      "content": "Content not found",
+      "subscription": "Subscription not found",
+      "plan": "Plan not found"
+    },
+    "internal": {
+      "update": "500 error during update",
+      "create": "500 error during create",
+      "read": "500 error during read"
     }
   }
 }

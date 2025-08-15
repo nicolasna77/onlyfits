@@ -228,9 +228,11 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
 
       console.log("📥 Réponse de addContent:", result)
 
-      if ("error" in result && result.error) {
-        console.error("❌ Erreur du serveur:", result.error)
-        toast.error(result.error.message.join(", "))
+      if (!result || ("error" in result && result.error)) {
+        const errorMsg =
+          result?.error?.message || "Une erreur inconnue est survenue"
+        console.error("❌ Erreur du serveur:", result?.error)
+        toast.error(errorMsg)
         return
       }
 
