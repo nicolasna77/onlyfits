@@ -2,9 +2,9 @@
 
 import { Button } from "@/components/ui/button"
 import { addLike } from "@/services/Content"
-import React, { useState, useTransition } from "react"
-import { useRouter } from "next/navigation"
 import { Heart } from "lucide-react"
+import { useRouter } from "next/navigation"
+import React, { useState, useTransition } from "react"
 import { toast } from "sonner"
 
 type Props = {
@@ -33,12 +33,12 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
       try {
         const result = await addLike(id)
 
-        if ("error" in result) {
+        if (!result || "error" in result) {
           // Annuler l'optimistic update en cas d'erreur
           setIsLiked(isLiked)
           setLikesCount(likesCount)
 
-          if (result.error.code === 401) {
+          if (result && "error" in result && result.error.code === 401) {
             toast.error("Vous devez être connecté pour liker")
             router.push("/auth/sign-in")
             return

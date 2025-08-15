@@ -1,21 +1,15 @@
 "use client"
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
   CardDescription,
   CardFooter,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { useState } from "react"
-import { AlertCircle, Loader2 } from "lucide-react"
-import Link from "next/link"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import {
   Form,
   FormControl,
@@ -24,12 +18,17 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { ControllerRenderProps, Resolver } from "react-hook-form"
-import { toast } from "sonner"
-import { useRouter } from "next/navigation"
-import { AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Alert } from "@/components/ui/alert"
+import { Input } from "@/components/ui/input"
 import { signUp } from "@/services/Users"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { AlertCircle, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import type { ControllerRenderProps, Resolver } from "react-hook-form"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
 
 const formSchema = z.object({
   name: z.string().min(1, "Le nom est requis"),

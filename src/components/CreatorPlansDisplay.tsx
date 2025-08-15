@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -8,16 +9,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Crown, Users, Zap, Check } from "lucide-react"
-import { toast } from "sonner"
-import { useTranslations } from "next-intl"
 import {
+  cancelUserSubscription,
   createUserSubscription,
   getUserActiveSubscriptions,
-  cancelUserSubscription,
 } from "@/services/Subscription"
+import { Check, Crown, Users, Zap } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
 interface CreatorPlan {
   id: string
@@ -47,8 +47,8 @@ interface CreatorPlansDisplayProps {
 export default function CreatorPlansDisplay({
   initialPlans = [],
 }: CreatorPlansDisplayProps) {
-  const t = useTranslations('subscription')
-  const tCommon = useTranslations('common')
+  const t = useTranslations("subscription")
+  const tCommon = useTranslations("common")
   const [plans] = useState<CreatorPlan[]>(initialPlans)
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
   const [userSubscriptions, setUserSubscriptions] = useState<
@@ -60,10 +60,18 @@ export default function CreatorPlansDisplay({
     const loadUserSubscriptions = async () => {
       try {
         const result = await getUserActiveSubscriptions()
-        if (result && !result.error && Array.isArray(result)) {
-          setUserSubscriptions(result)
-        } else if (result?.error) {
-          console.error("Erreur:", result.error)
+        if (Array.isArray(result)) {
+          // Map id to _id to match the UserSubscription interface
+          const mappedSubscriptions = result.map((sub) => ({
+            ...sub,
+            _id: sub.id,
+          }))
+          setUserSubscriptions(mappedSubscriptions)
+        } else {
+          console.error(
+            "Erreur: résultat inattendu lors du chargement des abonnements",
+            result,
+          )
         }
       } catch (error) {
         console.error("Erreur lors du chargement des abonnements:", error)
@@ -97,26 +105,30 @@ export default function CreatorPlansDisplay({
 
       const result = await createUserSubscription(planId)
 
-      if (result.error) {
-        toast.error(result.error.message[0] || "Erreur lors de l'abonnement")
+      if (result && "error" in result && result.error) {
+        toast.error(
+          (Array.isArray(result.error.message)
+            ? result.error.message[0]
+            : result.error.message) || "Erreur lors de l'abonnement",
+        )
         setSelectedPlan(null)
         return
       }
 
-      toast.success(t('subscriptionCreated'))
+      toast.success(t("subscriptionCreated"))
       // Recharger les abonnements
       const updatedResult = await getUserActiveSubscriptions()
-      if (
-        updatedResult &&
-        !updatedResult.error &&
-        Array.isArray(updatedResult)
-      ) {
-        setUserSubscriptions(updatedResult)
+      if (updatedResult && Array.isArray(updatedResult)) {
+        const mappedSubscriptions = updatedResult.map((sub) => ({
+          ...sub,
+          _id: sub.id,
+        }))
+        setUserSubscriptions(mappedSubscriptions)
       }
       setTimeout(() => setSelectedPlan(null), 2000)
     } catch (error) {
       console.error("Erreur:", error)
-      toast.error(t('subscriptionError'))
+      toast.error(t("subscriptionError"))
       setSelectedPlan(null)
     }
   }
@@ -127,28 +139,32 @@ export default function CreatorPlansDisplay({
       const subscription = getUserSubscriptionForPlan(planId)
 
       if (!subscription) {
-        toast.error(t('subscriptionNotFound'))
+        toast.error(t("subscriptionNotFound"))
         setSelectedPlan(null)
         return
       }
 
       const result = await cancelUserSubscription(subscription._id)
 
-      if (result.error) {
-        toast.error(result.error.message[0] || t('cancelError'))
+      if (result && "error" in result && result.error) {
+        toast.error(
+          (Array.isArray(result.error.message)
+            ? result.error.message[0]
+            : result.error.message) || t("cancelError"),
+        )
         setSelectedPlan(null)
         return
       }
 
-      toast.success(t('subscriptionCanceled'))
+      toast.success(t("subscriptionCanceled"))
       // Recharger les abonnements
       const updatedResult = await getUserActiveSubscriptions()
-      if (
-        updatedResult &&
-        !updatedResult.error &&
-        Array.isArray(updatedResult)
-      ) {
-        setUserSubscriptions(updatedResult)
+      if (updatedResult && Array.isArray(updatedResult)) {
+        const mappedSubscriptions = updatedResult.map((sub) => ({
+          ...sub,
+          _id: sub.id,
+        }))
+        setUserSubscriptions(mappedSubscriptions)
       }
       setTimeout(() => setSelectedPlan(null), 2000)
     } catch (error) {
@@ -206,7 +222,7 @@ export default function CreatorPlansDisplay({
                                 : plan.plan}
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                          {plan.metadata?.description || t('noDescription')}
+                          {plan.metadata?.description || t("noDescription")}
                         </p>
                       </div>
                     </div>
@@ -215,7 +231,7 @@ export default function CreatorPlansDisplay({
                     {features.length > 0 && (
                       <div className="space-y-1">
                         <div className="text-xs font-medium text-muted-foreground">
-                          {t('features')} :
+                          {t("features")} :
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {features.slice(0, 3).map((feature, idx) => (
@@ -246,7 +262,7 @@ export default function CreatorPlansDisplay({
                           {plan.metadata.price}€
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          {t('perMonth')}
+                          {t("perMonth")}
                         </div>
                       </div>
                     )}
@@ -255,7 +271,8 @@ export default function CreatorPlansDisplay({
                     {plan.metadata?.hasTrial === "true" && (
                       <Badge variant="outline" className="text-xs">
                         <Zap className="size-3 mr-1" />
-                        {plan.metadata.trialDays}{t('daysTrial')}
+                        {plan.metadata.trialDays}
+                        {t("daysTrial")}
                       </Badge>
                     )}
 
@@ -263,14 +280,16 @@ export default function CreatorPlansDisplay({
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Users className="size-3" />
                       <span>
-                        {plan.seats === 0 ? t('unlimited') : `${plan.seats} max`}
+                        {plan.seats === 0
+                          ? t("unlimited")
+                          : `${plan.seats} max`}
                       </span>
                     </div>
 
                     {/* Subscribe/Unsubscribe button */}
                     {loading ? (
                       <Button size="sm" disabled className="w-full">
-                        {tCommon('loading')}
+                        {tCommon("loading")}
                       </Button>
                     ) : isSubscribed ? (
                       <Button
@@ -283,10 +302,10 @@ export default function CreatorPlansDisplay({
                         {isSelected ? (
                           <>
                             <Check className="size-4 mr-1" />
-                            {tCommon('processing')}
+                            {tCommon("processing")}
                           </>
                         ) : (
-                          t('unsubscribe')
+                          t("unsubscribe")
                         )}
                       </Button>
                     ) : (
@@ -299,10 +318,10 @@ export default function CreatorPlansDisplay({
                         {isSelected ? (
                           <>
                             <Check className="size-4 mr-1" />
-                            {tCommon('processing')}
+                            {tCommon("processing")}
                           </>
                         ) : (
-                          t('subscribe')
+                          t("subscribe")
                         )}
                       </Button>
                     )}

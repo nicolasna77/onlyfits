@@ -87,12 +87,14 @@ const getLikes: (contentId: string) => Promise<{
   return { number_of_likes: content.number_of_likes, userLiked }
 }
 
-const addLike: (
+const addLike = async (
   contentId: string,
-) => Promise<
+): Promise<
   | { likes: number; action: "liked" | "unliked" }
   | { error: { message: string[]; code: number } }
-> = async (contentId: string) => {
+  | undefined
+  | null
+> => {
   try {
     const userId = await getUserIdFromSession()
     await dbConnect()

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -9,13 +9,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
-import { Trash2, Crown, Star, Heart, Euro, Users, Zap } from "lucide-react"
-import { toast } from "sonner"
-import CreateSubscriptionForm from "./forms/CreateSubscriptionForm"
 import { getPlansByCreator } from "@/services/Plan"
 import { getSubscriptionsByUser } from "@/services/Subscription"
+import { Crown, Euro, Heart, Star, Trash2, Users, Zap } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
+import { toast } from "sonner"
+import CreateSubscriptionForm from "./forms/CreateSubscriptionForm"
 
 interface SubscriptionPlan {
   id: string
@@ -47,7 +47,7 @@ export default function SubscriptionPlansManager({
     try {
       const result = await getPlansByCreator(userId)
 
-      if (result.success) {
+      if (result && "success" in result && result.success) {
         const formattedPlans = (result.plans || []).map(
           (plan: Record<string, unknown>) => ({
             id: String(plan._id),
@@ -141,11 +141,15 @@ export default function SubscriptionPlansManager({
       const { updatePlan } = await import("@/services/Plan")
       const result = await updatePlan(planId, { isActive: newStatus })
 
-      if (result.success) {
+      if (result && "success" in result && result.success) {
         toast.success("Statut mis à jour")
         fetchPlans()
       } else {
-        toast.error("Erreur lors de la mise à jour")
+        toast.error(
+          result && "error" in result && result.error?.message
+            ? result.error.message
+            : "Erreur lors de la mise à jour",
+        )
       }
     } catch (error) {
       console.error("Erreur:", error)
@@ -162,11 +166,15 @@ export default function SubscriptionPlansManager({
       const { deletePlan } = await import("@/services/Plan")
       const result = await deletePlan(planId)
 
-      if (result.success) {
+      if (result && "success" in result && result.success) {
         toast.success("Plan supprimé")
         fetchPlans()
       } else {
-        toast.error("Erreur lors de la suppression")
+        toast.error(
+          result && "error" in result && result.error?.message
+            ? result.error.message
+            : "Erreur lors de la suppression",
+        )
       }
     } catch (error) {
       console.error("Erreur:", error)

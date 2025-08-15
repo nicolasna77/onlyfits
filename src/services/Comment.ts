@@ -35,12 +35,30 @@ const addComment = async (
         author: creatorId,
         likes: [],
       }
-      await Content.findByIdAndUpdate(contentId, {
-        $push: { commentsSubset: newComment },
-        $inc: { number_of_comments: 1 },
-      })
+      await Content.findByIdAndUpdate(
+        contentId,
+        {
+          $push: { commentsSubset: newComment },
+          $inc: { number_of_comments: 1 },
+        },
+        { new: true },
+      )
 
-      return { success: true, comment: newComment }
+      // Fetch the updated content to get the last comment in commentsSubset
+      const updatedContent = await Content.findById(contentId).lean<{
+        commentsSubset?: Comments[]
+      }>()
+      const commentsSubset = updatedContent?.commentsSubset
+      if (
+        !updatedContent ||
+        !Array.isArray(commentsSubset) ||
+        commentsSubset.length === 0
+      ) {
+        return { error: { message: "Failed to add comment", code: 401 } }
+      }
+      const lastComment = commentsSubset[commentsSubset.length - 1]
+
+      return { success: true, comment: lastComment }
     }
     // Otherwise, create a Comment document and add its _id to commentsOverflow
     const commentDoc = await Comment.create({
