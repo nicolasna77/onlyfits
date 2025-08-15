@@ -116,14 +116,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
                     })}
                   </div>
                 </div>
-                {isMine && (
-                  <Avatar className="w-8 h-8 flex-shrink-0">
-                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                      {session?.user?.name?.charAt(0).toUpperCase() || "M"}
-                    </AvatarFallback>
-                    <AvatarImage></AvatarImage>
-                  </Avatar>
-                )}
               </div>
             )
           })
