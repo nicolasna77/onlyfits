@@ -28,7 +28,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   if ("error" in chatRoomsResult) {
     console.error("Error fetching chat history:", chatRoomsResult.error)
     return (
-      <div className="flex min-h-screen bg-background">
+      <div className="flex  bg-background">
         <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
           <h2 className="text-lg font-semibold mb-4">{t("title")}</h2>
           <div className="text-muted-foreground">{t("error")}</div>
@@ -42,7 +42,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   const chatRooms = chatRoomsResult
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex  bg-background">
       <aside className="w-1/4 border-r border-zinc-200 dark:border-zinc-700 p-4">
         <h2 className="text-lg font-semibold mb-4">{t("title")}</h2>
         <ChatRoomList
