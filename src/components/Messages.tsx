@@ -6,6 +6,7 @@ import { OrderBy } from "@ably/chat"
 import { useMessages } from "@ably/chat/react"
 import {
   useEffect,
+  useRef,
   useState,
   useTransition,
   type FunctionComponent,
@@ -19,6 +20,7 @@ type MessagesProps = {
 const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   const [message, setMessage] = useState("")
   const [messages, setMessages] = useState<Message[]>([])
+  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const [isPending, startTransition] = useTransition()
   const { data: session } = authClient.useSession()
@@ -30,11 +32,21 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
     },
   })
 
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+  }
+
   useEffect(() => {
     history({ limit: 50, orderBy: OrderBy.OldestFirst }).then((result) => {
       setMessages(result.items)
+      // Scroll vers le bas après le chargement des messages
+      setTimeout(scrollToBottom, 100)
     })
   }, [history])
+
+  useEffect(() => {
+    scrollToBottom()
+  }, [messages])
 
   console.log(messages)
 
@@ -116,6 +128,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
             )
           })
         )}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Input container */}
