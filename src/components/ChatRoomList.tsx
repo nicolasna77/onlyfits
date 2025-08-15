@@ -47,7 +47,6 @@ const ChatRoomList: FunctionComponent<ChatRoomListProps> = ({
           <li className="text-muted-foreground">No messages sent yet.</li>
         ) : (
           rooms.map((room) => {
-            console.log("room", room)
             const participants = room.participants || []
             const otherParticipant = participants.find(
               (participant) => participant._id?.toString() !== userId,

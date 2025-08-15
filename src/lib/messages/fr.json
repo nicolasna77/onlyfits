@@ -83,6 +83,23 @@
     "unauthorized": {
       "session": "Session invalide",
       "admin": "Vous n'avez pas la permission d'effectuer cette action"
+    },
+    "badRequest": {
+      "userID": "L'id de l'utilisateur est requis",
+      "invalidUserID": "Format d'identifiant utilisateur invalide",
+      "chatroomID": "L'id du chatroom est requis / mauvais format",
+      "title": "Le titre est requis",
+      "url": "L'URL est requise",
+      "type": "Type de contenu invalide",
+      "program": "ID de programme invalide"
+    },
+    "notFound": {
+      "content": "Contenu introuvable"
+    },
+    "internal": {
+      "update": "Erreur lors de la mise à jour",
+      "create": "Erreur lors de la creation",
+      "read": "Erreur lors de la lecture"
     }
   }
 }

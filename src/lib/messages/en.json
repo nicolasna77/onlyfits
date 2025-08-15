@@ -83,6 +83,23 @@
     "unauthorized": {
       "session": "Invalid session",
       "admin": "You do not have permission to perform this action"
+    },
+    "badRequest": {
+      "userID": "user ID is required",
+      "invalidUserID": "user ID is required",
+      "chatroomID": "chatroom ID is required / is of wrong format",
+      "title": "Title is required",
+      "url": "Url is required",
+      "type": "Invalid content type",
+      "program": "Invalid program ID"
+    },
+    "notFound": {
+      "content": "Content not found"
+    },
+    "internal": {
+      "update": "500 error during update",
+      "create": "500 error during create",
+      "read": "500 error during read"
     }
   }
 }
