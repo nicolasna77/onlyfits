@@ -13,7 +13,7 @@ const getUserIdFromSession = async () => {
     HTTP_STATUS.UNAUTHORIZED,
   )
 
-  return session!.session.id
+  return session!.user.id
 }
 
 const checkId = async (userId: string) => {
