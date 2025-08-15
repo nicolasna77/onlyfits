@@ -99,11 +99,13 @@ const DropDownNav: FunctionComponent = () => {
           </Link>
         </DropdownMenuItem>
         <ThemeSwitcher />
-        <DropdownMenuItem asChild>
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <span>{"Dashboard"}</span>
-          </Link>
-        </DropdownMenuItem>
+        {session.user.role == "admin" && (
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <span>{"Dashboard"}</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
 
         <SignOutButton />
