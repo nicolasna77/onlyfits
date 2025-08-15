@@ -18,7 +18,7 @@ const ChatRoom: FunctionComponent<ChatRoomProps> = ({ chatId }) => {
   return (
     <ChatClientProvider client={chatClient}>
       <ChatRoomProvider name={chatId}>
-        <div>
+        <div className="h-full">
           <Messages chatId={chatId} />
         </div>
       </ChatRoomProvider>

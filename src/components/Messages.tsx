@@ -33,7 +33,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
     history({ limit: 50, orderBy: OrderBy.OldestFirst }).then((result) => {
       setMessages(result.items)
     })
-  }, [history]) // Added dependency array
+  }, [history])
 
   console.log(messages)
 
@@ -63,7 +63,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   }
 
   return (
-    <div className="flex flex-col min-h-10 w-full mx-auto font-sans">
+    <div className="flex flex-col h-full w-full mx-auto font-sans">
       {/* Messages container */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-muted/50 rounded-t-lg border-x border-t border-border">
         {messages.length === 0 ? (

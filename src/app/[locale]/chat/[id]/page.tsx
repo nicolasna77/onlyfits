@@ -37,8 +37,8 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
   }
 
   return (
-    <div className="min-h-screen text-foreground">
-      <div className="p-4 border-b border-zinc-200 dark:border-zinc-700">
+    <div className="h-[calc(100vh-4rem)] text-foreground flex flex-col">
+      <div className="p-4 border-b border-zinc-200 dark:border-zinc-700 flex-shrink-0">
         <Link
           href={`/user/${id}`}
           className="text-lg font-semibold hover:underline"
@@ -46,7 +46,7 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
           {userResult.name}
         </Link>
       </div>
-      <div>
+      <div className="flex-1 overflow-y-auto">
         <ChatRoom chatId={chatId} />
       </div>
     </div>
