@@ -53,18 +53,19 @@ const getContent = async (
   }
 
   const isFinite = total < limit
-  if (session) {
-    const creatorId = session?.user.id
 
-    const isLiked = (likes: Types.ObjectId[]) => {
-      return likes.some((like) => like.toString() === creatorId) ? true : false
+  // Always map posts to add userLiked property
+  posts = posts.map((e) => {
+    if (session) {
+      const creatorId = session?.user.id
+      const isLiked = (likes: Types.ObjectId[]) => {
+        return likes.some((like) => like.toString() === creatorId)
+      }
+      return { ...e.toObject(), userLiked: isLiked(e.likes) }
+    } else {
+      return { ...e.toObject(), userLiked: false }
     }
-    const postsBuild = posts
-
-    posts = postsBuild.map((e) => {
-      return Object.assign(e, { userLiked: isLiked(e.likes) })
-    })
-  }
+  })
 
   return { posts: JSON.stringify(posts), isFinite }
 }
