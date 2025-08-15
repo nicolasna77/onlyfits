@@ -5,6 +5,7 @@ import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 type MessagePageProps = {
   params: Promise<{ id: string }>
@@ -49,11 +50,15 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
           >
             <ArrowLeft className="w-5 h-5 text-muted-foreground" />
           </Link>
+          <Avatar>
+            <AvatarFallback>{userResult.name.charAt(0)}</AvatarFallback>
+            <AvatarImage>{userResult.AvatarImage}</AvatarImage>
+          </Avatar>
           <Link
             href={`/user/${id}`}
-            className="text-base sm:text-lg lg:text-xl font-semibold hover:underline text-card-foreground transition-colors"
+            className="text-base flex text-center  gap-4 sm:text-lg lg:text-xl font-semibold hover:underline text-card-foreground transition-colors"
           >
-            {userResult.name}
+            <div>{userResult.name}</div>
           </Link>
         </div>
       </div>

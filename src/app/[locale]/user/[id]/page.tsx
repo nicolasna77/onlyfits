@@ -127,7 +127,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                 </Badge>
               )}
             </div>
-            <p className="text-muted-foreground">@{user.email}</p>
           </div>
 
           <div className="flex items-end gap-2">
@@ -151,7 +150,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             <ShareProfilePopup userId={user.id} />
           </div>
         </div>
-
         <p className="ml-2 mb-2">{user.bio}</p>
 
         <div className="md:w-1/3 flex items-start mb-2">
