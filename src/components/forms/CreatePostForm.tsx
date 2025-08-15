@@ -249,12 +249,12 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
     form.watch("title") || postContent || selectedImages.length > 0
 
   return (
-    <Card className="w-full mx-auto">
-      <CardHeader className="pb-3">
+    <Card className="w-full mx-auto rounded-3xl shadow-xl backdrop-blur-lg transition-all">
+      <CardHeader className="pb-4">
         <div className="flex items-center gap-3">
-          <Avatar className="size-12">
+          <Avatar className="w-11 h-11 ring-2 ring-primary/10">
             <AvatarImage src="/default-avatar.png" alt="Profil utilisateur" />
-            <AvatarFallback>JD</AvatarFallback>
+            <AvatarFallback className="bg-primary/5 text-primary font-medium">JD</AvatarFallback>
           </Avatar>
           <div className="flex-1">
             <Select

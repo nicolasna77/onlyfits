@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
 import type { FunctionComponent } from "react"
-import { Heart, MessageCircle } from "lucide-react"
+import { Heart } from "lucide-react"
 
 type CommentProps = {
   comment: {
@@ -17,7 +17,7 @@ type CommentProps = {
 const Comment: FunctionComponent<CommentProps> = ({ comment }) => {
   return (
     <Card className="border-0 flex flex-col gap-2 shadow-none bg-muted/30 w-full">
-      <CardContent className="p-4">
+      <CardContent>
         <div className="flex items-start gap-3">
           <Avatar className="size-8 flex-shrink-0">
             <AvatarImage src={undefined} />
@@ -54,15 +54,6 @@ const Comment: FunctionComponent<CommentProps> = ({ comment }) => {
                 {comment.likes.length > 0 && (
                   <span className="text-xs">{comment.likes.length}</span>
                 )}
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-              >
-                <MessageCircle className="size-3 mr-1" />
-                Répondre
               </Button>
             </div>
           </div>
