@@ -5,6 +5,7 @@ import { authClient } from "@/lib/auth-client"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
+import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { getSubscriptionApiHelper } from "@/lib/getSubscriptionApiHelper"
 import Subscription from "@/models/Subscription"
 import { headers } from "next/headers"
@@ -73,37 +74,37 @@ export async function createSubscription(subscriptionData: {
   try {
     await dbConnect()
 
-    // Vérifier si un abonnement actif existe déjà pour ce référence ID
-    const existingSubscription = await Subscription.findOne({
-      referenceId: subscriptionData.referenceId,
-      status: { $in: ["active", "trialing"] },
-    })
+    await errorHandling(
+      "conflict.subscription",
+      async () =>
+        await await Subscription.findOne({
+          referenceId: subscriptionData.referenceId,
+          status: { $in: ["active", "trialing"] },
+        }),
+      HTTP_STATUS.CONFLICT,
+    )
 
-    if (existingSubscription) {
-      return {
-        error: {
-          message: ["Un abonnement actif existe déjà pour cet utilisateur"],
-          code: HTTP_STATUS.CONFLICT,
-        },
-      }
-    }
-
-    // Créer le nouvel abonnement
-    const newSubscription = new Subscription({
-      plan: subscriptionData.plan,
-      referenceId: subscriptionData.referenceId,
-      stripeCustomerId: subscriptionData.stripeCustomerId,
-      stripeSubscriptionId: subscriptionData.stripeSubscriptionId,
-      status: subscriptionData.status || "active",
-      periodStart: subscriptionData.periodStart,
-      periodEnd: subscriptionData.periodEnd,
-      cancelAtPeriodEnd: subscriptionData.cancelAtPeriodEnd || false,
-      seats: subscriptionData.seats || 1,
-      trialStart: subscriptionData.trialStart,
-      trialEnd: subscriptionData.trialEnd,
-    })
-
-    const savedSubscription = await newSubscription.save()
+    // Créer le nouvel abonnement avec errorHandling
+    const savedSubscription = await errorHandling(
+      "internal.create",
+      async () => {
+        const newSubscription = new Subscription({
+          plan: subscriptionData.plan,
+          referenceId: subscriptionData.referenceId,
+          stripeCustomerId: subscriptionData.stripeCustomerId,
+          stripeSubscriptionId: subscriptionData.stripeSubscriptionId,
+          status: subscriptionData.status || "active",
+          periodStart: subscriptionData.periodStart,
+          periodEnd: subscriptionData.periodEnd,
+          cancelAtPeriodEnd: subscriptionData.cancelAtPeriodEnd || false,
+          seats: subscriptionData.seats || 1,
+          trialStart: subscriptionData.trialStart,
+          trialEnd: subscriptionData.trialEnd,
+        })
+        return await newSubscription.save()
+      },
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -113,21 +114,7 @@ export async function createSubscription(subscriptionData: {
   } catch (error) {
     console.error("Erreur lors de la création de l'abonnement:", error)
 
-    if (error instanceof Error) {
-      return {
-        error: {
-          message: [error.message],
-          code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-        },
-      }
-    }
-
-    return {
-      error: {
-        message: ["Erreur interne du serveur"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
@@ -139,21 +126,19 @@ export async function cancelSubscription(subscriptionId: string) {
 
     subscription.status = "canceled"
     subscription.cancelAtPeriodEnd = true
-    await subscription.save()
+    const savedSubscription = await errorHandling(
+      "internal.update",
+      async () => await subscription.save(),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
-      subscription,
+      subscription: savedSubscription,
       message: "Abonnement annulé avec succès",
     }
   } catch (error) {
-    console.error("Erreur lors de l'annulation:", error)
-    return {
-      error: {
-        message: ["Erreur lors de l'annulation"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
@@ -217,13 +202,18 @@ export async function updateSubscription(
 
     await getSubscriptionApiHelper(subscriptionId)
 
-    const updatedSubscription = await Subscription.findByIdAndUpdate(
-      subscriptionId,
-      {
-        ...updateData,
-        updatedAt: new Date(),
-      },
-      { new: true },
+    const updatedSubscription = await errorHandling(
+      "internal.update",
+      async () =>
+        await Subscription.findByIdAndUpdate(
+          subscriptionId,
+          {
+            ...updateData,
+            updatedAt: new Date(),
+          },
+          { new: true },
+        ),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
 
     return {
@@ -233,21 +223,14 @@ export async function updateSubscription(
     }
   } catch (error) {
     console.error("Erreur lors de la mise à jour:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la mise à jour"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
 export async function deleteSubscription(subscriptionId: string) {
   try {
     await dbConnect()
-
-    const subscription = await getSubscriptionApiHelper(subscriptionId)
-
+    await getSubscriptionApiHelper(subscriptionId)
     await errorHandling(
       "internal.create",
       async () => await Subscription.findByIdAndDelete(subscriptionId),
@@ -267,75 +250,48 @@ export async function deleteSubscription(subscriptionId: string) {
 // Fonctions wrapper pour être utilisées depuis les composants client
 export async function getUserActiveSubscriptions() {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
+    const userId = await getUserIdFromSession()
 
-    if (!session?.user?.id) {
-      return { error: "Non autorisé" }
-    }
-
-    return await getActiveSubscription(session.user.id)
+    return await getActiveSubscription(userId)
   } catch (error) {
     console.error("Erreur:", error)
     return { error: "Erreur lors de la récupération" }
   }
 }
 
-export async function createUserSubscription(
-  plan: string,
-  // creatorId?: string
-) {
+export async function createUserSubscription(plan: string) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
-
-    if (!session?.user?.id) {
-      return {
-        error: { message: ["Non autorisé"], code: HTTP_STATUS.UNAUTHORIZED },
-      }
-    }
+    const userId = await getUserIdFromSession()
 
     // Générer un timestamp unique pour éviter les conflits
-    const uniqueRef = `${session.user.id}_${Date.now()}`
+    const uniqueRef = `${userId}_${Date.now()}`
 
-    return await createSubscription({
-      plan,
-      referenceId: uniqueRef,
-      status: "active",
-    })
+    return await errorHandling(
+      "internal.create",
+      async () =>
+        await createSubscription({
+          plan,
+          referenceId: uniqueRef,
+          status: "active",
+        }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
   } catch (error) {
     console.error("Erreur:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la création"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+
+    return returnError(error)
   }
 }
 
 export async function cancelUserSubscription(subscriptionId: string) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
-
-    if (!session?.user?.id) {
-      return {
-        error: { message: ["Non autorisé"], code: HTTP_STATUS.UNAUTHORIZED },
-      }
-    }
-
-    return await cancelSubscription(subscriptionId)
+    return await errorHandling(
+      "internal.delete",
+      async () => await cancelSubscription(subscriptionId),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
   } catch (error) {
     console.error("Erreur:", error)
-    return {
-      error: {
-        message: ["Erreur lors de l'annulation"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }

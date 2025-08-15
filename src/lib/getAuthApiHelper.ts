@@ -36,10 +36,9 @@ const castId = async (userId: string) => {
         // Dynamically import mongoose to avoid dependency issues if not always needed
         const mongoose = await import("mongoose")
         const casted = new mongoose.Types.ObjectId(userId)
-        console.log(casted)
 
         return casted
-      } catch (e) {
+      } catch {
         return null
       }
     },

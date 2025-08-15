@@ -84,6 +84,9 @@
       "session": "Session invalide",
       "admin": "Vous n'avez pas la permission d'effectuer cette action"
     },
+    "conflict": {
+      "subscription": "Un abonnement actif existe déjà pour cet utilisateur"
+    },
     "badRequest": {
       "userID": "L'id de l'utilisateur est requis",
       "invalidUserID": "Format d'identifiant utilisateur invalide",
@@ -95,7 +98,8 @@
     },
     "notFound": {
       "content": "Contenu introuvable",
-      "subscription": "Subscription introuvable"
+      "subscription": "Subscription introuvable",
+      "plan": "Plan introuvable"
     },
     "internal": {
       "update": "Erreur lors de la mise à jour",

@@ -1,10 +1,10 @@
 "use server"
 
-import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
+import { errorHandling, returnError } from "@/lib/errorHandling"
+import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import Plan from "@/models/Plan"
-import { headers } from "next/headers"
 import Stripe from "stripe"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -21,18 +21,7 @@ export async function createPlan(planData: {
   metadata?: Record<string, string>
 }) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
-
-    if (!session) {
-      return {
-        error: {
-          message: ["Non autorisé"],
-          code: HTTP_STATUS.UNAUTHORIZED,
-        },
-      }
-    }
+    const userId = await getUserIdFromSession()
 
     await dbConnect()
 
@@ -41,7 +30,7 @@ export async function createPlan(planData: {
       name: planData.name,
       description: planData.description,
       metadata: {
-        creatorId: session.user.id,
+        creatorId: userId,
         ...planData.metadata,
       },
     })
@@ -55,12 +44,12 @@ export async function createPlan(planData: {
         interval: "month",
       },
       metadata: {
-        creatorId: session.user.id,
+        creatorId: userId,
       },
     })
 
     // Générer une lookupKey unique
-    const lookupKey = `${session.user.id}_${Date.now()}`
+    const lookupKey = `${userId}_${Date.now()}`
 
     // Créer le plan dans la base de données
     const newPlan = new Plan({
@@ -77,7 +66,7 @@ export async function createPlan(planData: {
       metadata: {
         price: planData.price.toString(),
         description: planData.description,
-        creatorId: session.user.id,
+        creatorId: userId,
         ...planData.metadata,
       },
     })
@@ -104,10 +93,15 @@ export async function getPlansByCreator(creatorId: string) {
   try {
     await dbConnect()
 
-    const plans = await Plan.find({
-      "metadata.creatorId": creatorId,
-      isActive: true,
-    }).sort({ createdAt: -1 })
+    const plans = await errorHandling(
+      "internal.read",
+      async () =>
+        await Plan.find({
+          "metadata.creatorId": creatorId,
+          isActive: true,
+        }).sort({ createdAt: -1 }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -115,12 +109,7 @@ export async function getPlansByCreator(creatorId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des plans:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la récupération"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
@@ -128,9 +117,14 @@ export async function getAllActivePlans() {
   try {
     await dbConnect()
 
-    const plans = await Plan.find({
-      isActive: true,
-    }).sort({ createdAt: -1 })
+    const plans = await errorHandling(
+      "internal.read",
+      async () =>
+        await Plan.find({
+          isActive: true,
+        }).sort({ createdAt: -1 }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -138,12 +132,7 @@ export async function getAllActivePlans() {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des plans:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la récupération"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
@@ -161,49 +150,37 @@ export async function updatePlan(
   }>,
 ) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
-
-    if (!session) {
-      return {
-        error: {
-          message: ["Non autorisé"],
-          code: HTTP_STATUS.UNAUTHORIZED,
-        },
-      }
-    }
+    const userId = await getUserIdFromSession()
 
     await dbConnect()
 
-    const plan = await Plan.findById(planId)
-
-    if (!plan) {
-      return {
-        error: {
-          message: ["Plan introuvable"],
-          code: HTTP_STATUS.NOT_FOUND,
-        },
-      }
-    }
+    const plan = await errorHandling(
+      "notFound.plan",
+      async () => await Plan.findById(planId),
+      HTTP_STATUS.NOT_FOUND,
+    )
 
     // Vérifier que l'utilisateur est le créateur du plan
-    if (plan.metadata?.creatorId !== session.user.id) {
-      return {
-        error: {
-          message: ["Non autorisé"],
-          code: HTTP_STATUS.FORBIDDEN,
-        },
-      }
-    }
-
-    const updatedPlan = await Plan.findByIdAndUpdate(
-      planId,
-      {
-        ...updateData,
-        updatedAt: new Date(),
+    await errorHandling(
+      "unauthorized.admin",
+      () => {
+        return plan.metadata?.creatorId === userId
       },
-      { new: true },
+      HTTP_STATUS.FORBIDDEN,
+    )
+
+    const updatedPlan = await errorHandling(
+      "internal.update",
+      async () =>
+        await Plan.findByIdAndUpdate(
+          planId,
+          {
+            ...updateData,
+            updatedAt: new Date(),
+          },
+          { new: true },
+        ),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
 
     return {
@@ -213,56 +190,40 @@ export async function updatePlan(
     }
   } catch (error) {
     console.error("Erreur lors de la mise à jour:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la mise à jour"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
 export async function deletePlan(planId: string) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
-
-    if (!session) {
-      return {
-        error: {
-          message: ["Non autorisé"],
-          code: HTTP_STATUS.UNAUTHORIZED,
-        },
-      }
-    }
+    const userId = await getUserIdFromSession()
 
     await dbConnect()
 
-    const plan = await Plan.findById(planId)
-
-    if (!plan) {
-      return {
-        error: {
-          message: ["Plan introuvable"],
-          code: HTTP_STATUS.NOT_FOUND,
-        },
-      }
-    }
+    const plan = await errorHandling(
+      "notFound.plan",
+      async () => await Plan.findById(planId),
+      HTTP_STATUS.NOT_FOUND,
+    )
 
     // Vérifier que l'utilisateur est le créateur du plan
-    if (plan.metadata?.creatorId !== session.user.id) {
-      return {
-        error: {
-          message: ["Non autorisé"],
-          code: HTTP_STATUS.FORBIDDEN,
-        },
-      }
-    }
+    await errorHandling(
+      "unauthorized.admin",
+      () => {
+        return plan.metadata?.creatorId === userId
+      },
+      HTTP_STATUS.FORBIDDEN,
+    )
 
     // Désactiver le plan au lieu de le supprimer
-    plan.isActive = false
-    await plan.save()
+    await errorHandling(
+      "internal.update",
+      async () => {
+        plan.isActive = false
+        return await plan.save()
+      },
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -270,11 +231,6 @@ export async function deletePlan(planId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la suppression:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la suppression"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
