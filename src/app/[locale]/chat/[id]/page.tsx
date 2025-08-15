@@ -26,7 +26,6 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
   const [user1, user2] = sortParticipants(session.user.id, id)
 
   const chatId = `chat:${user1}:${user2}`
-  console.log(`chat id: ${chatId}`)
 
   const userResult = await findUserById(id)
   if ("error" in userResult) {

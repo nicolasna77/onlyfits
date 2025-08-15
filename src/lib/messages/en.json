@@ -81,7 +81,11 @@
     "noMessageSelected": "No message selected",
     "selectChatToStart": "Please select a chat to start messaging.",
     "error": "Error loading chat history",
-    "title": "Last Messages Sent"
+    "title": "Last Messages Sent",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "noMessages": "No messages yet",
+    "messagePlaceholder": "Type your message..."
   },
   "errors": {
     "unauthorized": {

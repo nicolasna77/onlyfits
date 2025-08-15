@@ -81,7 +81,11 @@
     "noMessageSelected": "Aucun message sélectionné",
     "selectChatToStart": "Veuillez sélectionner un chat pour commencer à discuter.",
     "error": "Erreur lors du chargement de l'historique du chat",
-    "title": "Derniers messages envoyés"
+    "title": "Derniers messages envoyés",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "noMessages": "Aucun message pour le moment",
+    "messagePlaceholder": "Tapez votre message..."
   },
   "errors": {
     "unauthorized": {

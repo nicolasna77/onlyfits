@@ -30,7 +30,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
     return (
       <div className="flex bg-background h-screen overflow-hidden">
         <aside
-          className={`w-full sm:w-1/3 lg:w-1/4 border-r border-border p-4 overflow-y-auto ${current ? "hidden sm:block" : "block"}`}
+          className={`w-full sm:w-1/3 lg:w-1/5  border-r border-border p-4 overflow-y-auto ${current ? "hidden sm:block" : "block"}`}
         >
           <h2 className="text-lg font-semibold mb-4 text-foreground">
             {t("title")}
@@ -52,7 +52,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   return (
     <div className="flex bg-background  overflow-hidden">
       <aside
-        className={`w-full sm:w-1/3 lg:w-1/4 border-r border-border p-4 overflow-y-auto ${current ? "hidden sm:block" : "block"}`}
+        className={`w-full sm:w-1/3 md:w-2/6 lg:w-1/6 min-w-[30vw] border-r border-border p-4 overflow-y-auto ${current ? "hidden sm:block" : "block"}`}
       >
         <h2 className="text-lg font-semibold mb-4 text-foreground">
           {t("title")}

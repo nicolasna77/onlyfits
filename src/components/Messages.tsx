@@ -12,6 +12,7 @@ import {
   type FunctionComponent,
 } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
+import { useTranslations, useFormatter } from "next-intl"
 
 type MessagesProps = {
   chatId: string
@@ -24,6 +25,8 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
 
   const [isPending, startTransition] = useTransition()
   const { data: session } = authClient.useSession()
+  const t = useTranslations("chat")
+  const format = useFormatter()
 
   const { sendMessage: sendMessageAbly, history } = useMessages({
     listener: (event: ChatMessageEvent) => {
@@ -49,6 +52,50 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   }, [messages])
 
   console.log(messages)
+
+  // Fonction pour formater la date
+  const formatDate = (date: Date) => {
+    const today = new Date()
+    const yesterday = new Date(today)
+    yesterday.setDate(yesterday.getDate() - 1)
+
+    if (date.toDateString() === today.toDateString()) {
+      return t("today")
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return t("yesterday")
+    } else {
+      return format.dateTime(date, {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    }
+  }
+
+  // Fonction pour grouper les messages par date
+  const groupMessagesByDate = (messages: Message[]) => {
+    const grouped: { date: string; messages: Message[] }[] = []
+
+    messages.forEach((message) => {
+      const messageDate = new Date(message.timestamp).toDateString()
+      const existingGroup = grouped.find(
+        (group) =>
+          new Date(group.messages[0].timestamp).toDateString() === messageDate,
+      )
+
+      if (existingGroup) {
+        existingGroup.messages.push(message)
+      } else {
+        grouped.push({
+          date: formatDate(new Date(message.timestamp)),
+          messages: [message],
+        })
+      }
+    })
+
+    return grouped
+  }
 
   const handleSend = async () => {
     if (!message.trim()) return
@@ -81,44 +128,56 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-muted/50 rounded-t-lg border-x border-t border-border">
         {messages.length === 0 ? (
           <div className="flex items-center justify-center h-32 text-muted-foreground">
-            Aucun message pour le moment
+            {t("noMessages")}
           </div>
         ) : (
-          messages.map((msg, index) => {
-            const isMine = msg.clientId === session?.user?.id
-            console.log("msg", msg.clientId)
-            console.log("session", session?.user?.id)
-            return (
-              <div
-                key={index}
-                className={`flex gap-2 ${isMine ? "justify-end" : "justify-start"}`}
-              >
-                {!isMine && (
-                  <Avatar className="w-8 h-8 flex-shrink-0">
-                    <AvatarFallback className="bg-muted text-muted-foreground text-xs">
-                      ?
-                    </AvatarFallback>
-                    <AvatarImage></AvatarImage>
-                  </Avatar>
-                )}
-                <div
-                  className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm ${
-                    isMine
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-foreground"
-                  }`}
-                >
-                  <div className="break-words">{msg.text}</div>
-                  <div className="text-xs opacity-75 text-right mb-1">
-                    {new Date(msg.timestamp).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </div>
+          groupMessagesByDate(messages).map((group, groupIndex) => (
+            <div key={groupIndex}>
+              {/* Séparateur de date */}
+              <div className="flex items-center justify-center my-4">
+                <div className="bg-muted text-muted-foreground text-xs px-3 py-1 rounded-full border">
+                  {group.date}
                 </div>
               </div>
-            )
-          })
+
+              {/* Messages du groupe */}
+              {group.messages.map((msg, index) => {
+                const isMine = msg.clientId === session?.user?.id
+                console.log("msg", msg.clientId)
+                console.log("session", session?.user?.id)
+                return (
+                  <div
+                    key={index}
+                    className={`flex gap-2 mb-3 ${isMine ? "justify-end" : "justify-start"}`}
+                  >
+                    {!isMine && (
+                      <Avatar className="w-8 h-8 flex-shrink-0">
+                        <AvatarFallback className="bg-muted text-muted-foreground text-xs">
+                          ?
+                        </AvatarFallback>
+                        <AvatarImage></AvatarImage>
+                      </Avatar>
+                    )}
+                    <div
+                      className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm ${
+                        isMine
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="break-words">{msg.text}</div>
+                      <div className="text-xs opacity-75 text-right mb-1">
+                        {new Date(msg.timestamp).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          ))
         )}
         <div ref={messagesEndRef} />
       </div>
@@ -129,7 +188,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
           type="text"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tapez votre message..."
+          placeholder={t("messagePlaceholder")}
           className="flex-1 px-4 py-3 text-sm bg-input border-0 rounded-lg focus:ring-2 focus:ring-ring transition-colors placeholder:text-muted-foreground"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -143,7 +202,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
           disabled={!message.trim() || isPending}
           className="px-6 py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground rounded-lg font-medium text-sm transition-colors disabled:cursor-not-allowed"
         >
-          {isPending ? "..." : "Envoyer"}
+          {isPending ? "..." : t("send")}
         </button>
       </div>
     </div>
