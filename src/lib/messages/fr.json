@@ -77,7 +77,9 @@
     "typeMessage": "Tapez votre message...",
     "send": "Envoyer",
     "online": "En ligne",
-    "offline": "Hors ligne"
+    "offline": "Hors ligne",
+    "noMessageSelected": "Aucun message sélectionné",
+    "selectChatToStart": "Veuillez sélectionner un chat pour commencer à discuter."
   },
   "errors": {
     "unauthorized": {
