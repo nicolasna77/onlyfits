@@ -94,7 +94,8 @@
       "program": "ID de programme invalide"
     },
     "notFound": {
-      "content": "Contenu introuvable"
+      "content": "Contenu introuvable",
+      "subscription": "Subscription introuvable"
     },
     "internal": {
       "update": "Erreur lors de la mise à jour",

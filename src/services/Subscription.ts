@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth"
 import { authClient } from "@/lib/auth-client"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
+import { errorHandling, returnError } from "@/lib/errorHandling"
+import { getSubscriptionApiHelper } from "@/lib/getSubscriptionApiHelper"
 import Subscription from "@/models/Subscription"
 import { headers } from "next/headers"
 
@@ -133,16 +135,7 @@ export async function cancelSubscription(subscriptionId: string) {
   try {
     await dbConnect()
 
-    const subscription = await Subscription.findById(subscriptionId)
-
-    if (!subscription) {
-      return {
-        error: {
-          message: ["Abonnement introuvable"],
-          code: HTTP_STATUS.NOT_FOUND,
-        },
-      }
-    }
+    const subscription = await getSubscriptionApiHelper(subscriptionId)
 
     subscription.status = "canceled"
     subscription.cancelAtPeriodEnd = true
@@ -166,12 +159,17 @@ export async function cancelSubscription(subscriptionId: string) {
 
 export async function getSubscriptionsByUser(referenceId: string) {
   try {
-    const subscriptions = await auth.api.listActiveSubscriptions({
-      query: {
-        referenceId,
-      },
-      headers: await headers(),
-    })
+    const subscriptions = await errorHandling(
+      "internal.create",
+      async () =>
+        await auth.api.listActiveSubscriptions({
+          query: {
+            referenceId,
+          },
+          headers: await headers(),
+        }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -179,12 +177,7 @@ export async function getSubscriptionsByUser(referenceId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des abonnements:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la récupération"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
@@ -192,9 +185,14 @@ export async function getSubscriptionsByPlan(planName: string) {
   try {
     await dbConnect()
 
-    const subscriptions = await Subscription.find({
-      plan: planName,
-    }).sort({ createdAt: -1 })
+    const subscriptions = await errorHandling(
+      "internal.create",
+      async () =>
+        await Subscription.find({
+          plan: planName,
+        }).sort({ createdAt: -1 }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -202,12 +200,7 @@ export async function getSubscriptionsByPlan(planName: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des abonnements:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la récupération"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
@@ -222,16 +215,7 @@ export async function updateSubscription(
   try {
     await dbConnect()
 
-    const subscription = await Subscription.findById(subscriptionId)
-
-    if (!subscription) {
-      return {
-        error: {
-          message: ["Plan introuvable"],
-          code: HTTP_STATUS.NOT_FOUND,
-        },
-      }
-    }
+    await getSubscriptionApiHelper(subscriptionId)
 
     const updatedSubscription = await Subscription.findByIdAndUpdate(
       subscriptionId,
@@ -262,18 +246,13 @@ export async function deleteSubscription(subscriptionId: string) {
   try {
     await dbConnect()
 
-    const subscription = await Subscription.findById(subscriptionId)
+    const subscription = await getSubscriptionApiHelper(subscriptionId)
 
-    if (!subscription) {
-      return {
-        error: {
-          message: ["Plan introuvable"],
-          code: HTTP_STATUS.NOT_FOUND,
-        },
-      }
-    }
-
-    await Subscription.findByIdAndDelete(subscriptionId)
+    await errorHandling(
+      "internal.create",
+      async () => await Subscription.findByIdAndDelete(subscriptionId),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -281,12 +260,7 @@ export async function deleteSubscription(subscriptionId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la suppression:", error)
-    return {
-      error: {
-        message: ["Erreur lors de la suppression"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
