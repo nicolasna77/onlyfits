@@ -165,19 +165,12 @@ export const getDatabaseStats = async () => {
 export const findUserById = async (userId: string) => {
   try {
     await checkId(userId)
-  } catch (error) {
-    return returnError(error)
-  }
-
-  try {
     const id = await castId(userId)
+
     return await errorHandling(
       "badRequest.userID",
       async () => {
-        const user = await User.findById(userId)
-
-        console.log(id)
-        console.log(user)
+        const user = await User.findById(id)
 
         return user
       },

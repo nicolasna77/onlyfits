@@ -17,7 +17,7 @@ const getUserIdFromSession = async () => {
 }
 
 const checkId = async (userId: string) => {
-  errorHandling(
+  return errorHandling(
     "badRequest.userID",
     () => {
       if (!userId) return null
@@ -28,27 +28,23 @@ const checkId = async (userId: string) => {
 }
 
 const castId = async (userId: string) => {
-  if (!userId) return null
+  return errorHandling(
+    "badRequest.invalidUserID",
+    async () => {
+      if (!userId) return null
+      try {
+        // Dynamically import mongoose to avoid dependency issues if not always needed
+        const mongoose = await import("mongoose")
+        const casted = new mongoose.Types.ObjectId(userId)
+        console.log(casted)
 
-  try {
-    // Dynamically import mongoose to avoid dependency issues if not always needed
-    const mongoose = await import("mongoose")
-
-    // Validate that userId is a valid 24-character hex string
-    if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
-      console.log("Invalid userId format:", userId)
-      return null
-    }
-
-    const casted = new mongoose.Types.ObjectId(userId)
-    return casted
-  } catch (e) {
-    console.log("Error casting userId:", e)
-    const error = new Error("badRequest.invalidUserID", {
-      cause: { code: HTTP_STATUS.BAD_REQUEST },
-    })
-    return error
-  }
+        return casted
+      } catch (e) {
+        return null
+      }
+    },
+    HTTP_STATUS.BAD_REQUEST,
+  )
 }
 
 export { castId, checkId, getUserIdFromSession }
