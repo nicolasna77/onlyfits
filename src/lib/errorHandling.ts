@@ -16,8 +16,22 @@ type ErrorWithCause = Error & {
     code: HttpStatusCode
   }
 }
+// More descriptive name - handles error processing and always throws
+const processAndThrowError = (error: unknown) => {
+  if (error instanceof IntentionalError) {
+    throw error
+  }
+  const message =
+    error instanceof Error && "message" in error
+      ? error.message
+      : "Unknown error"
+  throw new Error(message, {
+    cause: { code: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+  })
+}
 
-const safeThrow = async <T>(
+// More descriptive name - safely executes a function with error handling
+const executeWithErrorHandling = async <T>(
   func: () => Promise<T> | T,
   error: IntentionalError,
 ) => {
@@ -27,16 +41,10 @@ const safeThrow = async <T>(
 
     return res
   } catch (error) {
-    if (error instanceof IntentionalError) {
-      throw error
-    }
-    const message =
-      error instanceof Error && "message" in error
-        ? error.message
-        : "Unknown error"
-    throw new Error(message, {
-      cause: { code: HTTP_STATUS.INTERNAL_SERVER_ERROR },
-    })
+    processAndThrowError(error)
+    // This line will never be reached, but TypeScript needs it
+    // bruh
+    throw new Error("Unreachable")
   }
 }
 
@@ -50,7 +58,7 @@ const errorHandling = async <T>(
     cause: { code },
   })
 
-  return safeThrow(func, error)
+  return executeWithErrorHandling(func, error)
 }
 
 const returnError = (error: unknown) => {

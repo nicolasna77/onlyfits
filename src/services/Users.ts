@@ -8,11 +8,15 @@ import {
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
-import { castId, checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
+import {
+  castId,
+  checkBanned,
+  checkId,
+  getUserIdFromSession,
+} from "@/lib/getAuthApiHelper"
 import { admin } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import { headers } from "next/headers"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -241,15 +245,15 @@ export const deleteUserById = async (
     }
 > => {
   try {
-    await getAccessHelper({
+    const isAdmin = await getAccessHelper({
       translation: "unauthorized.admin",
       role: "admin",
       permissions: { user: admin.statements.user },
     })
+    await checkId(userId)
+    await checkBanned(userId)
 
-    checkId(userId)
-
-    return await errorHandling(
+    const res = await errorHandling(
       "badRequest.userID",
       async () => {
         await auth.api.banUser({
@@ -258,17 +262,15 @@ export const deleteUserById = async (
             banReason: "Spamming",
             banExpiresIn: 60 * 60 * 24 * 7,
           },
-          // This endpoint requires session cookies.
-          headers: await headers(),
         })
 
         return { success: true, message: "User deleted successfully" }
       },
       HTTP_STATUS.BAD_REQUEST,
     )
-  } catch (error) {
-    console.log("Error deleting user:", error)
 
+    return res
+  } catch (error) {
     return returnError(error)
   }
 }
