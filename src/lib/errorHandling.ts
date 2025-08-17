@@ -1,5 +1,14 @@
-import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
+import {
+  HTTP_STATUS,
+  type HttpStatusCode,
+} from "@/lib/constants/errors/httpStatus"
 import { getTranslations } from "next-intl/server"
+
+type ErrorWithCause = Error & {
+  cause: {
+    code: HttpStatusCode
+  }
+}
 
 const errorHandling = async <T>(
   translation: string,
@@ -27,9 +36,15 @@ const returnError = (error: unknown) => {
     return {
       error: {
         message: error.message,
-        code: HTTP_STATUS.UNAUTHORIZED,
+        code: (error as ErrorWithCause).cause.code,
       },
     }
+  }
+  return {
+    error: {
+      message: error.message,
+      code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    },
   }
 }
 

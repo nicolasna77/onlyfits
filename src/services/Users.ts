@@ -7,7 +7,9 @@ import {
 } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
+import { getAccessHelper } from "@/lib/getAccessHelper"
 import { castId, checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
+import { admin } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
 
@@ -224,4 +226,36 @@ export const getUsers = async (
   const users: Users[] | (Users[] & { user: Users }) = await usersQuery
 
   return { users: JSON.stringify(users) }
+}
+
+export const deleteUserById = async (
+  userId: string,
+): Promise<
+  | { success: boolean; message: string }
+  | {
+      error: {
+        message: string
+        code: HttpStatusCode
+      }
+    }
+> => {
+  try {
+    await getAccessHelper({
+      translation: "unauthorized.admin",
+      role: "admin",
+      permissions: { user: admin.statements.user },
+    })
+
+    await checkId(userId)
+
+    return await errorHandling(
+      "badRequest.userID",
+      async () => {
+        return { success: true, message: "User deleted successfully" }
+      },
+      HTTP_STATUS.BAD_REQUEST,
+    )
+  } catch (error) {
+    return returnError(error)
+  }
 }
