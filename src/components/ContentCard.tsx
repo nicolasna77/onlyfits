@@ -98,7 +98,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           )}
         </div>
 
-        {content.type === "image" && (
+        {content.type === "image" && content.url && content.url.trim() && (
           <div className="relative aspect-video overflow-hidden rounded-xl border bg-muted">
             <Image
               src={content.url}
@@ -110,7 +110,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           </div>
         )}
 
-        {content.type === "video" && (
+        {content.type === "video" && content.url && content.url.trim() && (
           <div className="relative aspect-video overflow-hidden rounded-xl border bg-muted">
             <iframe
               src={content.url}
