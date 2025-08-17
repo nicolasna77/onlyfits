@@ -16,7 +16,7 @@ const getUserIdFromSession = async () => {
   return session!.user.id
 }
 
-const checkId = async (userId: string) => {
+const checkId = (userId: string) => {
   return errorHandling(
     "badRequest.userID",
     () => {

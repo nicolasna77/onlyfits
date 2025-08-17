@@ -12,6 +12,7 @@ import { castId, checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { admin } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
+import { headers } from "next/headers"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -246,16 +247,28 @@ export const deleteUserById = async (
       permissions: { user: admin.statements.user },
     })
 
-    await checkId(userId)
+    checkId(userId)
 
     return await errorHandling(
       "badRequest.userID",
       async () => {
+        await auth.api.banUser({
+          body: {
+            userId: userId, // required
+            banReason: "Spamming",
+            banExpiresIn: 60 * 60 * 24 * 7,
+          },
+          // This endpoint requires session cookies.
+          headers: await headers(),
+        })
+
         return { success: true, message: "User deleted successfully" }
       },
       HTTP_STATUS.BAD_REQUEST,
     )
   } catch (error) {
+    console.log("Error deleting user:", error)
+
     return returnError(error)
   }
 }

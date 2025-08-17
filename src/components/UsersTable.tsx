@@ -39,6 +39,21 @@ const UsersTable: FC<Props> = ({ data }) => {
       header: "Role",
       cell: (role) => role.getValue(),
     },
+    {
+      accessorKey: "banned",
+      header: "Ban",
+      cell: (ban) => (ban.getValue() ? "Yes" : "No"),
+    },
+    {
+      accessorKey: "banReason",
+      header: "BanReason",
+      cell: (banReason) => banReason.getValue(),
+    },
+    {
+      accessorKey: "banExpires",
+      header: "BanExpires",
+      cell: (banExpires) => banExpires.getValue(),
+    },
     // {
     //   accessorKey: "profileImage",
     //   header: "Profile Image",
