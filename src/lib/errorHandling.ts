@@ -17,15 +17,10 @@ type ErrorWithCause = Error & {
   }
 }
 
-const errorHandling = async <T>(
-  translation: string,
+const safeThrow = async <T>(
   func: () => Promise<T> | T,
-  code: number,
-): Promise<T> => {
-  const t = await getTranslations("errors")
-  const error = new IntentionalError(t(translation), {
-    cause: { code },
-  })
+  error: IntentionalError,
+) => {
   try {
     const res = await func()
     if (!res) throw error
@@ -35,10 +30,27 @@ const errorHandling = async <T>(
     if (error instanceof IntentionalError) {
       throw error
     }
-    throw new Error(t(translation), {
+    const message =
+      error instanceof Error && "message" in error
+        ? error.message
+        : "Unknown error"
+    throw new Error(message, {
       cause: { code: HTTP_STATUS.INTERNAL_SERVER_ERROR },
     })
   }
+}
+
+const errorHandling = async <T>(
+  translation: string,
+  func: () => Promise<T> | T,
+  code: number,
+): Promise<T> => {
+  const t = await getTranslations("errors")
+  const error = new IntentionalError(t(translation), {
+    cause: { code },
+  })
+
+  return safeThrow(func, error)
 }
 
 const returnError = (error: unknown) => {
