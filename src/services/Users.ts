@@ -245,7 +245,7 @@ export const deleteUserById = async (
     }
 > => {
   try {
-    const isAdmin = await getAccessHelper({
+    await getAccessHelper({
       translation: "unauthorized.admin",
       role: "admin",
       permissions: { user: admin.statements.user },
