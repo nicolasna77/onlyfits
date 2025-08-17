@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling } from "@/lib/errorHandling"
+import { findUserById } from "@/services/Users"
 import { headers } from "next/headers"
 
 const getUserIdFromSession = async () => {
@@ -26,6 +27,18 @@ const checkId = (userId: string) => {
     HTTP_STATUS.BAD_REQUEST,
   )
 }
+const checkBanned = async (userId: string) => {
+  return errorHandling(
+    "badRequest.userBanned",
+    async () => {
+      const user = await findUserById(userId)
+      if (user.banned) return null
+
+      return true
+    },
+    HTTP_STATUS.BAD_REQUEST,
+  )
+}
 
 const castId = async (userId: string) => {
   return errorHandling(
@@ -46,4 +59,4 @@ const castId = async (userId: string) => {
   )
 }
 
-export { castId, checkId, getUserIdFromSession }
+export { castId, checkBanned, checkId, getUserIdFromSession }
