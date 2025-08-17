@@ -4,6 +4,13 @@ import {
 } from "@/lib/constants/errors/httpStatus"
 import { getTranslations } from "next-intl/server"
 
+class IntentionalError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = "IntentionalError"
+  }
+}
+
 type ErrorWithCause = Error & {
   cause: {
     code: HttpStatusCode
@@ -16,18 +23,26 @@ const errorHandling = async <T>(
   code: number,
 ): Promise<T> => {
   const t = await getTranslations("errors")
-  const res = await func()
-  const error = new Error(t(translation), {
+  const error = new IntentionalError(t(translation), {
     cause: { code },
   })
+  try {
+    const res = await func()
+    if (!res) throw error
 
-  if (!res) throw error
-
-  return res
+    return res
+  } catch (error) {
+    if (error instanceof IntentionalError) {
+      throw error
+    }
+    throw new Error(t(translation), {
+      cause: { code: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+    })
+  }
 }
 
 const returnError = (error: unknown) => {
-  if (!(error instanceof Error && error.cause)) {
+  if (!(error instanceof IntentionalError)) {
     throw new Error(
       "Error in getUserIdFromSession (cause is probably missing from error object)",
     )
@@ -40,6 +55,7 @@ const returnError = (error: unknown) => {
       },
     }
   }
+
   return {
     error: {
       message: error.message,
