@@ -161,6 +161,16 @@ const UserSchema = new mongoose.Schema<Users>({
       ref: "User",
     },
   ],
+  banned: {
+    type: Boolean,
+    default: false,
+  },
+  banReason: {
+    type: String,
+  },
+  banExpires: {
+    type: Date,
+  },
   createdAt: {
     type: Date,
     default: Date.now,
