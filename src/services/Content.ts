@@ -199,9 +199,12 @@ const addContent = async (data: {
         }),
       HTTP_STATUS.BAD_REQUEST,
     )
+
+    const res = JSON.stringify(populatedContent)
+
     return {
       success: true,
-      content: populatedContent,
+      content: res,
       message: "Contenu créé avec succès",
     }
   } catch (error) {
