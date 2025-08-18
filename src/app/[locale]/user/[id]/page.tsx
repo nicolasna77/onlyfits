@@ -25,6 +25,8 @@ import { headers } from "next/headers"
 import Image from "next/image"
 import Link from "next/link"
 import AvatarUser from "@/components/AvatarUser"
+import FollowButton from "@/components/FollowButton"
+import { getFollowersCount, getFollowingCount } from "@/services/Follow"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string; locale: Lang }>
@@ -48,6 +50,21 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
   const { posts: postsData } = await getContent(_filter, 20, 0, id)
   const posts = JSON.parse(postsData)
+
+  // Récupérer le nombre de followers et following
+  const followersResult = await getFollowersCount(user.id)
+  const followingResult = await getFollowingCount(user.id)
+  const followersCount = followersResult.success ? followersResult.count : 0
+  const followingCount = followingResult.success ? followingResult.count : 0
+
+  // Vérifier si l'utilisateur connecté suit cette personne
+  let initialIsFollowing = false
+  if (session?.user?.id && session.user.id !== user.id) {
+    const { isFollowing: checkResult } = await import("@/services/Follow").then(
+      async (mod) => await mod.isFollowing(user.id),
+    )
+    initialIsFollowing = checkResult || false
+  }
 
   // Récupérer le plan du créateur et le statut d'abonnement
   let creatorPlan: {
@@ -216,10 +233,10 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                     </>
                   )}
                 </div>
-                <Button variant="secondary">
-                  <Heart className="size-4 mr-2" />
-                  Suivre
-                </Button>
+                <FollowButton
+                  userId={user.id}
+                  initialIsFollowing={initialIsFollowing}
+                />
               </>
             )}
 
@@ -231,8 +248,12 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
         <div className="md:w-1/3 flex items-start mb-2">
           <div className="flex gap-4 ml-2">
             <div className="cursor-pointer hover:opacity-80">
-              <span className="font-bold">{user.subscribersCount || 0}</span>{" "}
-              <span className="text-muted-foreground">Abonnés</span>
+              <span className="font-bold">{followersCount}</span>{" "}
+              <span className="text-muted-foreground">Followers</span>
+            </div>
+            <div className="cursor-pointer hover:opacity-80">
+              <span className="font-bold">{followingCount}</span>{" "}
+              <span className="text-muted-foreground">Following</span>
             </div>
             <div className="cursor-pointer hover:opacity-80">
               <span className="font-bold">{posts.length}</span>{" "}

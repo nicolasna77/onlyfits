@@ -19,6 +19,7 @@ export const getSearchResults = async (query: string) => {
     id: user._id.toString(), // <-- conversion ici
     name: user.name,
     email: user.email,
+    image: user.image,
   }))
   const contents = contentResults.map((content) => ({
     id: content._id.toString(), // <-- conversion ici

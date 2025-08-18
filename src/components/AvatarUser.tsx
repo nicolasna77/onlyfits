@@ -1,11 +1,16 @@
 import type { User } from "better-auth"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 
+type AvatarUserProps = {
+  name?: string
+  image?: string | null
+}
+
 const AvatarUser = ({
   user,
   className,
 }: {
-  user: User | undefined
+  user: (User | AvatarUserProps) | undefined
   className?: string
 }) => {
   if (!user) return null

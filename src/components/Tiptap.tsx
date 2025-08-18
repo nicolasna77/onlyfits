@@ -6,8 +6,25 @@ import Image from "@tiptap/extension-image"
 import Youtube from "@tiptap/extension-youtube"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Bold, Italic, List, ListOrdered, Quote, Code, Undo, Redo, ImageIcon, Video } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  Bold,
+  Italic,
+  List,
+  ListOrdered,
+  Quote,
+  Code,
+  Undo,
+  Redo,
+  ImageIcon,
+  Video,
+} from "lucide-react"
 import { useRef, useState } from "react"
 
 interface TiptapProps {
@@ -18,12 +35,12 @@ interface TiptapProps {
   className?: string
 }
 
-const Tiptap = ({ 
-  content = "", 
-  onChange, 
-  placeholder = "Quoi de neuf ?", 
+const Tiptap = ({
+  content = "",
+  onChange,
+  placeholder = "Quoi de neuf ?",
   disabled = false,
-  className = ""
+  className = "",
 }: TiptapProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [showVideoDialog, setShowVideoDialog] = useState(false)
@@ -42,7 +59,9 @@ const Tiptap = ({
       }),
     ],
     content,
-    editable: !disabled,
+    injectCSS: true,
+    autofocus: true,
+    editable: true,
     immediatelyRender: false,
     onUpdate: ({ editor }) => {
       const html = editor.getHTML()
@@ -51,7 +70,7 @@ const Tiptap = ({
     editorProps: {
       attributes: {
         class: `prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none ${className}`,
-        'data-placeholder': placeholder,
+        "data-placeholder": placeholder,
       },
     },
   })
@@ -93,9 +112,9 @@ const Tiptap = ({
   const handleDrop = (event: React.DragEvent) => {
     event.preventDefault()
     const files = Array.from(event.dataTransfer.files)
-    
+
     files.forEach((file) => {
-      if (file.type.startsWith('image/') && editor) {
+      if (file.type.startsWith("image/") && editor) {
         const reader = new FileReader()
         reader.onload = (e) => {
           const result = e.target?.result as string
@@ -113,8 +132,8 @@ const Tiptap = ({
   }
 
   return (
-    <div 
-      className="min-h-[120px] border-none resize-none text-base"
+    <div
+      className="min-h-[120px] border border-border resize-none text-base"
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
@@ -122,22 +141,20 @@ const Tiptap = ({
       <div className="flex items-center gap-1 p-2 border-b border-border mb-2">
         <Button
           type="button"
-          variant={editor.isActive('bold') ? 'default' : 'ghost'}
+          variant={editor.isActive("bold") ? "default" : "ghost"}
           size="sm"
           onClick={() => editor.chain().focus().toggleBold().run()}
           disabled={disabled}
-          className="h-8 w-8 p-0"
         >
           <Bold className="h-4 w-4" />
         </Button>
-        
+
         <Button
           type="button"
-          variant={editor.isActive('italic') ? 'default' : 'ghost'}
+          variant={editor.isActive("italic") ? "default" : "ghost"}
           size="sm"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           disabled={disabled}
-          className="h-8 w-8 p-0"
         >
           <Italic className="h-4 w-4" />
         </Button>
@@ -146,29 +163,27 @@ const Tiptap = ({
 
         <Button
           type="button"
-          variant={editor.isActive('bulletList') ? 'default' : 'ghost'}
+          variant={editor.isActive("bulletList") ? "default" : "ghost"}
           size="sm"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           disabled={disabled}
-          className="h-8 w-8 p-0"
         >
           <List className="h-4 w-4" />
         </Button>
 
         <Button
           type="button"
-          variant={editor.isActive('orderedList') ? 'default' : 'ghost'}
+          variant={editor.isActive("orderedList") ? "default" : "ghost"}
           size="sm"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           disabled={disabled}
-          className="h-8 w-8 p-0"
         >
           <ListOrdered className="h-4 w-4" />
         </Button>
 
         <Button
           type="button"
-          variant={editor.isActive('blockquote') ? 'default' : 'ghost'}
+          variant={editor.isActive("blockquote") ? "default" : "ghost"}
           size="sm"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           disabled={disabled}
@@ -179,7 +194,7 @@ const Tiptap = ({
 
         <Button
           type="button"
-          variant={editor.isActive('code') ? 'default' : 'ghost'}
+          variant={editor.isActive("code") ? "default" : "ghost"}
           size="sm"
           onClick={() => editor.chain().focus().toggleCode().run()}
           disabled={disabled}
@@ -274,7 +289,7 @@ const Tiptap = ({
       </div>
 
       <EditorContent editor={editor} />
-      
+
       {/* Input file caché */}
       <input
         ref={fileInputRef}
@@ -283,7 +298,7 @@ const Tiptap = ({
         onChange={handleFileChange}
         className="hidden"
       />
-      
+
       <style jsx global>{`
         .ProseMirror {
           outline: none;
@@ -303,7 +318,8 @@ const Tiptap = ({
         .ProseMirror em {
           font-style: italic;
         }
-        .ProseMirror ul, .ProseMirror ol {
+        .ProseMirror ul,
+        .ProseMirror ol {
           padding-left: 1.2rem;
         }
         .ProseMirror blockquote {
@@ -343,10 +359,6 @@ const Tiptap = ({
           width: 100%;
           height: auto;
           aspect-ratio: 16/9;
-        }
-        .ProseMirror:hover {
-          border: 2px dashed #e5e7eb;
-          transition: border 0.2s ease;
         }
       `}</style>
     </div>

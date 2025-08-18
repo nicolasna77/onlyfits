@@ -15,15 +15,17 @@ import {
 import { Input } from "./ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "./ui/popover"
 import { Skeleton } from "./ui/skeleton"
-import { Avatar, AvatarFallback } from "./ui/avatar"
 import { Badge } from "./ui/badge"
 import { useRouter } from "next/navigation"
+import AvatarUser from "./AvatarUser"
 
 type ItemType = {
   value: string
   label: string
   type: "user" | "content"
   description?: string
+  name?: string
+  image?: string
 }
 
 type Props<T extends string> = {
@@ -155,11 +157,7 @@ export function AutoComplete<T extends string>({
                           className="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-150 hover:bg-accent/80 data-[selected=true]:bg-accent"
                         >
                           <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <Avatar className="h-8 w-8 border-2 border-background shadow-sm">
-                              <AvatarFallback className="bg-primary/10 text-primary font-medium text-sm">
-                                {option.label.charAt(0).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
+                            <AvatarUser user={option} />
                             <div className="flex-1 min-w-0">
                               <div className="font-medium text-sm truncate">
                                 {option.label}

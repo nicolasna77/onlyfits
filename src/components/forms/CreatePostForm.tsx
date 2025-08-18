@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   Form,
   FormControl,
@@ -21,6 +21,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 import type { Session } from "@/lib/auth"
 import AvatarUser from "../AvatarUser"
+import { cn } from "@/lib/utils"
 
 const formSchema = z.object({
   description: z
@@ -40,6 +41,7 @@ interface CreatePostFormProps {
 function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   const [loading, setLoading] = useState(false)
   const [postContent, setPostContent] = useState("")
+  const [showTiptap, setShowTiptap] = useState(false)
   const router = useRouter()
 
   const form = useForm<FormValues>({
@@ -88,56 +90,88 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
 
   const hasContent = postContent
   return (
-    <Card>
-      <CardHeader className="">
-        <div className="flex items-center">
-          <AvatarUser user={session?.user} />
-        </div>
-      </CardHeader>
-
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent className="pb-2">
-            {/* Contenu avec Tiptap */}
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <Tiptap
-                      content={field.value}
-                      onChange={(html) => {
-                        field.onChange(html)
-                        setPostContent(html)
-                      }}
-                      placeholder="Quoi de neuf ?"
-                      disabled={loading}
-                      className="placeholder:text-muted-foreground focus-visible:ring-0"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </CardContent>
-
-          <CardFooter className="flex items-center justify-end pt-0">
-            <div>
-              <Button
-                type="submit"
-                disabled={loading || !hasContent}
-                className="px-6"
+    <Card className="w-full">
+      <CardContent>
+        <div className="flex gap-3 w-full">
+          <div className="flex-shrink-0 pt-1">
+            <AvatarUser user={session?.user} className="h-10 w-10" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
               >
-                {loading ? (
-                  <Loader2 className="size-4 mr-2 animate-spin" />
-                ) : null}
-                Publier
-              </Button>
-            </div>
-          </CardFooter>
-        </form>
-      </Form>
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        {!showTiptap ? (
+                          <div
+                            onClick={() => setShowTiptap(true)}
+                            className="min-h-[80px] w-full rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-text hover:border-border/60 transition-all duration-200 flex items-start"
+                          >
+                            <span className="text-muted-foreground text-base">
+                              Quoi de neuf ?
+                            </span>
+                          </div>
+                        ) : (
+                          <Tiptap
+                            content={field.value}
+                            onChange={(html) => {
+                              field.onChange(html)
+                              setPostContent(html)
+                            }}
+                            placeholder="Quoi de neuf ?"
+                            disabled={loading}
+                            className={cn("w-full rounded-lg", {
+                              "border-destructive focus-within:border-destructive":
+                                form.formState.errors.description,
+                            })}
+                          />
+                        )}
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {showTiptap && (
+                  <div className="flex items-center justify-between pt-2">
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowTiptap(false)
+                          form.setValue("description", "")
+                          setPostContent("")
+                        }}
+                        className="text-muted-foreground hover:text-foreground"
+                      >
+                        Annuler
+                      </Button>
+                    </div>
+                    <Button
+                      type="submit"
+                      disabled={loading || !hasContent}
+                      size="sm"
+                      className="px-4"
+                    >
+                      {loading ? (
+                        <Loader2 className="size-4 mr-2 animate-spin" />
+                      ) : null}
+                      Publier
+                    </Button>
+                  </div>
+                )}
+              </form>
+            </Form>
+          </div>
+        </div>
+      </CardContent>
     </Card>
   )
 }
