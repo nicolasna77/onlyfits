@@ -208,7 +208,6 @@ const addContent = async (data: {
       message: "Contenu créé avec succès",
     }
   } catch (error) {
-    console.error("Erreur dans addContent:", error)
     return returnError(error)
   }
 }
