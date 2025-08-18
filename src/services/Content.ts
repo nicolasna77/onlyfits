@@ -189,7 +189,7 @@ const addContent = async (data: {
       HTTP_STATUS.BAD_REQUEST,
     )
 
-    const res = JSON.stringify(populatedContent)
+    const res = JSON.parse(JSON.stringify(populatedContent))
 
     return {
       success: true,
