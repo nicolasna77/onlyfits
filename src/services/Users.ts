@@ -14,9 +14,9 @@ import {
   checkId,
   getUserIdFromSession,
 } from "@/lib/getAuthApiHelper"
-import { admin } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
+import { admin } from "better-auth/plugins"
 import type mongoose from "mongoose"
 
 export const signIn = async (email: string, password: string) => {
@@ -209,7 +209,7 @@ export const getUsers = async (
         const { success } = await auth.api.userHasPermission({
           body: {
             userId: id,
-            role: "admin",
+            role: "ADMIN",
             permissions: { user: ["list", "update"] },
           },
         })
@@ -250,7 +250,7 @@ export const deleteUserById = async (
     await getAccessHelper({
       translation: "unauthorized.admin",
       role: "admin",
-      permissions: { user: admin.statements.user },
+      permissions: { user: admin },
     })
     await checkId(userId)
     await checkBanned(userId)
@@ -293,7 +293,7 @@ export const updateUserById = async (
     await getAccessHelper({
       translation: "unauthorized.admin",
       role: "admin",
-      permissions: { user: admin.statements.user },
+      permissions: { user: admin },
     })
 
     if (!id) {
@@ -341,7 +341,9 @@ export const updateUserById = async (
   }
 }
 
-export const updateProfile = async (formData: FormData): Promise<
+export const updateProfile = async (
+  formData: FormData,
+): Promise<
   | { success: boolean; message: string; user: Users }
   | {
       error: {
@@ -355,29 +357,29 @@ export const updateProfile = async (formData: FormData): Promise<
     await dbConnect()
 
     const updateData: Partial<Users> = {}
-    
+
     // Get text fields
-    const name = formData.get('name') as string
-    const bio = formData.get('bio') as string
-    
+    const name = formData.get("name") as string
+    const bio = formData.get("bio") as string
+
     if (name) updateData.name = name
     if (bio !== undefined) updateData.bio = bio
 
     // Handle file uploads
-    const profileImageFile = formData.get('profileImage') as File
-    const bannerImageFile = formData.get('bannerImage') as File
+    const profileImageFile = formData.get("profileImage") as File
+    const bannerImageFile = formData.get("bannerImage") as File
 
     if (profileImageFile && profileImageFile.size > 0) {
-      const { uploadToVercel } = await import('@/lib/vercel-upload')
-      const result = await uploadToVercel(profileImageFile, 'profile-images')
+      const { uploadToVercel } = await import("@/lib/vercel-upload")
+      const result = await uploadToVercel(profileImageFile, "profile-images")
       if (result.success) {
         updateData.profileImage = result.url
       }
     }
 
     if (bannerImageFile && bannerImageFile.size > 0) {
-      const { uploadToVercel } = await import('@/lib/vercel-upload')
-      const result = await uploadToVercel(bannerImageFile, 'banner-images')
+      const { uploadToVercel } = await import("@/lib/vercel-upload")
+      const result = await uploadToVercel(bannerImageFile, "banner-images")
       if (result.success) {
         updateData.bannerImage = result.url
       }
@@ -390,7 +392,7 @@ export const updateProfile = async (formData: FormData): Promise<
           new: true,
           runValidators: true,
         })
-        
+
         if (!user) {
           throw new Error("User not found")
         }

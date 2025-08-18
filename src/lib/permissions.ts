@@ -5,17 +5,17 @@ export const statement = {
   user: ["create", "update", "delete", "list"], // <-- Permissions available for created roles
 } as const
 
-const ac = createAccessControl(statement)
+export const ac = createAccessControl(statement)
 
-export const user = ac.newRole({
+export const USER = ac.newRole({
   project: ["create"],
 })
 
-export const admin = ac.newRole({
+export const ADMIN = ac.newRole({
   project: ["create", "update", "delete", "share", "list"],
   user: ["create", "update", "delete", "list"],
 })
 
-export const creator = ac.newRole({
+export const CREATOR = ac.newRole({
   project: ["create"],
 })

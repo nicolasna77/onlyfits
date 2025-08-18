@@ -6,7 +6,8 @@ import { resend } from "./resend"
 import { ResetPasswordEmail } from "@/emails/reset-password"
 import Stripe from "stripe"
 import { stripe } from "@better-auth/stripe"
-import { admin } from "better-auth/plugins"
+import { admin as adminPlugin } from "better-auth/plugins"
+import { ac, ADMIN, USER, CREATOR } from "@/lib/permissions"
 
 const client = await dbConnect()
 if (!client.connection.db) {
@@ -59,7 +60,16 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    admin(),
+    adminPlugin({
+      defaultRole: "USER",
+      adminRoles: "ADMIN",
+      ac,
+      roles: {
+        ADMIN,
+        USER,
+        CREATOR,
+      },
+    }),
 
     stripe({
       stripeClient,
@@ -85,6 +95,7 @@ export const auth = betterAuth({
         },
       },
     }),
+
     nextCookies(),
   ],
 })
