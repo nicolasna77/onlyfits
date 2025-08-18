@@ -17,6 +17,7 @@ import {
 import { admin } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
+import type mongoose from "mongoose"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -212,12 +213,13 @@ export const getUsers = async (
             permissions: { user: ["list", "update"] },
           },
         })
+
         return success
       },
       HTTP_STATUS.UNAUTHORIZED,
     )
   } catch (error) {
-    returnError(error)
+    return returnError(error)
   }
 
   await dbConnect()
@@ -271,6 +273,70 @@ export const deleteUserById = async (
 
     return res
   } catch (error) {
+    return returnError(error)
+  }
+}
+
+export const updateUserById = async (
+  id: mongoose.Types.ObjectId,
+  data: Partial<Users>,
+): Promise<
+  | { success: boolean; message: string; users: string }
+  | {
+      error: {
+        message: string
+        code: HttpStatusCode
+      }
+    }
+> => {
+  try {
+    await getAccessHelper({
+      translation: "unauthorized.admin",
+      role: "admin",
+      permissions: { user: admin.statements.user },
+    })
+
+    if (!id) {
+      return {
+        error: {
+          message: "User ID is required",
+          code: HTTP_STATUS.BAD_REQUEST,
+        },
+      }
+    }
+    console.log("Updating user:", id, data)
+
+    await checkId(id.toString())
+    await checkBanned(id.toString())
+
+    console.log("Updating user:", id, data)
+
+    const res = await errorHandling(
+      "badRequest.userID",
+      async () => {
+        console.log("Updating user:", id, data)
+
+        const users: Users[] | null = await User.findByIdAndUpdate(id, data, {
+          new: true,
+          runValidators: true,
+        })
+        if (!users) {
+          throw new Error("User not found")
+        }
+        const stringifyUsers = JSON.stringify(users)
+        return {
+          success: true,
+          message: "User updated successfully",
+          users: stringifyUsers,
+        }
+      },
+      HTTP_STATUS.BAD_REQUEST,
+    )
+
+    return res
+  } catch (error) {
+    console.error("Error in updateUserById:", error)
+
     return returnError(error)
   }
 }

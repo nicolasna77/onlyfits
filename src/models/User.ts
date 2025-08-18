@@ -22,7 +22,7 @@ export interface Users extends mongoose.Document {
   createdAt: Date
   updatedAt: Date
   //admin section
-  role: string
+  role: "USER" | "ADMIN"
   banned?: boolean
   banReason?: string
   banExpires?: Date

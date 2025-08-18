@@ -94,11 +94,10 @@ const addLike = async (
   | { likes: number; action: "liked" | "unliked" }
   | {
       error: {
-        message: string[]
+        message: string
         code: (typeof HTTP_STATUS)[keyof typeof HTTP_STATUS]
       }
     }
-  | undefined
   | null
 > => {
   try {
@@ -149,8 +148,7 @@ const addLike = async (
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
   } catch (error) {
-    console.error("Erreur dans addLike:", error)
-    returnError(error)
+    return returnError(error)
   }
 }
 

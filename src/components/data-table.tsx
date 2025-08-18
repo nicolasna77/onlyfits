@@ -101,14 +101,64 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import mongoose from "mongoose"
 
+// export interface Users extends mongoose.Document {
+//   _id: mongoose.Types.ObjectId
+//   email: string
+//   name: string
+//   profileImage: string
+//   bio: string
+//   bannerImage: string
+//   emailVerified: boolean
+//   stripeCustomerId?: string
+//   stripeAccountId: string
+//   subscriptionPlan: {
+//     enabled: boolean
+//     price: number
+//     title: string
+//     description: string
+//   } | null
+//   subscribers: mongoose.Types.ObjectId[]
+//   subscriptions: mongoose.Types.ObjectId[]
+//   createdAt: Date
+//   updatedAt: Date
+//   //admin section
+//   role: "USER" | "ADMIN"
+//   banned?: boolean
+//   banReason?: string
+//   banExpires?: Date
+// }
+
 export const schema = z.object({
   _id: z.instanceof(mongoose.Types.ObjectId),
-  // header: z.string(),
-  // type: z.string(),
-  // status: z.string(),
-  // target: z.string(),
-  // limit: z.string(),
-  // reviewer: z.string(),
+  email: z.string().email("Email invalide").optional(),
+  name: z
+    .string()
+    .min(1, "Le nom est requis")
+    .max(50, "Le nom est trop long")
+    .optional(),
+  profileImage: z.string().url("URL de l'image invalide").optional(),
+  bio: z.string().max(200, "La bio est trop longue").optional(),
+  bannerImage: z.string().url("URL de la bannière invalide").optional(),
+  emailVerified: z.boolean().optional(),
+  stripeCustomerId: z.string().optional(),
+  stripeAccountId: z.string().optional(),
+  subscriptionPlan: z
+    .object({
+      enabled: z.boolean().default(false),
+      price: z.number().min(1).max(100).optional(),
+      title: z.string().max(50).optional(),
+      description: z.string().max(200).optional(),
+    })
+    .nullable()
+    .optional(),
+  subscribers: z.array(z.instanceof(mongoose.Types.ObjectId)).optional(),
+  subscriptions: z.array(z.instanceof(mongoose.Types.ObjectId)).optional(),
+  createdAt: z.date().optional(),
+  updatedAt: z.date().optional(),
+  role: z.enum(["USER", "ADMIN"]).optional(),
+  banned: z.boolean().optional(),
+  banReason: z.string().max(200).optional(),
+  banExpires: z.date().optional(),
 })
 
 // Create a separate component for the drag handle

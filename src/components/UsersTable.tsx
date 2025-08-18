@@ -2,8 +2,16 @@
 
 import { DataTable, type schema } from "@/components/data-table"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import UserAdminDialog from "@/components/UserAdminDialog"
 import type { Users } from "@/models/User"
-import { deleteUserById } from "@/services/Users"
+import { IconDotsVertical } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import React, { type FC } from "react"
 import type { z } from "zod"
@@ -64,23 +72,45 @@ const UsersTable: FC<Props> = ({ data }) => {
       header: "Bio",
       cell: (bio) => bio.getValue(),
     },
+    {
+      accessorKey: "bannerImage",
+      header: "Banner Image",
+      cell: (bannerImage) => bannerImage.getValue(),
+    },
     // {
-    //   accessorKey: "bannerImage",
-    //   header: "Banner Image",
-    //   cell: (bannerImage) => bannerImage.getValue(),
+    //   accessorKey: "_id",
+    //   id: "actions",
+    //   cell: ({ getValue }) => (
+    //     <div
+    //       onClick={() => deleteUserById(getValue() as string)}
+    //       className="flex items-center gap-2"
+    //     >
+    //       <Button variant="destructive" size="sm">
+    //         Delete
+    //       </Button>
+    //     </div>
+    //   ),
     // },
     {
-      accessorKey: "_id",
       id: "actions",
-      cell: ({ getValue }) => (
-        <div
-          onClick={() => deleteUserById(getValue() as string)}
-          className="flex items-center gap-2"
-        >
-          <Button variant="destructive" size="sm">
-            Delete
-          </Button>
-        </div>
+      cell: (user) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+              size="icon"
+            >
+              <IconDotsVertical />
+              <span className="sr-only">Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-32">
+            <UserAdminDialog user={user.row.original as Users} />
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive">Ban</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ),
     },
   ]
