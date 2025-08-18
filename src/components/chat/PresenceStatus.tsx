@@ -7,7 +7,6 @@ type PresenceStatusProps = { userId: string }
 const PresenceStatus: FunctionComponent<PresenceStatusProps> = ({ userId }) => {
   usePresence()
   const { presenceData } = usePresenceListener()
-  console.log(userId)
   const isOnline = presenceData?.some(
     (presence) => presence.clientId === userId.toString(),
   )
