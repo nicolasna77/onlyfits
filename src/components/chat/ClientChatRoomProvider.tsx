@@ -1,15 +1,18 @@
 "use client"
-import Messages from "@/components/Messages"
 import { ChatClient } from "@ably/chat"
 import { ChatClientProvider, ChatRoomProvider } from "@ably/chat/react"
 import * as Ably from "ably"
 import type { FunctionComponent } from "react"
 
-type ChatRoomProps = {
+type ClientChatRoomProvider = {
   chatId: string
+  children: React.ReactNode
 }
 
-const ChatRoom: FunctionComponent<ChatRoomProps> = ({ chatId }) => {
+const ClientChatRoomProvider: FunctionComponent<ClientChatRoomProvider> = ({
+  chatId,
+  children,
+}) => {
   const ablyClient = new Ably.Realtime({
     authUrl: `${process.env.BETTER_AUTH_URL || "http://localhost:3000"}/api/AblyToken`,
   })
@@ -17,13 +20,9 @@ const ChatRoom: FunctionComponent<ChatRoomProps> = ({ chatId }) => {
 
   return (
     <ChatClientProvider client={chatClient}>
-      <ChatRoomProvider name={chatId}>
-        <div className="h-full">
-          <Messages chatId={chatId} />
-        </div>
-      </ChatRoomProvider>
+      <ChatRoomProvider name={chatId}>{children}</ChatRoomProvider>
     </ChatClientProvider>
   )
 }
 
-export default ChatRoom
+export default ClientChatRoomProvider

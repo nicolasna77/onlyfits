@@ -1,11 +1,13 @@
-import ChatRoom from "@/components/ChatRoom"
+import ClientChatRoomProvider from "@/components/chat/ClientChatRoomProvider"
+import PresenceStatus from "@/components/chat/PresenceStatus"
+import Messages from "@/components/Messages"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { auth } from "@/lib/auth"
 import { findUserById } from "@/services/Users"
+import { ArrowLeft } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 type MessagePageProps = {
   params: Promise<{ id: string }>
@@ -40,32 +42,37 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] text-foreground flex flex-col">
-      <div className="p-3 sm:p-4 lg:p-6 border-b border-border flex-shrink-0 bg-card">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/chat"
-            className="sm:hidden p-2 hover:bg-accent rounded-lg transition-colors"
-            aria-label="Retour à la liste des conversations"
-          >
-            <ArrowLeft className="w-5 h-5 text-muted-foreground" />
-          </Link>
-          <Avatar>
-            <AvatarFallback>{userResult.name.charAt(0)}</AvatarFallback>
-            <AvatarImage>{userResult.AvatarImage}</AvatarImage>
-          </Avatar>
-          <Link
-            href={`/user/${id}`}
-            className="text-base flex text-center  gap-4 sm:text-lg lg:text-xl font-semibold hover:underline text-card-foreground transition-colors"
-          >
-            <div>{userResult.name}</div>
-          </Link>
+    <ClientChatRoomProvider chatId={chatId}>
+      <div className="h-[calc(100vh-4rem)] text-foreground flex flex-col">
+        <div className="p-3 sm:p-4 lg:p-6 border-b border-border flex-shrink-0 bg-card">
+          <div className="flex items-center gap-3">
+            <PresenceStatus userId={id} />
+            <Link
+              href="/chat"
+              className="sm:hidden p-2 hover:bg-accent rounded-lg transition-colors"
+              aria-label="Retour à la liste des conversations"
+            >
+              <ArrowLeft className="w-5 h-5 text-muted-foreground" />
+            </Link>
+            <Avatar>
+              <AvatarFallback>{userResult.name.charAt(0)}</AvatarFallback>
+              <AvatarImage>{userResult.AvatarImage}</AvatarImage>
+            </Avatar>
+            <Link
+              href={`/user/${id}`}
+              className="text-base flex text-center  gap-4 sm:text-lg lg:text-xl font-semibold hover:underline text-card-foreground transition-colors"
+            >
+              <div>{userResult.name}</div>
+            </Link>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto bg-background">
+          <div className="h-full">
+            <Messages chatId={chatId} />
+          </div>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto bg-background">
-        <ChatRoom chatId={chatId} />
-      </div>
-    </div>
+    </ClientChatRoomProvider>
   )
 }
 
