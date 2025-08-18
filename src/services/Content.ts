@@ -170,17 +170,6 @@ const addContent = async (data: {
     const newContent = new Content({
       creator: new Types.ObjectId(userId),
       description: data.description?.trim() || undefined,
-      isPublic: data.isPublic,
-      program_id: data.program_id
-        ? new Types.ObjectId(data.program_id)
-        : undefined,
-      commentsSubset: [],
-      commentsOverflow: [],
-      number_of_comments: 0,
-      number_of_likes: 0,
-      likes: [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
     })
 
     const savedContent = await errorHandling(
