@@ -2,17 +2,17 @@ import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling } from "@/lib/errorHandling"
 import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
-import { admin } from "@/lib/permissions"
+import { ADMIN } from "@/lib/permissions"
 
 export const getAccessHelper: (args: {
   translation: string
-  role: "admin" | "user"
+  role: "ADMIN" | "USER"
   permissions:
     | {
-        user: typeof admin.statements.user
+        user: typeof ADMIN.statements.user
       }
     | {
-        project: typeof admin.statements.project
+        project: typeof ADMIN.statements.project
         readonly session?: undefined
       }
 }) => Promise<boolean> = async ({ translation, role, permissions }) => {

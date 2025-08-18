@@ -14,9 +14,9 @@ import {
   checkId,
   getUserIdFromSession,
 } from "@/lib/getAuthApiHelper"
+import { ADMIN } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import { admin } from "better-auth/plugins"
 import type mongoose from "mongoose"
 
 export const signIn = async (email: string, password: string) => {
@@ -200,27 +200,11 @@ export const getUsers = async (
       }
     }
 > => {
-  try {
-    const id = await getUserIdFromSession()
-
-    await errorHandling(
-      "unauthorized.admin",
-      async () => {
-        const { success } = await auth.api.userHasPermission({
-          body: {
-            userId: id,
-            role: "ADMIN",
-            permissions: { user: ["list", "update"] },
-          },
-        })
-
-        return success
-      },
-      HTTP_STATUS.UNAUTHORIZED,
-    )
-  } catch (error) {
-    return returnError(error)
-  }
+  await getAccessHelper({
+    translation: "unauthorized.admin",
+    role: "ADMIN",
+    permissions: { user: ADMIN.statements.user },
+  })
 
   await dbConnect()
   const query: { name?: RegExp } = {}
@@ -249,8 +233,8 @@ export const deleteUserById = async (
   try {
     await getAccessHelper({
       translation: "unauthorized.admin",
-      role: "admin",
-      permissions: { user: admin },
+      role: "ADMIN",
+      permissions: { user: ADMIN.statements.user },
     })
     await checkId(userId)
     await checkBanned(userId)
@@ -292,8 +276,8 @@ export const updateUserById = async (
   try {
     await getAccessHelper({
       translation: "unauthorized.admin",
-      role: "admin",
-      permissions: { user: admin },
+      role: "ADMIN",
+      permissions: { user: ADMIN.statements.user },
     })
 
     if (!id) {
