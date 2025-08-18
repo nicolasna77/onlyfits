@@ -340,3 +340,73 @@ export const updateUserById = async (
     return returnError(error)
   }
 }
+
+export const updateProfile = async (formData: FormData): Promise<
+  | { success: boolean; message: string; user: Users }
+  | {
+      error: {
+        message: string
+        code: HttpStatusCode
+      }
+    }
+> => {
+  try {
+    const userId = await getUserIdFromSession()
+    await dbConnect()
+
+    const updateData: Partial<Users> = {}
+    
+    // Get text fields
+    const name = formData.get('name') as string
+    const bio = formData.get('bio') as string
+    
+    if (name) updateData.name = name
+    if (bio !== undefined) updateData.bio = bio
+
+    // Handle file uploads
+    const profileImageFile = formData.get('profileImage') as File
+    const bannerImageFile = formData.get('bannerImage') as File
+
+    if (profileImageFile && profileImageFile.size > 0) {
+      const { uploadToVercel } = await import('@/lib/vercel-upload')
+      const result = await uploadToVercel(profileImageFile, 'profile-images')
+      if (result.success) {
+        updateData.profileImage = result.url
+      }
+    }
+
+    if (bannerImageFile && bannerImageFile.size > 0) {
+      const { uploadToVercel } = await import('@/lib/vercel-upload')
+      const result = await uploadToVercel(bannerImageFile, 'banner-images')
+      if (result.success) {
+        updateData.bannerImage = result.url
+      }
+    }
+
+    const res = await errorHandling(
+      "badRequest.userID",
+      async () => {
+        const user = await User.findByIdAndUpdate(userId, updateData, {
+          new: true,
+          runValidators: true,
+        })
+        
+        if (!user) {
+          throw new Error("User not found")
+        }
+
+        return {
+          success: true,
+          message: "Profil mis à jour avec succès",
+          user: user.toObject(),
+        }
+      },
+      HTTP_STATUS.BAD_REQUEST,
+    )
+
+    return res
+  } catch (error) {
+    console.error("Error in updateProfile:", error)
+    return returnError(error)
+  }
+}

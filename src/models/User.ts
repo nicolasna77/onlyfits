@@ -76,6 +76,7 @@ const UserSchema = new mongoose.Schema<Users>({
   bio: {
     type: String,
     default: "",
+    maxlength: 180,
   },
   profession: {
     type: String,

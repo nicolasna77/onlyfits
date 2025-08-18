@@ -40,7 +40,10 @@ const getContent = async (
   })
 
   const total = await Content.countDocuments(query)
-  const postsQuery = Content.find(query).skip(offset).limit(limit)
+  const postsQuery = Content.find(query)
+    .sort({ createdAt: -1 }) // Tri par date décroissante (plus récent en premier)
+    .skip(offset)
+    .limit(limit)
 
   let posts: Contents[] | (Contents[] & { user: Users })
   if (creator === "null") {

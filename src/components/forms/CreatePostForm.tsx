@@ -1,7 +1,5 @@
 "use client"
 
-import dynamic from "next/dynamic"
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
@@ -18,11 +16,11 @@ import { addContent } from "@/services/Content"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { Suspense, useState } from "react"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { authClient } from "@/lib/auth-client"
+import type { Session } from "@/lib/auth"
 
 const formSchema = z.object({
   description: z
@@ -34,11 +32,12 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>
 
-type CreatePostFormProps = {
+interface CreatePostFormProps {
+  session?: Session | null
   onSuccess?: () => void
 }
 
-function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
+function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   const [loading, setLoading] = useState(false)
   const [postContent, setPostContent] = useState("")
   const router = useRouter()
@@ -52,11 +51,6 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
   })
 
   async function onSubmit(data: FormValues) {
-    console.log("🚀 Données du formulaire:", data)
-    console.log("🔍 Type de data.description:", typeof data.description)
-    console.log("🔍 Valeur de data.description:", data.description)
-    console.log("🔍 Longueur de data.description:", data.description?.length)
-
     try {
       setLoading(true)
 
@@ -103,41 +97,14 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
 
   const hasContent = postContent
 
-  const { data: session, isPending } = authClient.useSession()
-
-  if (isPending) {
-    return (
-      <Card>
-        <CardContent className="p-6">
-          <div className="text-center text-muted-foreground">Chargement...</div>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (!session) {
-    return (
-      <Card>
-        <CardContent className="p-6">
-          <div className="text-center text-muted-foreground">
-            Connectez-vous pour créer un post
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
   return (
     <Card>
       <CardHeader className="">
         <div className="flex items-center">
           <Avatar>
-            <AvatarImage src={session.user.image || undefined} />
-            <AvatarFallback className="bg-primary/5">
-              {session.user.name
-                ?.split(" ")
-                .map((name: string) => name[0])
-                .join("")}
+            <AvatarImage src="/default-avatar.png" />
+            <AvatarFallback className="bg-primary/5 text-primary font-medium">
+              {session?.user.name}
             </AvatarFallback>
           </Avatar>
         </div>
@@ -190,10 +157,4 @@ function CreatePostFormContent({ onSuccess }: CreatePostFormProps) {
   )
 }
 
-export default function CreatePostForm({ onSuccess }: CreatePostFormProps) {
-  return (
-    <Suspense fallback={<div>Chargement...</div>}>
-      <CreatePostFormContent onSuccess={onSuccess} />
-    </Suspense>
-  )
-}
+export default CreatePostForm

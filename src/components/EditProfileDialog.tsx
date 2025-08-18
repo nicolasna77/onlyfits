@@ -8,10 +8,16 @@ import EditProfileForm from "@/components/forms/EditProfileForm"
 
 type EditProfileDialogProps = {
   currentUsername: string
+  currentBio?: string
+  currentProfileImage?: string
+  currentBannerImage?: string
 }
 
 export default function EditProfileDialog({
   currentUsername,
+  currentBio,
+  currentProfileImage,
+  currentBannerImage,
 }: EditProfileDialogProps) {
   const [open, setOpen] = useState(false)
 
@@ -30,6 +36,9 @@ export default function EditProfileDialog({
       <DialogContent className="sm:max-w-md">
         <EditProfileForm
           currentUsername={currentUsername}
+          currentBio={currentBio}
+          currentProfileImage={currentProfileImage}
+          currentBannerImage={currentBannerImage}
           onClose={handleClose}
         />
       </DialogContent>

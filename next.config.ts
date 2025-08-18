@@ -4,6 +4,9 @@ import createNextIntlPlugin from "next-intl/plugin"
 const nextConfig: NextConfig = {
   experimental: {
     serverComponentsExternalPackages: ["ably"],
+    serverActions: {
+      bodySizeLimit: "10mb",
+    },
   },
   images: {
     remotePatterns: [
@@ -14,6 +17,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "youtu.be",
+      },
+      {
+        protocol: "https",
+        hostname: "z7sipov2ivatrhv2.public.blob.vercel-storage.com",
       },
     ],
   },

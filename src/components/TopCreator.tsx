@@ -27,7 +27,7 @@ const TopCreator = async () => {
                   <div className="relative">
                     <Avatar>
                       <AvatarImage
-                        src={user.profileImage}
+                        src={user.profileImage || undefined}
                         alt={user.name}
                         className="object-cover object-center"
                       />

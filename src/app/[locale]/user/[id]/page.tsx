@@ -8,12 +8,10 @@ import ShareProfilePopup from "@/components/ShareProfilePopup"
 import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
 import TopCreator from "@/components/TopCreator"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { auth } from "@/lib/auth"
-import dbConnect from "@/lib/dbConnect"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import { type Contents } from "@/models/Content"
@@ -22,7 +20,7 @@ import { getContent } from "@/services/Content"
 import { getPlansByCreator } from "@/services/Plan"
 import { isUserSubscribedToCreator } from "@/services/Subscription"
 import type { Lang } from "@/types/i18n"
-import { Crown, Star, MessageSquareTextIcon, Heart } from "lucide-react"
+import { Star, MessageSquareTextIcon, Heart } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Image from "next/image"
@@ -41,7 +39,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 }) => {
   const { id } = await params
   const { filter } = await searchParamsCache.parse(searchParams)
-  await dbConnect()
 
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -168,12 +165,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
           <div className="ml-2">
             <div className="flex items-center">
               <h1 className="text-2xl font-bold">{user.name}</h1>
-              {user.subscriptionPlan?.enabled && (
-                <Badge variant="secondary" className="gap-1 ml-2">
-                  <Crown className="size-3" />
-                  Premium
-                </Badge>
-              )}
             </div>
             {user.profession && (
               <p className="text-muted-foreground text-sm mt-1">
@@ -184,7 +175,12 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
           <div className="flex items-end gap-2">
             {session?.user?.id === user.id ? (
-              <EditProfileDialog currentUsername={user.name || ""} />
+              <EditProfileDialog 
+                currentUsername={user.name || ""} 
+                currentBio={user.bio || ""}
+                currentProfileImage={user.profileImage || ""}
+                currentBannerImage={user.bannerImage || ""}
+              />
             ) : (
               <>
                 <div className="flex items-center gap-2">
@@ -259,7 +255,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
         <main className="w-full lg:w-2/3 pb-16 lg:pb-0">
           {session?.user?.id === user.id && (
             <div className="mb-6">
-              <CreatePostForm />
+              <CreatePostForm session={session} />
             </div>
           )}
 
