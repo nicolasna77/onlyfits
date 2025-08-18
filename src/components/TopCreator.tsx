@@ -1,10 +1,10 @@
 import { getTopUsers } from "@/services/Users"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Users, FileText, Star } from "lucide-react"
 import Link from "next/link"
+import AvatarUser from "./AvatarUser"
 
 const TopCreator = async () => {
   const topUsers = await getTopUsers()
@@ -25,16 +25,8 @@ const TopCreator = async () => {
               <li key={user._id} className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="relative">
-                    <Avatar>
-                      <AvatarImage
-                        src={user.profileImage || undefined}
-                        alt={user.name}
-                        className="object-cover object-center"
-                      />
-                      <AvatarFallback className="bg-primary/10">
-                        {user.name?.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <AvatarUser user={user} />
+
                     {index < 3 && (
                       <div className="absolute -top-1 -right-1 bg-yellow-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
                         {index + 1}

@@ -47,7 +47,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
         </aside>
 
         <main className="w-full lg:w-2/3 pb-16 space-y-6 lg:pb-0">
-          {session && <CreatePostForm />}
+          {session && <CreatePostForm session={session} />}
 
           <FilterDropDown />
 

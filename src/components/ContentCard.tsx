@@ -1,7 +1,6 @@
 "use client"
 import Comment from "@/components/Comment"
 import Likes from "@/components/Likes"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -19,6 +18,7 @@ import Link from "next/link"
 import { type FunctionComponent, useState } from "react"
 import CommentFrom from "./forms/CommentFrom"
 import { useTranslations } from "next-intl"
+import AvatarUser from "./AvatarUser"
 
 type ContentCardProps = {
   content: Contents & { creator: Users; userLiked?: boolean; _id: string }
@@ -45,14 +45,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Link href={`/user/${content.creator._id}`}>
-                <Avatar className="w-11 h-11 ring-2 ring-primary/10">
-                  <AvatarImage
-                    src={content.creator.profileImage || "/default-avatar.png"}
-                  />
-                  <AvatarFallback className="bg-primary/5 text-primary font-medium">
-                    {content.creator.name?.split(" ")[0][0]}
-                  </AvatarFallback>
-                </Avatar>
+                <AvatarUser user={content.creator} />
               </Link>
               <div>
                 <Link href={`/user/${content.creator._id}`}>

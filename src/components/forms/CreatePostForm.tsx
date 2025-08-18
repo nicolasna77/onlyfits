@@ -1,6 +1,5 @@
 "use client"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import {
@@ -21,6 +20,7 @@ import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import type { Session } from "@/lib/auth"
+import AvatarUser from "../AvatarUser"
 
 const formSchema = z.object({
   description: z
@@ -33,7 +33,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 interface CreatePostFormProps {
-  session?: Session | null
+  session: Session | null
   onSuccess?: () => void
 }
 
@@ -53,7 +53,6 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   async function onSubmit(data: FormValues) {
     try {
       setLoading(true)
-
       // Validation côté client
       if (!data.description?.trim()) {
         console.error("❌ Validation échouée: description vide")
@@ -61,14 +60,7 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
         return
       }
 
-      console.log(
-        "📤 Envoi vers addContent avec data:",
-        JSON.stringify(data, null, 2),
-      )
-
       const result = await addContent(data)
-
-      console.log("📥 Réponse de addContent:", result)
 
       if (!result || ("error" in result && result.error)) {
         const errorMsg =
@@ -78,7 +70,6 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
         return
       }
 
-      console.log("✅ Succès!")
       toast.success("Contenu créé avec succès !")
 
       // Reset du formulaire
@@ -96,17 +87,11 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   }
 
   const hasContent = postContent
-
   return (
     <Card>
       <CardHeader className="">
         <div className="flex items-center">
-          <Avatar>
-            <AvatarImage src="/default-avatar.png" />
-            <AvatarFallback className="bg-primary/5 text-primary font-medium">
-              {session?.user.name}
-            </AvatarFallback>
-          </Avatar>
+          <AvatarUser user={session?.user} />
         </div>
       </CardHeader>
 

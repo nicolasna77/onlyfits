@@ -4,7 +4,7 @@ export interface Users extends mongoose.Document {
   _id: mongoose.Types.ObjectId
   email: string
   name: string
-  profileImage: string
+  image: string
   bio: string
   profession?: string
   bannerImage: string
@@ -69,7 +69,7 @@ const UserSchema = new mongoose.Schema<Users>({
     enum: ["USER", "ADMIN"],
     default: "USER",
   },
-  profileImage: {
+  image: {
     type: String,
     default: "",
   },

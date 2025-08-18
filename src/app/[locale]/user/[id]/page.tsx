@@ -7,7 +7,6 @@ import CreatePostForm from "@/components/forms/CreatePostForm"
 import ShareProfilePopup from "@/components/ShareProfilePopup"
 import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
 import TopCreator from "@/components/TopCreator"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -25,6 +24,7 @@ import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Image from "next/image"
 import Link from "next/link"
+import AvatarUser from "@/components/AvatarUser"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string; locale: Lang }>
@@ -152,13 +152,10 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             height={400}
             unoptimized={true}
           />
-          <Avatar className="absolute bottom-0 left-4 transform translate-y-1/2 w-16 h-16 lg:w-24 lg:h-24 border-background">
-            <AvatarImage
-              src={user.profileImage || "/default-avatar.png"}
-              alt={user.name}
-            />
-            <AvatarFallback>{user.name?.charAt(0)}</AvatarFallback>
-          </Avatar>
+          <AvatarUser
+            className="absolute bottom-0 left-4 transform translate-y-1/2 w-16 h-16 lg:w-24 lg:h-24 border-background"
+            user={user}
+          />
         </div>
 
         <div className="flex justify-between items-start mb-4">

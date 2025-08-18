@@ -373,7 +373,7 @@ export const updateProfile = async (
       const { uploadToVercel } = await import("@/lib/vercel-upload")
       const result = await uploadToVercel(profileImageFile, "profile-images")
       if (result.success) {
-        updateData.profileImage = result.url
+        updateData.image = result.url
       }
     }
 
