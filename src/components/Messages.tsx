@@ -4,6 +4,7 @@ import { updateChatRoom } from "@/services/ChatRoom"
 import type { ChatMessageEvent, Message } from "@ably/chat"
 import { OrderBy } from "@ably/chat"
 import { useMessages } from "@ably/chat/react"
+import { useFormatter, useTranslations } from "next-intl"
 import {
   useEffect,
   useRef,
@@ -12,7 +13,6 @@ import {
   type FunctionComponent,
 } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
-import { useTranslations, useFormatter } from "next-intl"
 
 type MessagesProps = {
   chatId: string
@@ -42,7 +42,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   useEffect(() => {
     history({ limit: 50, orderBy: OrderBy.OldestFirst }).then((result) => {
       setMessages(result.items)
-      // Scroll vers le bas après le chargement des messages
       setTimeout(scrollToBottom, 100)
     })
   }, [history])
@@ -50,8 +49,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   useEffect(() => {
     scrollToBottom()
   }, [messages])
-
-  console.log(messages)
 
   // Fonction pour formater la date
   const formatDate = (date: Date) => {
@@ -143,8 +140,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
               {/* Messages du groupe */}
               {group.messages.map((msg, index) => {
                 const isMine = msg.clientId === session?.user?.id
-                console.log("msg", msg.clientId)
-                console.log("session", session?.user?.id)
                 return (
                   <div
                     key={index}

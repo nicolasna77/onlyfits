@@ -11,12 +11,10 @@ type ClientChatRoomProvider = {
 const ClientChatRoomProvider: FunctionComponent<ClientChatRoomProvider> = ({
   chatId,
   children,
-}) => {
-  return (
-    <ChatClientProvider client={chatClient}>
-      <ChatRoomProvider name={chatId}>{children}</ChatRoomProvider>
-    </ChatClientProvider>
-  )
-}
+}) => (
+  <ChatClientProvider client={chatClient}>
+    <ChatRoomProvider name={chatId}>{children}</ChatRoomProvider>
+  </ChatClientProvider>
+)
 
 export default ClientChatRoomProvider
