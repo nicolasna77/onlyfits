@@ -1,10 +1,12 @@
 "use server"
 
+import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import Plan from "@/models/Plan"
+import { headers } from "next/headers"
 import Stripe from "stripe"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -21,9 +23,38 @@ export async function createPlan(planData: {
   metadata?: Record<string, string>
 }) {
   try {
-    const userId = await getUserIdFromSession()
+    // Vérifier la session d'abord
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session || !session.user || !session.user.id) {
+      return {
+        error: {
+          message: ["Vous devez être connecté pour créer un plan"],
+          code: HTTP_STATUS.UNAUTHORIZED,
+        },
+      }
+    }
+
+    const userId = session.user.id
 
     await dbConnect()
+
+    // Vérifier si l'utilisateur a déjà un plan actif
+    const existingPlan = await Plan.findOne({
+      "metadata.creatorId": userId,
+      isActive: true,
+    })
+
+    if (existingPlan) {
+      return {
+        error: {
+          message: ["Vous avez déjà un plan d'abonnement actif. Vous ne pouvez en avoir qu'un seul."],
+          code: HTTP_STATUS.CONFLICT,
+        },
+      }
+    }
 
     // Créer le produit Stripe
     const product = await stripe.products.create({
@@ -113,6 +144,38 @@ export async function getPlansByCreator(creatorId: string) {
   }
 }
 
+export async function getPlansByName(planName: string) {
+  try {
+    await dbConnect()
+
+    const plan = await errorHandling(
+      "internal.read",
+      async () =>
+        await Plan.findOne({
+          name: planName,
+          isActive: true,
+        }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
+
+    if (!plan) {
+      return {
+        success: false,
+        plan: null,
+        error: "Plan non trouvé"
+      }
+    }
+
+    return {
+      success: true,
+      plan: JSON.parse(JSON.stringify(plan)),
+    }
+  } catch (error) {
+    console.error("Erreur lors de la récupération du plan:", error)
+    return returnError(error)
+  }
+}
+
 export async function getAllActivePlans() {
   try {
     await dbConnect()
@@ -150,7 +213,21 @@ export async function updatePlan(
   }>,
 ) {
   try {
-    const userId = await getUserIdFromSession()
+    // Vérifier la session d'abord
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session || !session.user || !session.user.id) {
+      return {
+        error: {
+          message: ["Vous devez être connecté pour modifier un plan"],
+          code: HTTP_STATUS.UNAUTHORIZED,
+        },
+      }
+    }
+
+    const userId = session.user.id
 
     await dbConnect()
 
@@ -196,7 +273,21 @@ export async function updatePlan(
 
 export async function deletePlan(planId: string) {
   try {
-    const userId = await getUserIdFromSession()
+    // Vérifier la session d'abord
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session || !session.user || !session.user.id) {
+      return {
+        error: {
+          message: ["Vous devez être connecté pour supprimer un plan"],
+          code: HTTP_STATUS.UNAUTHORIZED,
+        },
+      }
+    }
+
+    const userId = session.user.id
 
     await dbConnect()
 

@@ -1,5 +1,6 @@
+import ClientSubscriptionStatus from "@/components/ClientSubscriptionStatus"
 import ContentCard from "@/components/ContentCard"
-import CreatorPlansDisplay from "@/components/CreatorPlansDisplay"
+import CreatorPlanCard from "@/components/CreatorPlanCard"
 import EditProfileDialog from "@/components/EditProfileDialog"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
@@ -19,6 +20,7 @@ import { type Contents } from "@/models/Content"
 import User, { type Users } from "@/models/User"
 import { getContent } from "@/services/Content"
 import { getPlansByCreator } from "@/services/Plan"
+import { isUserSubscribedToCreator } from "@/services/Subscription"
 import type { Lang } from "@/types/i18n"
 import { Crown, MessageCircleMore, UserPlus } from "lucide-react"
 import type { NextPage } from "next"
@@ -50,42 +52,94 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   const { posts: postsData } = await getContent(_filter, 20, 0, id)
   const posts = JSON.parse(postsData)
 
-  // Récupérer les plans du créateur
-  let creatorPlans = []
+  // Récupérer le plan du créateur et le statut d'abonnement
+  let creatorPlan = null
+  let userSubscriptionStatus:
+    | { isSubscribed: boolean; subscription?: any }
+    | undefined = undefined
+
   if (session?.user?.id !== user.id) {
     const plansResult = await getPlansByCreator(user.id)
     if (
       plansResult &&
       "success" in plansResult &&
       plansResult.success &&
-      "plans" in plansResult
+      plansResult.plans &&
+      plansResult.plans.length > 0
     ) {
-      creatorPlans = (plansResult.plans || [])
-        .filter(
-          (plan: Record<string, unknown>) =>
-            (plan.isActive as boolean) === true,
-        )
-        .map((plan: Record<string, unknown>) => ({
+      const plan = plansResult.plans[0] // Un seul plan par créateur
+      if ((plan.isActive as boolean) === true) {
+        creatorPlan = {
           id: String(plan._id),
-          plan: String(
-            (plan.metadata as Record<string, unknown>)?.planType || plan.name,
-          ),
-          status: "active",
-          seats: Number((plan.limits as Record<string, unknown>)?.seats) || 1,
-          metadata: {
-            price: (plan.metadata as Record<string, unknown>)?.price as string,
-            description: (plan.metadata as Record<string, unknown>)
-              ?.description as string,
-            hasTrial: (
-              plan.freeTrial as Record<string, unknown>
-            )?.enabled?.toString(),
-            trialDays: (
-              plan.freeTrial as Record<string, unknown>
-            )?.days?.toString(),
-            features: (plan.metadata as Record<string, unknown>)
-              ?.features as string,
-          },
-        }))
+          name: String(plan.name),
+          price: (plan.metadata as Record<string, unknown>)?.price as string,
+          description: (plan.metadata as Record<string, unknown>)
+            ?.description as string,
+          hasTrial: (
+            plan.freeTrial as Record<string, unknown>
+          )?.enabled?.toString(),
+          trialDays: (
+            plan.freeTrial as Record<string, unknown>
+          )?.days?.toString(),
+        }
+      }
+    }
+
+    // Vérifier si l'utilisateur est abonné à ce créateur
+    if (session?.user?.id) {
+      try {
+        console.log("🔎 Appel isUserSubscribedToCreator pour:", {
+          userId: session.user.id,
+          creatorId: user.id,
+          creatorPlanName: creatorPlan?.name || "Aucun plan",
+        })
+
+        const subscriptionResult = await isUserSubscribedToCreator(user.id)
+        console.log(
+          "📊 Résultat isUserSubscribedToCreator:",
+          subscriptionResult,
+        )
+
+        if (
+          subscriptionResult &&
+          "success" in subscriptionResult &&
+          subscriptionResult.success
+        ) {
+          userSubscriptionStatus = {
+            isSubscribed: subscriptionResult.isSubscribed,
+            subscription: subscriptionResult.subscription
+              ? {
+                  _id: String(subscriptionResult.subscription._id),
+                  plan: subscriptionResult.subscription.plan,
+                  status: subscriptionResult.subscription.status,
+                }
+              : undefined,
+          }
+          console.log(
+            "✅ userSubscriptionStatus final:",
+            userSubscriptionStatus,
+          )
+          console.log("🎯 Données envoyées au ClientSubscriptionStatus:", {
+            isSubscribed: userSubscriptionStatus?.isSubscribed,
+            userSubscriptionStatus: userSubscriptionStatus,
+            session: { userId: session?.user?.id },
+            targetCreator: user.id,
+          })
+        } else {
+          // Valeur par défaut si la vérification échoue
+          userSubscriptionStatus = {
+            isSubscribed: false,
+            subscription: undefined,
+          }
+        }
+      } catch (error) {
+        console.error("Erreur lors de la vérification de l'abonnement:", error)
+        // Valeur par défaut en cas d'erreur
+        userSubscriptionStatus = {
+          isSubscribed: false,
+          subscription: undefined,
+        }
+      }
     }
   }
 
@@ -134,12 +188,19 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
               <EditProfileDialog currentUsername={user.name || ""} />
             ) : (
               <>
-                <Button asChild>
-                  <Link href={`/chat/${user._id}`}>
-                    <MessageCircleMore />
-                    <span>Chat</span>
-                  </Link>
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button asChild>
+                    <Link href={`/chat/${user._id}`}>
+                      <MessageCircleMore />
+                      <span>Chat</span>
+                    </Link>
+                  </Button>
+                  {session?.user?.id && (
+                    <ClientSubscriptionStatus
+                      isSubscribed={userSubscriptionStatus?.isSubscribed}
+                    />
+                  )}
+                </div>
                 <Button variant="outline">
                   <UserPlus className="size-4 mr-2" />
                   Follow
@@ -171,7 +232,12 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
           {session?.user?.id === user.id ? (
             <SubscriptionPlansManager userId={user.id} isOwnProfile={true} />
           ) : (
-            <CreatorPlansDisplay initialPlans={creatorPlans} />
+            creatorPlan && (
+              <CreatorPlanCard
+                plan={creatorPlan}
+                subscriptionStatus={userSubscriptionStatus}
+              />
+            )
           )}
         </aside>
 

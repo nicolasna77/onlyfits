@@ -8,7 +8,9 @@ import { errorHandling, returnError } from "@/lib/errorHandling"
 import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { getSubscriptionApiHelper } from "@/lib/getSubscriptionApiHelper"
 import Subscription from "@/models/Subscription"
+import User from "@/models/User"
 import { headers } from "next/headers"
+import Stripe from "stripe"
 
 export const upgradeSubscription = async (
   plan: string,
@@ -77,7 +79,7 @@ export async function createSubscription(subscriptionData: {
     await errorHandling(
       "conflict.subscription",
       async () =>
-        await await Subscription.findOne({
+        await Subscription.findOne({
           referenceId: subscriptionData.referenceId,
           status: { $in: ["active", "trialing"] },
         }),
@@ -122,39 +124,102 @@ export async function cancelSubscription(subscriptionId: string) {
   try {
     await dbConnect()
 
-    const subscription = await getSubscriptionApiHelper(subscriptionId)
+    console.log("🚫 Tentative d'annulation de l'abonnement:", subscriptionId)
 
-    subscription.status = "canceled"
-    subscription.cancelAtPeriodEnd = true
+    // Chercher l'abonnement dans notre collection locale
+    const subscription = await Subscription.findById(subscriptionId)
+
+    if (!subscription) {
+      console.log("❌ Abonnement non trouvé:", subscriptionId)
+      return {
+        error: {
+          message: "Abonnement non trouvé",
+          code: HTTP_STATUS.NOT_FOUND,
+        },
+      }
+    }
+
+    console.log("📄 Abonnement trouvé:", {
+      id: subscription._id,
+      stripeSubscriptionId: subscription.stripeSubscriptionId,
+      status: subscription.status,
+      plan: subscription.plan,
+    })
+
+    // Si c'est un abonnement Stripe, l'annuler dans Stripe d'abord
+    if (subscription.stripeSubscriptionId) {
+      try {
+        console.log(
+          "🔄 Annulation dans Stripe:",
+          subscription.stripeSubscriptionId,
+        )
+
+        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+          apiVersion: "2025-06-30.basil",
+        })
+
+        const stripeSubscription = await stripe.subscriptions.cancel(
+          subscription.stripeSubscriptionId,
+        )
+        console.log("✅ Abonnement Stripe annulé:", stripeSubscription.status)
+
+        // Mettre à jour notre base de données locale avec le statut Stripe
+        subscription.status = stripeSubscription.status as
+          | "active"
+          | "canceled"
+          | "trialing"
+          | "past_due"
+          | "incomplete"
+          | "unpaid"
+        subscription.cancelAtPeriodEnd = true
+        if (subscription.updatedAt) {
+          subscription.updatedAt = new Date()
+        }
+      } catch (stripeError) {
+        console.error("❌ Erreur Stripe:", stripeError)
+        // Continuer avec l'annulation locale même si Stripe échoue
+        subscription.status = "canceled"
+        subscription.cancelAtPeriodEnd = true
+        if (subscription.updatedAt) {
+          subscription.updatedAt = new Date()
+        }
+      }
+    } else {
+      // Abonnement local seulement
+      subscription.status = "canceled"
+      subscription.cancelAtPeriodEnd = true
+      if (subscription.updatedAt) {
+        subscription.updatedAt = new Date()
+      }
+    }
+
     const savedSubscription = await errorHandling(
       "internal.update",
       async () => await subscription.save(),
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
 
+    console.log("✅ Abonnement annulé avec succès dans la base locale")
+
     return {
       success: true,
-      subscription: savedSubscription,
+      subscription: JSON.parse(JSON.stringify(savedSubscription)),
       message: "Abonnement annulé avec succès",
     }
   } catch (error) {
+    console.error("❌ Erreur lors de l'annulation:", error)
     return returnError(error)
   }
 }
 
 export async function getSubscriptionsByUser(referenceId: string) {
   try {
-    const subscriptions = await errorHandling(
-      "internal.create",
-      async () =>
-        await auth.api.listActiveSubscriptions({
-          query: {
-            referenceId,
-          },
-          headers: await headers(),
-        }),
-      HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    )
+    const subscriptions = await auth.api.listActiveSubscriptions({
+      query: {
+        referenceId,
+      },
+      headers: await headers(),
+    })
 
     return {
       success: true,
@@ -162,7 +227,12 @@ export async function getSubscriptionsByUser(referenceId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des abonnements:", error)
-    return returnError(error)
+    return {
+      error: {
+        message: ["Erreur lors de la récupération des abonnements"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }
 
@@ -170,22 +240,22 @@ export async function getSubscriptionsByPlan(planName: string) {
   try {
     await dbConnect()
 
-    const subscriptions = await errorHandling(
-      "internal.create",
-      async () =>
-        await Subscription.find({
-          plan: planName,
-        }).sort({ createdAt: -1 }),
-      HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    )
+    const subscriptions = await Subscription.find({
+      plan: planName,
+    }).sort({ createdAt: -1 })
 
     return {
       success: true,
-      subscriptions,
+      subscriptions: JSON.parse(JSON.stringify(subscriptions)),
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des abonnements:", error)
-    return returnError(error)
+    return {
+      error: {
+        message: ["Erreur lors de la récupération des abonnements"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }
 
@@ -202,28 +272,28 @@ export async function updateSubscription(
 
     await getSubscriptionApiHelper(subscriptionId)
 
-    const updatedSubscription = await errorHandling(
-      "internal.update",
-      async () =>
-        await Subscription.findByIdAndUpdate(
-          subscriptionId,
-          {
-            ...updateData,
-            updatedAt: new Date(),
-          },
-          { new: true },
-        ),
-      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    const updatedSubscription = await Subscription.findByIdAndUpdate(
+      subscriptionId,
+      {
+        ...updateData,
+        updatedAt: new Date(),
+      },
+      { new: true },
     )
 
     return {
       success: true,
-      subscription: updatedSubscription,
+      subscription: JSON.parse(JSON.stringify(updatedSubscription)),
       message: "Plan mis à jour avec succès",
     }
   } catch (error) {
     console.error("Erreur lors de la mise à jour:", error)
-    return returnError(error)
+    return {
+      error: {
+        message: ["Erreur lors de la mise à jour"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }
 
@@ -231,11 +301,7 @@ export async function deleteSubscription(subscriptionId: string) {
   try {
     await dbConnect()
     await getSubscriptionApiHelper(subscriptionId)
-    await errorHandling(
-      "internal.create",
-      async () => await Subscription.findByIdAndDelete(subscriptionId),
-      HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    )
+    await Subscription.findByIdAndDelete(subscriptionId)
 
     return {
       success: true,
@@ -243,7 +309,12 @@ export async function deleteSubscription(subscriptionId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la suppression:", error)
-    return returnError(error)
+    return {
+      error: {
+        message: ["Erreur lors de la suppression"],
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
   }
 }
 
@@ -258,7 +329,6 @@ export async function getUserActiveSubscriptions() {
     return { error: "Erreur lors de la récupération" }
   }
 }
-
 export async function createUserSubscription(plan: string) {
   try {
     const userId = await getUserIdFromSession()
@@ -293,5 +363,115 @@ export async function cancelUserSubscription(subscriptionId: string) {
   } catch (error) {
     console.error("Erreur:", error)
     return returnError(error)
+  }
+}
+
+export async function isUserSubscribedToCreator(creatorId: string) {
+  try {
+    const userId = await getUserIdFromSession()
+
+    console.log("🔍 Vérification abonnement pour:", { userId, creatorId })
+    console.log("🔍 Type et valeur de userId:", typeof userId, userId)
+
+    await dbConnect()
+
+    // Vérifier d'abord si l'utilisateur existe dans BetterAuth avec un customerId Stripe
+
+    const currentUser = await User.findOne({ id: userId })
+
+    // Vérifier dans notre collection locale qui contient les abonnements synchronisés
+    try {
+      const mongoSubs = await Subscription.find({
+        $or: [
+          { referenceId: userId },
+          { referenceId: currentUser?._id?.toString() },
+          { subscriber: userId },
+          { subscriber: currentUser?._id },
+        ],
+      })
+      console.log("📊 Abonnements MongoDB locaux:", mongoSubs.length)
+      console.log(
+        "📄 Détails des abonnements trouvés:",
+        mongoSubs.map((sub) => ({
+          id: sub._id,
+          referenceId: sub.referenceId,
+          plan: sub.plan,
+          status: sub.status,
+          creator: sub.creator?.toString(),
+          targetCreator: creatorId,
+        })),
+      )
+
+      if (mongoSubs.length > 0) {
+        const activeSubscription = mongoSubs.find((sub) => {
+          const isActive = ["active", "trialing"].includes(sub.status)
+          const matchesCreator = sub.creator?.toString() === creatorId
+          console.log("🔍 Vérification abonnement:", {
+            subscriptionId: sub._id,
+            status: sub.status,
+            isActive,
+            creator: sub.creator?.toString(),
+            targetCreator: creatorId,
+            matchesCreator,
+          })
+          return isActive && matchesCreator
+        })
+
+        if (activeSubscription) {
+          console.log("✅ Abonnement MongoDB trouvé!")
+          const { getPlansByCreator } = await import("@/services/Plan")
+          const creatorPlansResult = await getPlansByCreator(creatorId)
+          const creatorPlan =
+            creatorPlansResult &&
+            "success" in creatorPlansResult &&
+            creatorPlansResult.success &&
+            creatorPlansResult.plans?.length > 0
+              ? creatorPlansResult.plans[0]
+              : null
+
+          return {
+            success: true,
+            isSubscribed: true,
+            subscription: {
+              _id: activeSubscription._id.toString(),
+              plan: activeSubscription.plan,
+              status: activeSubscription.status,
+            },
+            plan: creatorPlan,
+          }
+        }
+      }
+    } catch (error) {
+      console.error("❌ Erreur MongoDB:", error)
+    }
+
+    // Aucun abonnement trouvé
+    console.log("❌ Aucun abonnement trouvé")
+
+    const { getPlansByCreator } = await import("@/services/Plan")
+    const creatorPlansResult = await getPlansByCreator(creatorId)
+    const creatorPlan =
+      creatorPlansResult &&
+      "success" in creatorPlansResult &&
+      creatorPlansResult.success &&
+      creatorPlansResult.plans?.length > 0
+        ? creatorPlansResult.plans[0]
+        : null
+
+    return {
+      success: true,
+      isSubscribed: false,
+      subscription: null,
+      plan: creatorPlan,
+    }
+  } catch (error) {
+    console.error("Erreur lors de la vérification de l'abonnement:", error)
+    return {
+      success: false,
+      isSubscribed: false,
+      subscription: null,
+      plan: null,
+      error: error instanceof Error ? error.message : "Erreur inconnue",
+    }
   }
 }

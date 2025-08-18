@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
 import { getPlansByCreator } from "@/services/Plan"
-import { getSubscriptionsByUser } from "@/services/Subscription"
-import { Crown, Euro, Heart, Star, Trash2, Users, Zap } from "lucide-react"
+
+import { Crown, Euro, Heart, Star, Trash2, Zap } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import CreateSubscriptionForm from "./forms/CreateSubscriptionForm"
@@ -51,9 +51,7 @@ export default function SubscriptionPlansManager({
         const formattedPlans = (result.plans || []).map(
           (plan: Record<string, unknown>) => ({
             id: String(plan._id),
-            plan: String(
-              (plan.metadata as Record<string, unknown>)?.planType || plan.name,
-            ),
+            plan: String(plan.name),
             status: "active", // Les plans affichés sont toujours actifs
             seats: Number((plan.limits as Record<string, unknown>)?.seats) || 1,
             metadata: {
@@ -147,7 +145,9 @@ export default function SubscriptionPlansManager({
       } else {
         toast.error(
           result && "error" in result && result.error?.message
-            ? result.error.message
+            ? Array.isArray(result.error.message)
+              ? result.error.message[0]
+              : result.error.message
             : "Erreur lors de la mise à jour",
         )
       }
@@ -172,7 +172,9 @@ export default function SubscriptionPlansManager({
       } else {
         toast.error(
           result && "error" in result && result.error?.message
-            ? result.error.message
+            ? Array.isArray(result.error.message)
+              ? result.error.message[0]
+              : result.error.message
             : "Erreur lors de la suppression",
         )
       }
@@ -209,8 +211,8 @@ export default function SubscriptionPlansManager({
                 </h3>
                 <p className="text-muted-foreground">
                   {isOwnProfile
-                    ? "Créez votre premier plan d&apos;abonnement pour commencer à monétiser votre contenu"
-                    : "Ce créateur n&apos;a pas encore créé de plans d&apos;abonnement"}
+                    ? "Créez votre plan d&apos;abonnement pour commencer à monétiser votre contenu"
+                    : "Ce créateur n&apos;a pas encore créé de plan d&apos;abonnement"}
                 </p>
               </div>
               {isOwnProfile && (
@@ -223,92 +225,68 @@ export default function SubscriptionPlansManager({
           </CardContent>
         </Card>
       ) : (
-        <div className="flex flex-col gap-4">
-          {plans.map((plan) => (
-            <Card key={plan.id} className="relative flex-1">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    {getPlanIcon(plan.plan)}
-                    <CardTitle className="text-lg">
-                      {getPlanLabel(plan.plan)}
-                    </CardTitle>
-                  </div>
-                  {getStatusBadge(plan.status)}
-                </div>
-              </CardHeader>
+        <Card className="relative">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {getPlanIcon(plans[0].plan)}
+                <CardTitle className="text-lg">
+                  {getPlanLabel(plans[0].plan)}
+                </CardTitle>
+              </div>
+              {getStatusBadge(plans[0].status)}
+            </div>
+          </CardHeader>
 
-              <CardContent className="space-y-4">
-                {/* Prix */}
-                {plan.metadata?.price && (
-                  <div className="flex items-center gap-2">
-                    <Euro className="size-4 text-muted-foreground" />
-                    <span className="font-semibold">
-                      {plan.metadata.price}€
-                    </span>
-                    <span className="text-sm text-muted-foreground">/mois</span>
-                  </div>
-                )}
-                {/* Sièges */}
+          <CardContent className="space-y-4">
+            {/* Prix */}
+            {plans[0].metadata?.price && (
+              <div className="flex items-center gap-2">
+                <Euro className="size-4 text-muted-foreground" />
+                <span className="font-semibold">
+                  {plans[0].metadata.price}€
+                </span>
+                <span className="text-sm text-muted-foreground">/mois</span>
+              </div>
+            )}
+            {/* Période d'essai */}
+            {plans[0].metadata?.hasTrial === "true" && (
+              <div className="flex items-center gap-2">
+                <Zap className="size-4 text-muted-foreground" />
+                <span className="text-sm">
+                  {plans[0].metadata.trialDays} jours d&apos;essai
+                </span>
+              </div>
+            )}
+            {/* Actions */}
+            {isOwnProfile && (
+              <div className="flex items-center justify-between pt-4 border-t">
                 <div className="flex items-center gap-2">
-                  <Users className="size-4 text-muted-foreground" />
-                  <span className="text-sm">
-                    {plan.seats === 0
-                      ? "Illimité"
-                      : `${plan.seats} abonnés max`}
-                  </span>
+                  <Switch
+                    checked={plans[0].status === "active"}
+                    onCheckedChange={() =>
+                      handleToggleStatus(plans[0].id, plans[0].status)
+                    }
+                  />
+                  <span className="text-sm">Actif</span>
                 </div>
-                {/* Période d'essai */}
-                {plan.metadata?.hasTrial === "true" && (
-                  <div className="flex items-center gap-2">
-                    <Zap className="size-4 text-muted-foreground" />
-                    <span className="text-sm">
-                      {plan.metadata.trialDays} jours d&apos;essai
-                    </span>
-                  </div>
-                )}
-                {/* Actions */}
-                {isOwnProfile ? (
-                  <div className="flex items-center justify-between pt-4 border-t">
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={plan.status === "active"}
-                        onCheckedChange={() =>
-                          handleToggleStatus(plan.id, plan.status)
-                        }
-                      />
-                      <span className="text-sm">Actif</span>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDeletePlan(plan.id)}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="pt-4 border-t">
-                    <Button
-                      onClick={async () =>
-                        await getSubscriptionsByUser(plan.id)
-                      }
-                      className="w-full bg-primary hover:bg-primary/90"
-                    >
-                      S&apos;abonnerder
-                    </Button>
-                  </div>
-                )}
-                <CardDescription>
-                  {plan.metadata?.description || "Aucune description"}
-                </CardDescription>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleDeletePlan(plans[0].id)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+            <CardDescription>
+              {plans[0].metadata?.description || "Aucune description"}
+            </CardDescription>
+          </CardContent>
+        </Card>
       )}
     </div>
   )
