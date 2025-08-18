@@ -12,7 +12,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { getPlansByCreator } from "@/services/Plan"
 
-import { Crown, Euro, Heart, Star, Trash2, Zap } from "lucide-react"
+import { Crown, Euro, Trash2, Zap } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import CreateSubscriptionForm from "./forms/CreateSubscriptionForm"
@@ -85,30 +85,12 @@ export default function SubscriptionPlansManager({
     fetchPlans()
   }, [fetchPlans])
 
-  const getPlanIcon = (plan: string) => {
-    switch (plan) {
-      case "fan":
-        return <Heart className="size-5 text-pink-500" />
-      case "supporter":
-        return <Star className="size-5 text-yellow-500" />
-      case "vip":
-        return <Crown className="size-5 text-purple-500" />
-      default:
-        return <Crown className="size-5" />
-    }
+  const getPlanIcon = () => {
+    return <Crown className="size-5 text-primary" />
   }
 
   const getPlanLabel = (plan: string) => {
-    switch (plan) {
-      case "fan":
-        return "Fan"
-      case "supporter":
-        return "Supporter"
-      case "vip":
-        return "VIP"
-      default:
-        return plan
-    }
+    return plan
   }
 
   const getStatusBadge = (status: string) => {
@@ -229,7 +211,7 @@ export default function SubscriptionPlansManager({
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                {getPlanIcon(plans[0].plan)}
+                {getPlanIcon()}
                 <CardTitle className="text-lg">
                   {getPlanLabel(plans[0].plan)}
                 </CardTitle>

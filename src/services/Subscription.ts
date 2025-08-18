@@ -475,3 +475,106 @@ export async function isUserSubscribedToCreator(creatorId: string) {
     }
   }
 }
+
+export async function subscribeToCreator(creatorId: string, planName: string) {
+  try {
+    console.log("🚀 Démarrage de l'abonnement:", { creatorId, planName })
+
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session?.user?.id) {
+      return {
+        error: {
+          message: "Vous devez être connecté pour vous abonner",
+          code: HTTP_STATUS.UNAUTHORIZED,
+        },
+      }
+    }
+
+    await dbConnect()
+
+    // Vérifier si l'utilisateur est déjà abonné
+    const existingSubscription = await Subscription.findOne({
+      subscriber: session.user.id,
+      creator: creatorId,
+      status: { $in: ["active", "trialing"] },
+    })
+
+    if (existingSubscription) {
+      return {
+        error: {
+          message: "Vous êtes déjà abonné à ce créateur",
+        },
+      }
+    }
+
+    // Récupérer le plan du créateur
+    const { getPlansByCreator } = await import("@/services/Plan")
+    const plansResult = await getPlansByCreator(creatorId)
+
+    if (
+      !plansResult ||
+      !("success" in plansResult) ||
+      !plansResult.success ||
+      !plansResult.plans?.length
+    ) {
+      return {
+        error: {
+          message: "Plan d'abonnement introuvable",
+        },
+      }
+    }
+
+    const plan = plansResult.plans[0]
+    const priceInCents = Math.round((Number(plan.metadata?.price) || 0) * 100)
+
+    // Créer une session de paiement Stripe
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+      apiVersion: "2025-06-30.basil",
+    })
+
+    const checkoutSession = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      line_items: [
+        {
+          price_data: {
+            currency: "eur",
+            product_data: {
+              name: `Abonnement à ${planName}`,
+              description: plan.metadata?.description || "Abonnement premium",
+            },
+            unit_amount: priceInCents,
+            recurring: {
+              interval: "month",
+            },
+          },
+          quantity: 1,
+        },
+      ],
+      mode: "subscription",
+      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/user/${creatorId}?success=true`,
+      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/user/${creatorId}?canceled=true`,
+      metadata: {
+        userId: session.user.id,
+        creatorId,
+        planName,
+        planId: String(plan._id),
+      },
+    })
+
+    return {
+      success: true,
+      redirectUrl: checkoutSession.url,
+    }
+  } catch (error) {
+    console.error("Erreur lors de la création de l'abonnement:", error)
+    return {
+      error: {
+        message: "Erreur lors de la création de l'abonnement",
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
+  }
+}

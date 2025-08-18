@@ -4,7 +4,6 @@ import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
-import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import Plan from "@/models/Plan"
 import { headers } from "next/headers"
 import Stripe from "stripe"
@@ -50,7 +49,9 @@ export async function createPlan(planData: {
     if (existingPlan) {
       return {
         error: {
-          message: ["Vous avez déjà un plan d'abonnement actif. Vous ne pouvez en avoir qu'un seul."],
+          message: [
+            "Vous avez déjà un plan d'abonnement actif. Vous ne pouvez en avoir qu'un seul.",
+          ],
           code: HTTP_STATUS.CONFLICT,
         },
       }
@@ -162,7 +163,7 @@ export async function getPlansByName(planName: string) {
       return {
         success: false,
         plan: null,
-        error: "Plan non trouvé"
+        error: "Plan non trouvé",
       }
     }
 

@@ -1,6 +1,6 @@
 import ClientSubscriptionStatus from "@/components/ClientSubscriptionStatus"
 import ContentCard from "@/components/ContentCard"
-import CreatorPlanCard from "@/components/CreatorPlanCard"
+import SubscriptionModal from "@/components/SubscriptionModal"
 import EditProfileDialog from "@/components/EditProfileDialog"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
@@ -22,7 +22,7 @@ import { getContent } from "@/services/Content"
 import { getPlansByCreator } from "@/services/Plan"
 import { isUserSubscribedToCreator } from "@/services/Subscription"
 import type { Lang } from "@/types/i18n"
-import { Crown, MessageCircleMore, UserPlus } from "lucide-react"
+import { Crown, Star, MessageSquareTextIcon, Heart } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Image from "next/image"
@@ -53,9 +53,23 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   const posts = JSON.parse(postsData)
 
   // Récupérer le plan du créateur et le statut d'abonnement
-  let creatorPlan = null
+  let creatorPlan: {
+    id: string
+    name: string
+    price?: string
+    description?: string
+    hasTrial?: string
+    trialDays?: string
+  } | null = null
   let userSubscriptionStatus:
-    | { isSubscribed: boolean; subscription?: any }
+    | {
+        isSubscribed: boolean
+        subscription?: {
+          _id: string
+          plan: string
+          status: string
+        }
+      }
     | undefined = undefined
 
   if (session?.user?.id !== user.id) {
@@ -88,17 +102,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
     // Vérifier si l'utilisateur est abonné à ce créateur
     if (session?.user?.id) {
       try {
-        console.log("🔎 Appel isUserSubscribedToCreator pour:", {
-          userId: session.user.id,
-          creatorId: user.id,
-          creatorPlanName: creatorPlan?.name || "Aucun plan",
-        })
-
         const subscriptionResult = await isUserSubscribedToCreator(user.id)
-        console.log(
-          "📊 Résultat isUserSubscribedToCreator:",
-          subscriptionResult,
-        )
 
         if (
           subscriptionResult &&
@@ -115,16 +119,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                 }
               : undefined,
           }
-          console.log(
-            "✅ userSubscriptionStatus final:",
-            userSubscriptionStatus,
-          )
-          console.log("🎯 Données envoyées au ClientSubscriptionStatus:", {
-            isSubscribed: userSubscriptionStatus?.isSubscribed,
-            userSubscriptionStatus: userSubscriptionStatus,
-            session: { userId: session?.user?.id },
-            targetCreator: user.id,
-          })
         } else {
           // Valeur par défaut si la vérification échoue
           userSubscriptionStatus = {
@@ -174,7 +168,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
           <div className="ml-2">
             <div className="flex items-center">
               <h1 className="text-2xl font-bold">{user.name}</h1>
-              {user.subscriptionPrice && (
+              {user.subscriptionPlan?.enabled && (
                 <Badge variant="secondary" className="gap-1 ml-2">
                   <Crown className="size-3" />
                   Premium
@@ -189,21 +183,43 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             ) : (
               <>
                 <div className="flex items-center gap-2">
-                  <Button asChild>
+                  <Button asChild variant={"outline"}>
                     <Link href={`/chat/${user._id}`}>
-                      <MessageCircleMore />
-                      <span>Chat</span>
+                      <MessageSquareTextIcon />
+                      <span>Contacter</span>
                     </Link>
                   </Button>
                   {session?.user?.id && (
-                    <ClientSubscriptionStatus
-                      isSubscribed={userSubscriptionStatus?.isSubscribed}
-                    />
+                    <>
+                      {userSubscriptionStatus?.isSubscribed ? (
+                        <ClientSubscriptionStatus
+                          isSubscribed={userSubscriptionStatus?.isSubscribed}
+                        />
+                      ) : (
+                        creatorPlan && (
+                          <SubscriptionModal
+                            creator={{
+                              id: user.id,
+                              name: user.name,
+                              profileImage: user.profileImage,
+                              bio: user.bio,
+                              subscribersCount: user.subscribersCount,
+                            }}
+                            plan={creatorPlan}
+                          >
+                            <Button className="gap-2">
+                              <Star className="size-4" />
+                              S&apos;abonner
+                            </Button>
+                          </SubscriptionModal>
+                        )
+                      )}
+                    </>
                   )}
                 </div>
-                <Button variant="outline">
-                  <UserPlus className="size-4 mr-2" />
-                  Follow
+                <Button variant="secondary">
+                  <Heart className="size-4 mr-2" />
+                  Suivre
                 </Button>
               </>
             )}
@@ -229,15 +245,8 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
       <div className="container mx-auto  px-4 flex gap-8">
         <aside className="hidden lg:block space-y-4 w-1/4 sticky top-20 mb-4 self-start">
-          {session?.user?.id === user.id ? (
+          {session?.user?.id === user.id && (
             <SubscriptionPlansManager userId={user.id} isOwnProfile={true} />
-          ) : (
-            creatorPlan && (
-              <CreatorPlanCard
-                plan={creatorPlan}
-                subscriptionStatus={userSubscriptionStatus}
-              />
-            )
           )}
         </aside>
 

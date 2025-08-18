@@ -118,7 +118,7 @@ export const getTopUsers = async () => {
         recentPostsCount: 1,
         totalPostsCount: 1,
         creatorScore: 1,
-        subscriptionPlans: 1,
+        subscriptionPlan: 1,
         createdAt: 1,
       },
     },

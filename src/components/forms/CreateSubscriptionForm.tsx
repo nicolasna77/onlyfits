@@ -20,42 +20,28 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { createPlan } from "@/services/Plan"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Crown, Euro, Heart, Plus, Star, Users, Zap } from "lucide-react"
+import { Crown, Euro, Plus } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
 const subscriptionSchema = z.object({
-  plan: z.enum(["fan", "supporter", "vip"], {
-    required_error: "Veuillez sélectionner un plan",
-  }),
+  title: z
+    .string()
+    .min(1, "Titre requis")
+    .max(50, "Titre trop long (max 50 caractères)"),
   price: z
     .number()
-    .min(0.99, "Prix minimum 0.99€")
-    .max(999, "Prix maximum 999€"),
+    .min(1, "Prix minimum 1€")
+    .max(100, "Prix maximum 100€"),
   description: z
     .string()
     .min(10, "Description requise (min 10 caractères)")
-    .max(500, "Description trop longue"),
-  seats: z
-    .number()
-    .min(1, "Au moins 1 siège requis")
-    .max(1000, "Maximum 1000 sièges"),
-  hasTrial: z.boolean(),
-  trialDays: z.number().min(1).max(30).optional(),
-  isActive: z.boolean(),
+    .max(200, "Description trop longue (max 200 caractères)"),
 })
 
 type SubscriptionFormData = z.infer<typeof subscriptionSchema>
@@ -75,33 +61,24 @@ export default function CreateSubscriptionForm({
   const form = useForm<SubscriptionFormData>({
     resolver: zodResolver(subscriptionSchema),
     defaultValues: {
-      plan: "fan",
-      price: 4.99,
+      title: "",
+      price: 5,
       description: "",
-      seats: 100,
-      hasTrial: false,
-      trialDays: 7,
-      isActive: true,
     },
   })
 
-  const watchHasTrial = form.watch("hasTrial")
 
   const onSubmit = async (data: SubscriptionFormData) => {
     setLoading(true)
     try {
       const planData = {
-        name: `${data.plan.charAt(0).toUpperCase() + data.plan.slice(1)} - ${data.description.split(" ").slice(0, 3).join(" ")}`,
+        name: data.title,
         price: data.price,
         description: data.description,
         group: "creator_plans",
-        freeTrialDays: data.hasTrial ? data.trialDays : undefined,
-        limits: {
-          seats: data.seats,
-        },
         metadata: {
-          planType: data.plan,
-          isActive: data.isActive.toString(),
+          price: data.price.toString(),
+          description: data.description,
         },
       }
 
@@ -126,42 +103,6 @@ export default function CreateSubscriptionForm({
     }
   }
 
-  const getPlanConfig = (plan: string) => {
-    const configs = {
-      fan: {
-        label: "Fan - Niveau de base",
-        icon: <Heart className="size-4 text-pink-500" />,
-        description: "Pour vos fans les plus fidèles",
-        defaultPrice: 4.99,
-        defaultDescription:
-          "Accès aux contenus exclusifs, commentaires prioritaires, et plus !",
-      },
-      supporter: {
-        label: "Supporter - Niveau intermédiaire",
-        icon: <Star className="size-4 text-yellow-500" />,
-        description: "Pour vos supporters engagés",
-        defaultPrice: 9.99,
-        defaultDescription:
-          "Tout du plan Fan + contenus premium, accès anticipé, et support direct !",
-      },
-      vip: {
-        label: "VIP - Niveau premium",
-        icon: <Crown className="size-4 text-purple-500" />,
-        description: "Pour vos fans VIP",
-        defaultPrice: 19.99,
-        defaultDescription:
-          "Tout du plan Supporter + contenus ultra-exclusifs, sessions privées, et statut VIP !",
-      },
-    }
-    return configs[plan as keyof typeof configs] || configs.fan
-  }
-
-  const handlePlanChange = (plan: string) => {
-    const config = getPlanConfig(plan)
-    form.setValue("plan", plan as "fan" | "supporter" | "vip")
-    form.setValue("price", config.defaultPrice)
-    form.setValue("description", config.defaultDescription)
-  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -189,46 +130,22 @@ export default function CreateSubscriptionForm({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Plan avec configuration automatique */}
+            {/* Titre du plan */}
             <FormField
               control={form.control}
-              name="plan"
+              name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type de plan</FormLabel>
-                  <Select
-                    onValueChange={(value) => {
-                      field.onChange(value)
-                      handlePlanChange(value)
-                    }}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner un plan" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {["fan", "supporter", "vip"].map((plan) => {
-                        const config = getPlanConfig(plan)
-                        return (
-                          <SelectItem key={plan} value={plan}>
-                            <div className="flex items-center gap-2">
-                              {config.icon}
-                              <div>
-                                <div className="font-medium">
-                                  {config.label}
-                                </div>
-                                <div className="text-xs text-muted-foreground">
-                                  {config.description}
-                                </div>
-                              </div>
-                            </div>
-                          </SelectItem>
-                        )
-                      })}
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Titre du plan</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Ex: Plan Premium, Accès VIP..."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Donnez un nom à votre plan d'abonnement
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -284,106 +201,6 @@ export default function CreateSubscriptionForm({
               )}
             />
 
-            {/* Sièges */}
-            <FormField
-              control={form.control}
-              name="seats"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Users className="size-4" />
-                    Limite d&apos;abonnés
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      min={1}
-                      max={1000}
-                      placeholder="100"
-                      {...field}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Nombre maximum d&apos;abonnés autorisés (0 = illimité)
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Période d'essai */}
-            <FormField
-              control={form.control}
-              name="hasTrial"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-base flex items-center gap-2">
-                      <Zap className="size-4" />
-                      Période d&apos;essai
-                    </FormLabel>
-                    <FormDescription>
-                      Offrir une période d&apos;essai gratuite
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {watchHasTrial && (
-              <FormField
-                control={form.control}
-                name="trialDays"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Durée de l&apos;essai (jours)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={1}
-                        max={30}
-                        placeholder="7"
-                        {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Nombre de jours d&apos;essai gratuit
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            {/* Statut actif */}
-            <FormField
-              control={form.control}
-              name="isActive"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-base">Plan actif</FormLabel>
-                    <FormDescription>
-                      Activer immédiatement ce plan
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
 
             <DialogFooter>
               <Button

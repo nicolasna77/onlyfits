@@ -10,29 +10,12 @@ export interface Users extends mongoose.Document {
   emailVerified: boolean
   stripeCustomerId?: string
   stripeAccountId: string
-  subscriptionPlans: {
-    fan: {
-      enabled: boolean
-      price: number
-      title: string
-      description: string
-      features: string[]
-    }
-    supporter: {
-      enabled: boolean
-      price: number
-      title: string
-      description: string
-      features: string[]
-    }
-    vip: {
-      enabled: boolean
-      price: number
-      title: string
-      description: string
-      features: string[]
-    }
-  }
+  subscriptionPlan: {
+    enabled: boolean
+    price: number
+    title: string
+    description: string
+  } | null
   subscribers: mongoose.Types.ObjectId[]
   subscriptions: mongoose.Types.ObjectId[]
   createdAt: Date
@@ -44,7 +27,7 @@ export interface Users extends mongoose.Document {
   banExpires?: Date
 }
 
-const SubscriptionPlanSchema = new mongoose.Schema(
+const SingleSubscriptionPlanSchema = new mongoose.Schema(
   {
     enabled: {
       type: Boolean,
@@ -54,21 +37,18 @@ const SubscriptionPlanSchema = new mongoose.Schema(
       type: Number,
       min: 1,
       max: 100,
+      required: true,
     },
     title: {
       type: String,
       maxlength: 50,
+      required: true,
     },
     description: {
       type: String,
       maxlength: 200,
+      required: true,
     },
-    features: [
-      {
-        type: String,
-        maxlength: 100,
-      },
-    ],
   },
   { _id: false },
 )
@@ -112,42 +92,9 @@ const UserSchema = new mongoose.Schema<Users>({
     type: String,
     default: "",
   },
-  subscriptionPlans: {
-    fan: {
-      type: SubscriptionPlanSchema,
-      default: {
-        enabled: false,
-        price: 5,
-        title: "Fan",
-        description: "Soutenez mon contenu",
-        features: ["Contenu exclusif", "Badge Fan"],
-      },
-    },
-    supporter: {
-      type: SubscriptionPlanSchema,
-      default: {
-        enabled: false,
-        price: 15,
-        title: "Supporter",
-        description: "Accès privilégié",
-        features: ["Contenu exclusif", "Messages privés", "Badge Supporter"],
-      },
-    },
-    vip: {
-      type: SubscriptionPlanSchema,
-      default: {
-        enabled: false,
-        price: 30,
-        title: "VIP",
-        description: "Expérience premium",
-        features: [
-          "Contenu exclusif",
-          "Messages privés",
-          "Streams privés",
-          "Badge VIP",
-        ],
-      },
-    },
+  subscriptionPlan: {
+    type: SingleSubscriptionPlanSchema,
+    default: null,
   },
   subscribers: [
     {
