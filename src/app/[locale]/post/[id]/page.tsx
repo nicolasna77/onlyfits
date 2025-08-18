@@ -2,7 +2,7 @@ import Comment, { type Comments } from "@/models/Comment"
 import { Content } from "@/models/Content"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -77,13 +77,11 @@ const PostPage: NextPage<PostTestProps> = async ({ params }) => {
 
             {/* Titre et description */}
             <div className="space-y-3">
-              <CardTitle className="text-3xl font-bold text-foreground leading-tight">
-                {post.title}
-              </CardTitle>
               {post.description && (
-                <p className="text-muted-foreground text-lg leading-relaxed">
-                  {post.description}
-                </p>
+                <div
+                  className="text-muted-foreground text-lg leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: post.description }}
+                />
               )}
             </div>
           </CardHeader>

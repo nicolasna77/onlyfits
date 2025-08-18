@@ -2,11 +2,7 @@ import mongoose, { Schema } from "mongoose"
 
 export interface Contents extends mongoose.Document {
   creator: mongoose.Types.ObjectId
-  title: string
-  description?: string
-  type: "text" | "video" | "image" | "pdf"
-  url: string
-  thumbnail?: string
+  description: string
   isPublic: boolean
   createdAt: Date
   updatedAt: Date
@@ -33,21 +29,12 @@ const contentSchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
-  title: {
+  description: {
     type: String,
     required: true,
+    trim: true,
+    maxlength: 10000,
   },
-  description: String,
-  type: {
-    type: String,
-    enum: ["text", "video", "image", "pdf"],
-    required: true,
-  },
-  url: {
-    type: String,
-    required: true,
-  },
-  thumbnail: String,
   isPublic: {
     type: Boolean,
     default: false,

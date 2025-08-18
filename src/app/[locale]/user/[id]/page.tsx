@@ -175,6 +175,11 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                 </Badge>
               )}
             </div>
+            {user.profession && (
+              <p className="text-muted-foreground text-sm mt-1">
+                {user.profession}
+              </p>
+            )}
           </div>
 
           <div className="flex items-end gap-2">
@@ -203,6 +208,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                               name: user.name,
                               profileImage: user.profileImage,
                               bio: user.bio,
+                              profession: user.profession,
                               subscribersCount: user.subscribersCount,
                             }}
                             plan={creatorPlan}

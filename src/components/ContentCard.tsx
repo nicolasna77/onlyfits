@@ -2,7 +2,6 @@
 import Comment from "@/components/Comment"
 import Likes from "@/components/Likes"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -16,7 +15,6 @@ import { Separator } from "@/components/ui/separator"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
 import { Bookmark, Calendar, MessageCircle, Share2 } from "lucide-react"
-import Image from "next/image"
 import Link from "next/link"
 import { type FunctionComponent, useState } from "react"
 import CommentFrom from "./forms/CommentFrom"
@@ -73,9 +71,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">
-                {content.type}
-              </Badge>
               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                 <Bookmark className="w-4 h-4" />
               </Button>
@@ -87,9 +82,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
       {/* Content */}
       <CardContent className="space-y-4">
         <div className="space-y-3">
-          <h2 className="text-xl font-semibold leading-tight">
-            {content.title}
-          </h2>
           {content.description && (
             <div
               className="text-muted-foreground text-base leading-relaxed"
@@ -97,29 +89,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
             />
           )}
         </div>
-
-        {content.type === "image" && content.url && content.url.trim() && (
-          <div className="relative aspect-video overflow-hidden rounded-xl border bg-muted">
-            <Image
-              src={content.url}
-              alt={content.title}
-              fill
-              className="object-cover transition-transform hover:scale-105"
-              unoptimized={true}
-            />
-          </div>
-        )}
-
-        {content.type === "video" && content.url && content.url.trim() && (
-          <div className="relative aspect-video overflow-hidden rounded-xl border bg-muted">
-            <iframe
-              src={content.url}
-              className="h-full w-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              title={content.title}
-            />
-          </div>
-        )}
       </CardContent>
 
       {/* Reactions Footer */}

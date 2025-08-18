@@ -155,11 +155,7 @@ const addLike = async (
 }
 
 const addContent = async (data: {
-  title: string
-  description?: string
-  type: "text" | "video" | "image" | "pdf"
-  url: string
-  thumbnail?: string
+  description: string
   isPublic: boolean
   program_id?: string
 }) => {
@@ -168,46 +164,12 @@ const addContent = async (data: {
 
     const userId = await getUserIdFromSession()
 
-    await errorHandling(
-      "badRequest.title",
-      () => {
-        if (!data.title?.trim()) return null
-      },
-      HTTP_STATUS.BAD_REQUEST,
-    )
-    await errorHandling(
-      "badRequest.title",
-      () => {
-        if (!data.url?.trim()) return null
-      },
-      HTTP_STATUS.BAD_REQUEST,
-    )
-    await errorHandling(
-      "badRequest.title",
-      () => {
-        if (!["text", "video", "image", "pdf"].includes(data.type)) return null
-      },
-      HTTP_STATUS.BAD_REQUEST,
-    )
-    await errorHandling(
-      "badRequest.title",
-      () => {
-        if (data.program_id && !Types.ObjectId.isValid(data.program_id))
-          return null
-      },
-      HTTP_STATUS.BAD_REQUEST,
-    )
-
     await dbConnect()
 
     // Créer le nouveau contenu
     const newContent = new Content({
       creator: new Types.ObjectId(userId),
-      title: data.title.trim(),
       description: data.description?.trim() || undefined,
-      type: data.type,
-      url: data.url.trim(),
-      thumbnail: data.thumbnail?.trim() || undefined,
       isPublic: data.isPublic,
       program_id: data.program_id
         ? new Types.ObjectId(data.program_id)

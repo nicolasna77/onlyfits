@@ -32,6 +32,7 @@ interface Creator {
   name: string
   profileImage?: string
   bio?: string
+  profession?: string
   subscribersCount?: number
 }
 
@@ -108,6 +109,11 @@ export default function SubscriptionModal({
             </Avatar>
             <div className="flex-1">
               <h3 className="font-semibold text-lg">{creator.name}</h3>
+              {creator.profession && (
+                <p className="text-sm text-muted-foreground font-medium">
+                  {creator.profession}
+                </p>
+              )}
               {creator.bio && (
                 <p className="text-sm text-muted-foreground line-clamp-2">
                   {creator.bio}

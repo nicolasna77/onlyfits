@@ -48,14 +48,11 @@ const PostPage: NextPage<PostPageProps> = async ({ params }) => {
                 </div>
               </div>
 
-              <h1 className="text-2xl font-bold text-foreground mb-2 leading-tight">
-                {post.title}
-              </h1>
-
               {post.description && (
-                <p className="text-muted-foreground text-base leading-relaxed">
-                  {post.description}
-                </p>
+                <div
+                  className="text-muted-foreground text-base leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: post.description }}
+                />
               )}
             </div>
           </CardHeader>

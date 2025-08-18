@@ -34,10 +34,7 @@ const subscriptionSchema = z.object({
     .string()
     .min(1, "Titre requis")
     .max(50, "Titre trop long (max 50 caractères)"),
-  price: z
-    .number()
-    .min(1, "Prix minimum 1€")
-    .max(100, "Prix maximum 100€"),
+  price: z.number().min(1, "Prix minimum 1€").max(100, "Prix maximum 100€"),
   description: z
     .string()
     .min(10, "Description requise (min 10 caractères)")
@@ -66,7 +63,6 @@ export default function CreateSubscriptionForm({
       description: "",
     },
   })
-
 
   const onSubmit = async (data: SubscriptionFormData) => {
     setLoading(true)
@@ -102,7 +98,6 @@ export default function CreateSubscriptionForm({
       setLoading(false)
     }
   }
-
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -144,7 +139,7 @@ export default function CreateSubscriptionForm({
                     />
                   </FormControl>
                   <FormDescription>
-                    Donnez un nom à votre plan d'abonnement
+                    Donnez un nom à votre plan d&sop;abonnement
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -200,7 +195,6 @@ export default function CreateSubscriptionForm({
                 </FormItem>
               )}
             />
-
 
             <DialogFooter>
               <Button

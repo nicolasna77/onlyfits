@@ -212,13 +212,8 @@ export function AutoComplete<T extends string>({
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="font-medium text-sm truncate">
-                                {option.label}
+                                {option.description}
                               </div>
-                              {option.description && (
-                                <div className="text-xs text-muted-foreground truncate">
-                                  {option.description}
-                                </div>
-                              )}
                             </div>
                             <Badge
                               variant="outline"

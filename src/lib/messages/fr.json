@@ -100,6 +100,7 @@
       "invalidUserID": "Format d'identifiant utilisateur invalide",
       "chatroomID": "L'id du chatroom est requis / mauvais format",
       "title": "Le titre est requis",
+      "description": "Le contenu est requis",
       "url": "L'URL est requise",
       "type": "Type de contenu invalide",
       "program": "ID de programme invalide",

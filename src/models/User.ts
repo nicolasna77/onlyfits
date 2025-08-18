@@ -6,6 +6,7 @@ export interface Users extends mongoose.Document {
   name: string
   profileImage: string
   bio: string
+  profession?: string
   bannerImage: string
   emailVerified: boolean
   stripeCustomerId?: string
@@ -73,6 +74,10 @@ const UserSchema = new mongoose.Schema<Users>({
     default: "",
   },
   bio: {
+    type: String,
+    default: "",
+  },
+  profession: {
     type: String,
     default: "",
   },
