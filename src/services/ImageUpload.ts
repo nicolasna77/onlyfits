@@ -1,24 +1,24 @@
 "use server"
 
-import { put } from '@vercel/blob'
-import { getUserIdFromSession } from '@/lib/getAuthApiHelper'
-import { errorHandling, returnError } from '@/lib/errorHandling'
-import { HTTP_STATUS } from '@/lib/constants/errors/httpStatus'
-import dbConnect from '@/lib/dbConnect'
-import User from '@/models/User'
+import { put } from "@vercel/blob"
+import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
+import { errorHandling, returnError } from "@/lib/errorHandling"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
+import dbConnect from "@/lib/dbConnect"
+import User from "@/models/User"
 
-export type ImageType = 'avatar' | 'banner'
+export type ImageType = "avatar" | "banner"
 
 export async function uploadUserImage(
   formData: FormData,
-  imageType: ImageType
+  imageType: ImageType,
 ): Promise<
   | { success: boolean; url: string; message: string }
   | { error: { message: string; code: number } }
 > {
   try {
     const userId = await getUserIdFromSession()
-    const file = formData.get('image') as File
+    const file = formData.get("image") as File
 
     if (!file) {
       return {
@@ -30,7 +30,7 @@ export async function uploadUserImage(
     }
 
     // Validation du fichier
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith("image/")) {
       return {
         error: {
           message: "Le fichier doit être une image",
@@ -61,20 +61,19 @@ export async function uploadUserImage(
           throw new Error("Utilisateur non trouvé")
         }
 
-        const updateField = imageType === 'avatar' ? 'profileImage' : 'bannerImage'
-        const currentImageUrl = currentUser[updateField]
+        const updateField = imageType === "avatar" ? "image" : "bannerImage"
 
         // Upload la nouvelle image vers Vercel Blob
-        const fileName = `${imageType}-${userId}-${Date.now()}.${file.name.split('.').pop()}`
+        const fileName = `${imageType}-${userId}-${Date.now()}.${file.name.split(".").pop()}`
         const blob = await put(fileName, file, {
-          access: 'public',
+          access: "public",
         })
 
         // Mettre à jour l'URL dans la base de données
         const updatedUser = await User.findByIdAndUpdate(
           userId,
           { [updateField]: blob.url },
-          { new: true, runValidators: true }
+          { new: true, runValidators: true },
         )
 
         if (!updatedUser) {
@@ -88,7 +87,7 @@ export async function uploadUserImage(
         return {
           success: true,
           url: blob.url,
-          message: `${imageType === 'avatar' ? 'Photo de profil' : 'Bannière'} mise à jour avec succès`,
+          message: `${imageType === "avatar" ? "Photo de profil" : "Bannière"} mise à jour avec succès`,
         }
       },
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -101,7 +100,9 @@ export async function uploadUserImage(
   }
 }
 
-export async function deleteUserImage(imageType: ImageType): Promise<
+export async function deleteUserImage(
+  imageType: ImageType,
+): Promise<
   | { success: boolean; message: string }
   | { error: { message: string; code: number } }
 > {
@@ -112,11 +113,11 @@ export async function deleteUserImage(imageType: ImageType): Promise<
     const res = await errorHandling(
       "badRequest.userID",
       async () => {
-        const updateField = imageType === 'avatar' ? 'profileImage' : 'bannerImage'
+        const updateField = imageType === "avatar" ? "image" : "bannerImage"
         const updatedUser = await User.findByIdAndUpdate(
           userId,
           { [updateField]: "" },
-          { new: true, runValidators: true }
+          { new: true, runValidators: true },
         )
 
         if (!updatedUser) {
@@ -125,7 +126,7 @@ export async function deleteUserImage(imageType: ImageType): Promise<
 
         return {
           success: true,
-          message: `${imageType === 'avatar' ? 'Photo de profil' : 'Bannière'} supprimée avec succès`,
+          message: `${imageType === "avatar" ? "Photo de profil" : "Bannière"} supprimée avec succès`,
         }
       },
       HTTP_STATUS.BAD_REQUEST,

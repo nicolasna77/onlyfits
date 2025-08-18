@@ -175,7 +175,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
               <EditProfileDialog
                 currentUsername={user.name || ""}
                 currentBio={user.bio || ""}
-                currentProfileImage={user.profileImage || ""}
+                currentProfileImage={user.image || ""}
                 currentBannerImage={user.bannerImage || ""}
               />
             ) : (

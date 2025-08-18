@@ -1,10 +1,13 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { Button } from "@/components/ui/button"
 import { ImagePlusIcon, XIcon, Loader2 } from "lucide-react"
 import { toast } from "sonner"
-import { uploadUserImage, deleteUserImage, type ImageType } from "@/services/ImageUpload"
+import {
+  uploadUserImage,
+  deleteUserImage,
+  type ImageType,
+} from "@/services/ImageUpload"
 import Image from "next/image"
 
 type ImageUploaderProps = {
@@ -20,16 +23,16 @@ export default function ImageUploader({
   currentImageUrl,
   onImageUpdate,
   className = "",
-  size = "md"
+  size = "md",
 }: ImageUploaderProps) {
   const [loading, setLoading] = useState(false)
   const [imageUrl, setImageUrl] = useState(currentImageUrl || "")
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const sizeClasses = {
-    sm: imageType === 'avatar' ? "size-16" : "h-24",
-    md: imageType === 'avatar' ? "size-20" : "h-32", 
-    lg: imageType === 'avatar' ? "size-32" : "h-48"
+    sm: imageType === "avatar" ? "size-16" : "h-24",
+    md: imageType === "avatar" ? "size-20" : "h-32",
+    lg: imageType === "avatar" ? "size-32" : "h-48",
   }
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,11 +47,11 @@ export default function ImageUploader({
       setLoading(true)
 
       const formData = new FormData()
-      formData.append('image', file)
+      formData.append("image", file)
 
       const result = await uploadUserImage(formData, imageType)
 
-      if ('error' in result) {
+      if ("error" in result) {
         toast.error(result.error.message)
         return
       }
@@ -70,7 +73,7 @@ export default function ImageUploader({
 
       const result = await deleteUserImage(imageType)
 
-      if ('error' in result) {
+      if ("error" in result) {
         toast.error(result.error.message)
         return
       }
@@ -90,7 +93,7 @@ export default function ImageUploader({
     fileInputRef.current?.click()
   }
 
-  if (imageType === 'avatar') {
+  if (imageType === "avatar") {
     return (
       <div className={`relative ${sizeClasses[size]} ${className}`}>
         <div className="border-background bg-muted relative flex size-full items-center justify-center overflow-hidden rounded-full border-4 shadow-xs shadow-black/10">
@@ -116,7 +119,7 @@ export default function ImageUploader({
               <ImagePlusIcon size={16} aria-hidden="true" />
             )}
           </button>
-          
+
           {imageUrl && imageUrl.trim() !== "" && !loading && (
             <button
               type="button"
@@ -128,7 +131,7 @@ export default function ImageUploader({
             </button>
           )}
         </div>
-        
+
         <input
           ref={fileInputRef}
           type="file"
@@ -160,7 +163,11 @@ export default function ImageUploader({
             className="focus-visible:border-ring focus-visible:ring-ring/50 z-50 flex size-10 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-[color,box-shadow] outline-none hover:bg-black/80 focus-visible:ring-[3px] disabled:opacity-50"
             onClick={openFileDialog}
             disabled={loading}
-            aria-label={imageUrl ? "Changer l'image de bannière" : "Télécharger une image de bannière"}
+            aria-label={
+              imageUrl
+                ? "Changer l'image de bannière"
+                : "Télécharger une image de bannière"
+            }
           >
             {loading ? (
               <Loader2 size={16} className="animate-spin" />
@@ -180,7 +187,7 @@ export default function ImageUploader({
           )}
         </div>
       </div>
-      
+
       <input
         ref={fileInputRef}
         type="file"

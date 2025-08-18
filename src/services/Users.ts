@@ -112,7 +112,7 @@ export const getTopUsers = async () => {
         _id: 1,
         name: 1,
         email: 1,
-        profileImage: 1,
+        image: 1,
         bio: 1,
         bannerImage: 1,
         subscribersCount: 1,
