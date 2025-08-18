@@ -152,7 +152,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
             height={400}
             unoptimized={true}
           />
-          <Avatar className="absolute bottom-0 left-4 transform translate-y-1/2 w-16 h-16 lg:w-30 lg:h-30 border-background">
+          <Avatar className="absolute bottom-0 left-4 transform translate-y-1/2 w-16 h-16 lg:w-24 lg:h-24 border-background">
             <AvatarImage
               src={user.profileImage || "/default-avatar.png"}
               alt={user.name}
@@ -175,8 +175,8 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
           <div className="flex items-end gap-2">
             {session?.user?.id === user.id ? (
-              <EditProfileDialog 
-                currentUsername={user.name || ""} 
+              <EditProfileDialog
+                currentUsername={user.name || ""}
                 currentBio={user.bio || ""}
                 currentProfileImage={user.profileImage || ""}
                 currentBannerImage={user.bannerImage || ""}
