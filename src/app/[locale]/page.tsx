@@ -77,7 +77,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
                         _id: string
                       }
                     }
-                    userSession={session}
+                    userSession={session?.user}
                   />
                 </article>
               ))

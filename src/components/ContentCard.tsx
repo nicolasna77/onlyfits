@@ -11,15 +11,33 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
-import { Bookmark, Calendar, MessageCircle, Share2 } from "lucide-react"
+import {
+  Bookmark,
+  Calendar,
+  MessageCircle,
+  Share2,
+  Edit,
+  Trash2,
+  MoreHorizontal,
+} from "lucide-react"
 import Link from "next/link"
-import { type FunctionComponent, useState, useOptimistic } from "react"
+import { type FunctionComponent, useState, useOptimistic, useTransition } from "react"
 import CommentFrom from "./forms/CommentFrom"
 import { useTranslations } from "next-intl"
 import AvatarUser from "./AvatarUser"
 import { Types } from "mongoose"
+import type { User } from "better-auth"
+import { deleteContent } from "@/services/Content"
+import { useRouter } from "next/navigation"
+import EditContentModal from "@/components/EditContentModal"
 
 type CommentData = {
   _id: string
@@ -48,12 +66,7 @@ type CommentAction =
 
 type ContentCardProps = {
   content: Contents & { creator: Users; userLiked?: boolean; _id: string }
-  userSession?: {
-    user: {
-      id: string
-      name: string
-    }
-  } | null
+  userSession?: User
 }
 
 const ContentCard: FunctionComponent<ContentCardProps> = ({
@@ -63,8 +76,28 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   const t = useTranslations("posts")
   const [showCommentForm, setShowCommentForm] = useState(false)
   const [deletedComments, setDeletedComments] = useState<Set<string>>(new Set())
+  const [isDeleted, setIsDeleted] = useState(false)
+  const [isPending, startTransition] = useTransition()
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [currentContent, setCurrentContent] = useState(content.description || "")
+  const router = useRouter()
 
-  // Filter out deleted comments from the original data
+  const isAuthor =
+    userSession?.id && content.creator
+      ? userSession.id ===
+        (content.creator._id?.toString() ||
+          content.creator.id?.toString() ||
+          content.creator.toString())
+      : false
+
+  // Debug pour voir la structure des données
+  console.log("Debug ContentCard:", {
+    userId: userSession?.id,
+    creator: content.creator,
+    creatorId: content.creator._id,
+    isAuthor,
+  })
+
   const filteredComments = content.commentsSubset.filter((comment) => {
     const commentId =
       typeof comment._id === "string" ? comment._id : comment._id.toString()
@@ -108,13 +141,46 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   }
 
   const deleteOptimisticComment = (commentId: string) => {
-    // Add to permanent deleted set to persist across re-renders
     setDeletedComments((prev) => new Set([...prev, commentId]))
-    // Also remove from optimistic state immediately
     setOptimisticComments({ type: "delete", commentId })
   }
 
-  // Helper function to transform comments for the Comment component
+  const handleEditContent = () => {
+    setShowEditModal(true)
+  }
+
+  const handleContentUpdate = (newContent: string) => {
+    setCurrentContent(newContent)
+  }
+
+  const handleDeleteContent = () => {
+    if (confirm("Êtes-vous sûr de vouloir supprimer ce contenu ?")) {
+      startTransition(async () => {
+        // Optimistic UI update - hide content immediately
+        setIsDeleted(true)
+        
+        try {
+          const result = await deleteContent(content._id)
+          
+          if (result && "error" in result) {
+            console.error("Delete failed:", result.error.message)
+            // Restore content if deletion failed
+            setIsDeleted(false)
+            alert("Erreur lors de la suppression du contenu")
+          } else {
+            // Content deleted successfully, refresh to remove from list
+            router.refresh()
+          }
+        } catch (error) {
+          console.error("Error deleting content:", error)
+          // Restore content if deletion failed
+          setIsDeleted(false)
+          alert("Erreur lors de la suppression du contenu")
+        }
+      })
+    }
+  }
+
   const transformCommentForComponent = (comment: OptimisticCommentState) => {
     const isOptimisticComment = typeof comment._id === "string"
 
@@ -170,9 +236,13 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
     }
   }
   const isUserPage = content.creator.name === undefined
+
+  if (isDeleted) {
+    return null
+  }
+
   return (
     <Card className="w-full  mx-auto rounded-3xl   backdrop-blur-lg transition-all">
-      {/* Header */}
       {!isUserPage && (
         <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
@@ -200,24 +270,45 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                 <Bookmark className="w-4 h-4" />
               </Button>
+              {isAuthor && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                      <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={handleEditContent}>
+                      <Edit className="w-4 h-4 mr-2" />
+                      Modifier
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={handleDeleteContent}
+                      disabled={isPending}
+                      className="text-red-600 focus:text-red-600 disabled:opacity-50"
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      {isPending ? "Suppression..." : "Supprimer"}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           </div>
         </CardHeader>
       )}
 
-      {/* Content */}
       <CardContent className="space-y-4">
         <div className="space-y-3">
-          {content.description && (
+          {currentContent && (
             <div
               className="text-muted-foreground text-base leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: content.description }}
+              dangerouslySetInnerHTML={{ __html: currentContent }}
             />
           )}
         </div>
       </CardContent>
 
-      {/* Reactions Footer */}
       <CardFooter>
         <div className="flex gap-4 text-sm text-center">
           <Likes
@@ -238,25 +329,22 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
               <span>{t("share")}</span>
             </Link>
           </Button>
-          {/* ici pour test, si nico ou sryo voit ca c'est à modif */}
         </div>
       </CardFooter>
 
-      {/* Comment Form Section */}
       {showCommentForm && (
         <div className="w-full">
           <Separator className="my-0" />
           <CommentFrom
             contentId={content._id}
             commentsLength={content.number_of_comments}
-            userSession={userSession || null}
+            userSession={userSession}
             onClose={() => setShowCommentForm(false)}
             onOptimisticComment={addOptimisticComment}
           />
         </div>
       )}
 
-      {/* Comments Section */}
       {optimisticComments.length > 0 && (
         <div className="w-full">
           <Separator className="my-0" />
@@ -272,6 +360,14 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           </div>
         </div>
       )}
+
+      <EditContentModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        contentId={content._id}
+        currentContent={content.description || ""}
+        onContentUpdate={handleContentUpdate}
+      />
     </Card>
   )
 }

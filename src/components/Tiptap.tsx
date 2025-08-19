@@ -69,7 +69,7 @@ const Tiptap = ({
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none ${className}`,
+        class: `tiptap-editor ${className}`,
         "data-placeholder": placeholder,
       },
     },
@@ -133,18 +133,19 @@ const Tiptap = ({
 
   return (
     <div
-      className="min-h-[120px] border border-border resize-none text-base"
+      className="min-h-[120px] border border-border rounded-lg bg-background text-base overflow-hidden"
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
       {/* Toolbar */}
-      <div className="flex items-center gap-1 p-2 border-b border-border mb-2">
+      <div className="flex items-center gap-1 p-2 border-b border-border bg-muted/30">
         <Button
           type="button"
           variant={editor.isActive("bold") ? "default" : "ghost"}
           size="sm"
           onClick={() => editor.chain().focus().toggleBold().run()}
           disabled={disabled}
+          className="h-8 w-8 p-0"
         >
           <Bold className="h-4 w-4" />
         </Button>
@@ -155,6 +156,7 @@ const Tiptap = ({
           size="sm"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           disabled={disabled}
+          className="h-8 w-8 p-0"
         >
           <Italic className="h-4 w-4" />
         </Button>
@@ -167,6 +169,7 @@ const Tiptap = ({
           size="sm"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           disabled={disabled}
+          className="h-8 w-8 p-0"
         >
           <List className="h-4 w-4" />
         </Button>
@@ -177,6 +180,7 @@ const Tiptap = ({
           size="sm"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           disabled={disabled}
+          className="h-8 w-8 p-0"
         >
           <ListOrdered className="h-4 w-4" />
         </Button>
@@ -211,7 +215,7 @@ const Tiptap = ({
           size="sm"
           onClick={() => editor.chain().focus().undo().run()}
           disabled={disabled || !editor.can().undo()}
-          className="h-8 w-8 p-0"
+          className="h-8 w-8 p-0 disabled:opacity-50"
         >
           <Undo className="h-4 w-4" />
         </Button>
@@ -222,7 +226,7 @@ const Tiptap = ({
           size="sm"
           onClick={() => editor.chain().focus().redo().run()}
           disabled={disabled || !editor.can().redo()}
-          className="h-8 w-8 p-0"
+          className="h-8 w-8 p-0 disabled:opacity-50"
         >
           <Redo className="h-4 w-4" />
         </Button>
@@ -288,7 +292,9 @@ const Tiptap = ({
         </Dialog>
       </div>
 
-      <EditorContent editor={editor} />
+      <div className="relative px-3 py-2">
+        <EditorContent editor={editor} />
+      </div>
 
       {/* Input file caché */}
       <input
@@ -300,65 +306,119 @@ const Tiptap = ({
       />
 
       <style jsx global>{`
-        .ProseMirror {
-          outline: none;
+        .tiptap-editor {
+          outline: none !important;
           min-height: 120px;
-          padding: 8px 0;
+          padding: 0;
+          color: hsl(var(--foreground));
+          background: transparent;
+          border: none;
         }
-        .ProseMirror p.is-editor-empty:first-child::before {
-          color: #6b7280;
+
+        .tiptap-editor p.is-editor-empty:first-child::before {
+          color: hsl(var(--muted-foreground));
           content: attr(data-placeholder);
           float: left;
           height: 0;
           pointer-events: none;
         }
-        .ProseMirror strong {
+
+        .tiptap-editor strong {
           font-weight: 600;
         }
-        .ProseMirror em {
+
+        .tiptap-editor em {
           font-style: italic;
         }
-        .ProseMirror ul,
-        .ProseMirror ol {
-          padding-left: 1.2rem;
+
+        .tiptap-editor ul,
+        .tiptap-editor ol {
+          padding-left: 1.25rem;
+          margin: 0.5rem 0;
         }
-        .ProseMirror blockquote {
-          border-left: 3px solid #e5e7eb;
+
+        .tiptap-editor ul li {
+          list-style-type: disc;
+        }
+
+        .tiptap-editor ol li {
+          list-style-type: decimal;
+        }
+
+        .tiptap-editor blockquote {
+          border-left: 4px solid hsl(var(--border));
           padding-left: 1rem;
           margin: 1rem 0;
+          color: hsl(var(--muted-foreground));
+          font-style: italic;
         }
-        .ProseMirror code {
-          background-color: #f3f4f6;
+
+        .tiptap-editor code {
+          background-color: hsl(var(--muted));
           border-radius: 0.25rem;
-          padding: 0.2rem 0.4rem;
+          padding: 0.125rem 0.375rem;
           font-size: 0.875rem;
+          font-family:
+            ui-monospace, SFMono-Regular, "SF Mono", Consolas,
+            "Liberation Mono", Menlo, monospace;
         }
-        .ProseMirror pre {
-          background-color: #f3f4f6;
+
+        .tiptap-editor pre {
+          background-color: hsl(var(--muted));
           border-radius: 0.5rem;
           padding: 1rem;
           overflow-x: auto;
+          margin: 1rem 0;
         }
-        .ProseMirror pre code {
-          background: none;
+
+        .tiptap-editor pre code {
+          background: transparent;
           padding: 0;
+          font-size: 0.875rem;
         }
-        .ProseMirror img {
+
+        .tiptap-editor img {
           max-width: 100%;
           height: auto;
           border-radius: 0.5rem;
           margin: 1rem 0;
+          border: 1px solid hsl(var(--border));
         }
-        .ProseMirror .youtube-video {
+
+        .tiptap-editor .youtube-video {
           max-width: 100%;
           margin: 1rem 0;
           border-radius: 0.5rem;
           overflow: hidden;
+          border: 1px solid hsl(var(--border));
         }
-        .ProseMirror .youtube-video iframe {
+
+        .tiptap-editor .youtube-video iframe {
           width: 100%;
-          height: auto;
           aspect-ratio: 16/9;
+        }
+
+        .tiptap-editor p {
+          margin: 0.5rem 0;
+          line-height: 1.625;
+        }
+
+        .tiptap-editor h1 {
+          font-size: 1.5rem;
+          font-weight: 700;
+          margin: 1rem 0;
+        }
+
+        .tiptap-editor h2 {
+          font-size: 1.25rem;
+          font-weight: 700;
+          margin: 0.75rem 0;
+        }
+
+        .tiptap-editor h3 {
+          font-size: 1.125rem;
+          font-weight: 700;
+          margin: 0.5rem 0;
         }
       `}</style>
     </div>

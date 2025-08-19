@@ -51,7 +51,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   const { posts: postsData } = await getContent(_filter, 20, 0, id)
   const posts = JSON.parse(postsData)
 
-  // Récupérer le nombre de followers et following
   const followersResult = await getFollowersCount(user.id)
   const followingResult = await getFollowingCount(user.id)
   const followersCount =
@@ -63,7 +62,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       ? followingResult.count
       : 0
 
-  // Vérifier si l'utilisateur connecté suit cette personne
   let initialIsFollowing = false
   if (session?.user?.id && session.user.id !== user.id) {
     const followCheckResult = await import("@/services/Follow").then(
@@ -75,7 +73,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
         : false
   }
 
-  // Récupérer le plan du créateur et le statut d'abonnement
   let creatorPlan: {
     id: string
     name: string
@@ -310,7 +307,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                 <ContentCard
                   key={post._id}
                   content={post}
-                  userSession={session}
+                  userSession={session?.user}
                 />
               ),
             )}

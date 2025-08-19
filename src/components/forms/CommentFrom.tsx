@@ -9,6 +9,7 @@ import { addComment } from "@/services/Comment"
 import { LogIn, Send } from "lucide-react"
 import { Textarea } from "../ui/textarea"
 import AvatarUser from "../AvatarUser"
+import type { User } from "better-auth"
 type CommentData = {
   _id: string
   text: string
@@ -24,12 +25,7 @@ type CommentData = {
 type CommentFromProps = {
   contentId: string
   commentsLength: number
-  userSession: {
-    user: {
-      id: string
-      name: string
-    }
-  } | null
+  userSession?: User
   onClose?: () => void
   onOptimisticComment?: (comment: CommentData) => void
 }

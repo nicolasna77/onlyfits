@@ -211,4 +211,69 @@ const addContent = async (data: {
   }
 }
 
-export { addContent, addLike, getContent, getLikes }
+const updateContent = async (contentId: string, description: string) => {
+  try {
+    const userId = await getUserIdFromSession()
+    await dbConnect()
+    
+    const content = await Content.findById(contentId)
+    if (!content) {
+      return returnError(new Error("Contenu non trouvé"))
+    }
+    
+    // Vérifier que l'utilisateur est le créateur du contenu
+    if (content.creator.toString() !== userId) {
+      return returnError(new Error("Non autorisé à modifier ce contenu"))
+    }
+    
+    const updatedContent = await errorHandling(
+      "internal.update",
+      async () => await Content.findByIdAndUpdate(
+        contentId,
+        { description: description.trim() },
+        { new: true }
+      ).populate({
+        path: "creator",
+        model: User,
+      }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
+    
+    return { 
+      success: true, 
+      message: "Contenu mis à jour avec succès",
+      content: JSON.parse(JSON.stringify(updatedContent))
+    }
+  } catch (error) {
+    return returnError(error)
+  }
+}
+
+const deleteContent = async (contentId: string) => {
+  try {
+    const userId = await getUserIdFromSession()
+    await dbConnect()
+    
+    const content = await Content.findById(contentId)
+    if (!content) {
+      return returnError(new Error("Contenu non trouvé"))
+    }
+    
+    // Vérifier que l'utilisateur est le créateur du contenu
+    if (content.creator.toString() !== userId) {
+      return returnError(new Error("Non autorisé à supprimer ce contenu"))
+    }
+    
+    await errorHandling(
+      "internal.delete",
+      async () => await Content.findByIdAndDelete(contentId),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
+    
+    return { success: true, message: "Contenu supprimé avec succès" }
+  } catch (error) {
+    return returnError(error)
+  }
+}
+
+export { addContent, addLike, getContent, getLikes, updateContent, deleteContent }

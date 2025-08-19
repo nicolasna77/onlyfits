@@ -54,25 +54,17 @@ const Comment: FunctionComponent<CommentProps> = ({
     }
 
     startTransition(async () => {
-      // Optimistic update - remove comment immediately from UI
       onOptimisticDelete?.(comment._id)
 
       try {
-        // Then make actual API call
         const deleter = await deleteComment(comment._id, contentId)
         
-        // Don't call onCommentUpdate for delete because optimistic state 
-        // has already removed the comment. Calling onCommentUpdate would
-        // refresh from server and potentially show the comment again
         if (deleter && "error" in deleter) {
           console.error("Delete failed:", deleter.error.message)
-          // Only refresh if there was an error, to restore the comment
           onCommentUpdate?.()
         }
       } catch (error) {
         console.error("Error deleting comment:", error)
-        // Restore the comment in case of error by refreshing from server
-        // This will override the optimistic state with the real server state
         router.refresh()
       }
     })
