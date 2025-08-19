@@ -26,7 +26,7 @@ import {
   Share2,
   Edit,
   Trash2,
-  MoreHorizontal,
+  MoreVertical,
 } from "lucide-react"
 import Link from "next/link"
 import {
@@ -249,10 +249,10 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   }
 
   return (
-    <Card className="w-full  mx-auto rounded-3xl   backdrop-blur-lg transition-all">
-      {!isUserPage && (
-        <CardHeader className="pb-4">
-          <div className="flex items-center justify-between">
+    <Card className="w-full  mx-auto rounded-3xl backdrop-blur-lg transition-all relative">
+      <CardHeader className="pb-4">
+        <div className="flex items-center justify-between">
+          {!isUserPage ? (
             <div className="flex items-center gap-3">
               <Link href={`/user/${content.creator._id}`}>
                 <AvatarUser user={content.creator} />
@@ -273,36 +273,38 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                 </CardDescription>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                <Bookmark className="w-4 h-4" />
-              </Button>
-              {isAuthor && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                      <MoreHorizontal className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={handleEditContent}>
-                      <Edit className="w-4 h-4 mr-2" />
-                      Modifier
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleDeleteContent}
-                      disabled={isPending}
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      {isPending ? "Suppression..." : "Supprimer"}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
+          ) : (
+            <div></div>
+          )}
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <Bookmark className="w-4 h-4" />
+            </Button>
+            {isAuthor && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                    <MoreVertical className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleEditContent}>
+                    <Edit className="w-4 h-4 mr-2" />
+                    Modifier
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={handleDeleteContent}
+                    disabled={isPending}
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    {isPending ? "Suppression..." : "Supprimer"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
-        </CardHeader>
-      )}
+        </div>
+      </CardHeader>
 
       <CardContent className="space-y-4">
         <div className="space-y-3">
