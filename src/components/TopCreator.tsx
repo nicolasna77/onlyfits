@@ -1,13 +1,43 @@
 import { getTopUsers } from "@/services/Users"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Users, FileText, Star } from "lucide-react"
+import { FileText, Heart } from "lucide-react"
 import Link from "next/link"
 import AvatarUser from "./AvatarUser"
+import FollowButton from "./FollowButton"
+import { getFollowersCount, isFollowing } from "@/services/Follow"
+import { auth } from "@/lib/auth"
+import { headers } from "next/headers"
 
 const TopCreator = async () => {
   const topUsers = await getTopUsers()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+
+  // Récupérer le nombre de followers pour chaque utilisateur
+  const topUsersWithFollowers = await Promise.all(
+    topUsers.map(async (user) => {
+      const followersResult = await getFollowersCount(user._id.toString())
+      const followersCount = followersResult.success ? followersResult.count : 0
+
+      // Vérifier si l'utilisateur connecté suit cette personne
+      let initialIsFollowing = false
+      if (session?.user?.id && session.user.id !== user._id.toString()) {
+        const followResult = await isFollowing(user._id.toString())
+        initialIsFollowing = followResult.success
+          ? followResult.isFollowing
+          : false
+      }
+
+      return {
+        ...user,
+        followersCount,
+        initialIsFollowing,
+        isOwnProfile: session?.user?.id === user._id.toString(),
+      }
+    }),
+  )
 
   return (
     <Card>
@@ -21,7 +51,7 @@ const TopCreator = async () => {
           </p>
         ) : (
           <ul className="space-y-4">
-            {topUsers.map((user, index) => (
+            {topUsersWithFollowers.map((user, index) => (
               <li key={user._id} className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="relative">
@@ -35,14 +65,18 @@ const TopCreator = async () => {
                   </div>
                   <div>
                     <div className="flex items-center">
-                      <p className="font-medium text-sm">{user.name}</p>
+                      <Link
+                        href={`/user/${user._id}`}
+                        className="hover:underline"
+                      >
+                        <p className="font-medium text-sm cursor-pointer">
+                          {user.name}
+                        </p>
+                      </Link>
                       <Badge variant="secondary" className="text-xs ml-2">
                         #{index + 1}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
                     {user.bio && (
                       <p className="text-xs text-muted-foreground line-clamp-1 mt-1">
                         {user.bio}
@@ -54,21 +88,19 @@ const TopCreator = async () => {
                         <span>{user.totalPostsCount || 0}</span>
                       </div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Users className="h-3 w-3" />
-                        <span>{user.subscribersCount || 0}</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Star className="h-3 w-3" />
-                        <span>{user.creatorScore || 0}</span>
+                        <Heart className="h-3 w-3" />
+                        <span>{user.followersCount}</span>
                       </div>
                     </div>
                   </div>
                 </div>
-                <Link href={`/user/${user._id}`}>
-                  <Button variant="outline" size="sm">
-                    Voir
-                  </Button>
-                </Link>
+                {!user.isOwnProfile && (
+                  <FollowButton
+                    userId={user._id.toString()}
+                    initialIsFollowing={user.initialIsFollowing}
+                    size="sm"
+                  />
+                )}
               </li>
             ))}
           </ul>
