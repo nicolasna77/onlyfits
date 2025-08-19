@@ -130,6 +130,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
             {content.commentsSubset.map((comment, index) => (
               <Comment
                 key={index}
+                contentId={content._id}
                 comment={{
                   _id: comment._id.toString(),
                   text: comment.text,
@@ -145,6 +146,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                       },
                   likes: comment.likes.map((like) => like.toString()),
                 }}
+                onCommentUpdate={() => window.location.reload()}
               />
             ))}
           </div>
