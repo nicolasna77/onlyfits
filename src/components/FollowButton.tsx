@@ -27,19 +27,19 @@ export default function FollowButton({
     try {
       if (isUserFollowing) {
         const result = await unfollowUser(userId)
-        if (result.success) {
+        if ("success" in result && result.success) {
           setIsUserFollowing(false)
           toast.success("Vous ne suivez plus cet utilisateur")
-        } else {
-          toast.error(result.error || "Erreur lors de l'arrêt du suivi")
+        } else if ("error" in result) {
+          toast.error(result.error.message || "Erreur lors de l'arrêt du suivi")
         }
       } else {
         const result = await followUser(userId)
-        if (result.success) {
+        if ("success" in result && result.success) {
           setIsUserFollowing(true)
           toast.success("Vous suivez maintenant cet utilisateur")
-        } else {
-          toast.error(result.error || "Erreur lors du suivi")
+        } else if ("error" in result) {
+          toast.error(result.error.message || "Erreur lors du suivi")
         }
       }
     } catch (error) {
