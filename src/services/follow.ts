@@ -5,38 +5,43 @@ import Follow from "@/models/Follow"
 import User from "@/models/User"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
+import { errorHandling, returnError } from "@/lib/errorHandling"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 
 export async function followUser(userIdToFollow: string) {
   try {
     await dbConnect()
-    
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
 
-    if (!session?.user?.id) {
-      return { success: false, error: "Non authentifié" }
-    }
+    const session = await errorHandling(
+      "unauthenticated",
+      async () => {
+        const session = await auth.api.getSession({
+          headers: await headers(),
+        })
+        return session?.user?.id ? session : null
+      },
+      HTTP_STATUS.UNAUTHORIZED,
+    )
 
-    const followerId = session.user.id
-    
-    // Vérifier que l'utilisateur à suivre existe
-    const userToFollow = await User.findById(userIdToFollow)
-    if (!userToFollow) {
-      return { success: false, error: "Utilisateur non trouvé" }
-    }
+    const followerId = session?.user.id
 
-    // Vérifier qu'on ne suit pas déjà cet utilisateur
+    await errorHandling(
+      "userNotFound",
+      () => User.findById(userIdToFollow),
+      HTTP_STATUS.NOT_FOUND,
+    )
+
     const existingFollow = await Follow.findOne({
       follower: followerId,
       following: userIdToFollow,
     })
 
     if (existingFollow) {
-      return { success: false, error: "Vous suivez déjà cet utilisateur" }
+      throw new Error("Vous suivez déjà cet utilisateur", {
+        cause: { code: HTTP_STATUS.CONFLICT },
+      })
     }
 
-    // Créer la relation de suivi
     await Follow.create({
       follower: followerId,
       following: userIdToFollow,
@@ -44,46 +49,47 @@ export async function followUser(userIdToFollow: string) {
 
     return { success: true, message: "Utilisateur suivi avec succès" }
   } catch (error) {
-    console.error("Erreur lors du suivi:", error)
-    return { success: false, error: "Erreur interne du serveur" }
+    return returnError(error)
   }
 }
 
 export async function unfollowUser(userIdToUnfollow: string) {
   try {
     await dbConnect()
-    
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
 
-    if (!session?.user?.id) {
-      return { success: false, error: "Non authentifié" }
-    }
+    const session = await errorHandling(
+      "unauthenticated",
+      async () => {
+        const session = await auth.api.getSession({
+          headers: await headers(),
+        })
+        return session?.user?.id ? session : null
+      },
+      HTTP_STATUS.UNAUTHORIZED,
+    )
 
-    const followerId = session.user.id
+    const followerId = session?.user.id
 
-    // Supprimer la relation de suivi
-    const result = await Follow.findOneAndDelete({
-      follower: followerId,
-      following: userIdToUnfollow,
-    })
-
-    if (!result) {
-      return { success: false, error: "Vous ne suivez pas cet utilisateur" }
-    }
+    await errorHandling(
+      "followNotFound",
+      () =>
+        Follow.findOneAndDelete({
+          follower: followerId,
+          following: userIdToUnfollow,
+        }),
+      HTTP_STATUS.NOT_FOUND,
+    )
 
     return { success: true, message: "Utilisateur non suivi avec succès" }
   } catch (error) {
-    console.error("Erreur lors de l'arrêt du suivi:", error)
-    return { success: false, error: "Erreur interne du serveur" }
+    return returnError(error)
   }
 }
 
 export async function isFollowing(userIdToCheck: string) {
   try {
     await dbConnect()
-    
+
     const session = await auth.api.getSession({
       headers: await headers(),
     })
@@ -99,36 +105,33 @@ export async function isFollowing(userIdToCheck: string) {
       following: userIdToCheck,
     })
 
-    return { 
-      success: true, 
-      isFollowing: !!existingFollow 
+    return {
+      success: true,
+      isFollowing: !!existingFollow,
     }
   } catch (error) {
-    console.error("Erreur lors de la vérification du suivi:", error)
-    return { success: false, isFollowing: false }
+    return returnError(error)
   }
 }
 
 export async function getFollowersCount(userId: string) {
   try {
     await dbConnect()
-    
+
     const count = await Follow.countDocuments({ following: userId })
     return { success: true, count }
   } catch (error) {
-    console.error("Erreur lors du comptage des followers:", error)
-    return { success: false, count: 0 }
+    return returnError(error)
   }
 }
 
 export async function getFollowingCount(userId: string) {
   try {
     await dbConnect()
-    
+
     const count = await Follow.countDocuments({ follower: userId })
     return { success: true, count }
   } catch (error) {
-    console.error("Erreur lors du comptage des following:", error)
-    return { success: false, count: 0 }
+    return returnError(error)
   }
 }
