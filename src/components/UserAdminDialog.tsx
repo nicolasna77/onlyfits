@@ -5,12 +5,39 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import type { Users } from "@/models/User"
 import UserForm from "@/components/forms/UserForm"
+import type { z } from "zod"
+import type { ApiResponseType } from "@/types/api"
 
-type EditProfileDialogProps = {
+type Props = {
   user: Users
+  variant?: "default" | "destructive"
+  label: string
+  formFieldList: (
+    | {
+        name: string
+        type: string
+        label: string
+        options?: undefined
+      }
+    | {
+        name: string
+        type: string
+        options: string[]
+        label?: undefined
+      }
+  )[]
+  formSchema: z.ZodObject<z.ZodRawShape, z.UnknownKeysParam, z.ZodTypeAny>
+  formSubmit: (formValues: { [x: string]: unknown }) => ApiResponseType
 }
 
-export default function UserAdminDialog({ user }: EditProfileDialogProps) {
+export default function UserAdminDialog({
+  user,
+  variant,
+  label,
+  formFieldList,
+  formSchema,
+  formSubmit,
+}: Props) {
   const [open, setOpen] = useState(false)
 
   const handleClose = () => {
@@ -24,12 +51,19 @@ export default function UserAdminDialog({ user }: EditProfileDialogProps) {
           onSelect={(e) => {
             e.preventDefault()
           }}
+          variant={variant}
         >
-          Edit
+          {label}
         </DropdownMenuItem>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
-        <UserForm onClose={handleClose} defaultValues={user} />
+        <UserForm
+          onClose={handleClose}
+          defaultValues={user}
+          formFieldList={formFieldList}
+          formSchema={formSchema}
+          formSubmit={formSubmit}
+        />
       </DialogContent>
     </Dialog>
   )

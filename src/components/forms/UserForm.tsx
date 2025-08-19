@@ -31,49 +31,53 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { updateUserById } from "@/services/Users"
+import type { ApiResponseType } from "@/types/api"
 
-const formFieldList = [
-  { name: "name", type: "text", label: "Name" },
-  { name: "email", type: "email", label: "Email" },
-  // { name: "profileImage", type: "url", label: "Profile Image" },
-  { name: "role", type: "select", options: ["USER", "ADMIN"] },
-  // { name: "bio", type: "textarea" },
-  // { name: "bannerImage", type: "url" },
-  // { name: "banReason", type: "text" },
-  // { name: "banExpires", type: "date" },
-]
+// const formFieldList = [
+//   { name: "name", type: "text", label: "Name" },
+//   { name: "email", type: "email", label: "Email" },
+//   { name: "role", type: "select", options: ["USER", "ADMIN"] },
+// ]
 
-const formSchema = z.object({
-  email: z.string().email("Email invalide").optional(),
-  name: z
-    .string()
-    .min(1, "Le nom est requis")
-    .max(50, "Le nom est trop long")
-    .optional(),
-  // profileImage: z.string().url("URL de l'image invalide").optional(),
-  role: z.enum(["USER", "ADMIN"]).optional(),
-  // bio: z.string().max(200, "La bio est trop longue").optional(),
-  // bannerImage: z.string().url("URL de la bannière invalide").optional(),
-  // banReason: z
-  //   .string()
-  //   .max(200, "La raison du bannissement est trop longue")
-  //   .optional(),
-  // banExpires: z.date().optional(),
-})
+// const formSchema = z.object({
+//   email: z.string().email("Email invalide").optional(),
+//   name: z
+//     .string()
+//     .min(1, "Le nom est requis")
+//     .max(50, "Le nom est trop long")
+//     .optional(),
+//   role: z.enum(["USER", "ADMIN"]).optional(),
+// })
 
-export type FormValues = z.infer<typeof formSchema>
-
-type EditProfileFormProps = {
+type Props = {
   defaultValues: Users
   onClose?: () => void
+  formFieldList: (
+    | {
+        name: string
+        type: string
+        label: string
+        options?: undefined
+      }
+    | {
+        name: string
+        type: string
+        options: string[]
+        label?: undefined
+      }
+  )[]
+  formSchema: z.ZodObject<z.ZodRawShape, z.UnknownKeysParam, z.ZodTypeAny>
+  formSubmit: (formValues: { [x: string]: unknown }) => ApiResponseType
 }
 
 export default function UserForm({
   onClose,
   defaultValues,
-}: EditProfileFormProps) {
-  console.log("defaultValues", defaultValues)
+  formFieldList,
+  formSchema,
+  formSubmit,
+}: Props) {
+  type FormValues = z.infer<typeof formSchema>
 
   const [loading, setLoading] = useState(false)
   const router = useRouter()
@@ -83,14 +87,7 @@ export default function UserForm({
     defaultValues: {
       email: defaultValues.email || "",
       name: defaultValues.name || "",
-      // profileImage: defaultValues.profileImage || "",
       role: defaultValues.role || "USER",
-      // bio: defaultValues.bio || "",
-      // bannerImage: defaultValues.bannerImage || "",
-      // banReason: defaultValues.banReason || "",
-      // banExpires: defaultValues.banExpires
-      //   ? new Date(defaultValues.banExpires)
-      //   : undefined,
     },
   })
 
@@ -108,16 +105,7 @@ export default function UserForm({
       //   name: data.username,
       // })
 
-      await updateUserById(defaultValues._id, {
-        email: data.email,
-        name: data.name,
-        // profileImage: data.profileImage,
-        role: data.role,
-        // bio: data.bio,
-        // bannerImage: data.bannerImage,
-        // banReason: data.banReason,
-        // banExpires: data.banExpires,
-      })
+      await formSubmit(data)
 
       // if (result.error) {
       //   toast.error(result.error.message || "Erreur lors de la mise à jour")
@@ -154,7 +142,7 @@ export default function UserForm({
             <FormField
               key={key}
               control={form.control}
-              name={formField.name as keyof FormValues}
+              name={formField.name}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{formField.label}</FormLabel>

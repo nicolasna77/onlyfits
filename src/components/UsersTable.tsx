@@ -5,16 +5,32 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import UserAdminDialog from "@/components/UserAdminDialog"
 import type { Users } from "@/models/User"
+import { updateUserById } from "@/services/Users"
 import { IconDotsVertical } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import React, { type FC } from "react"
-import type { z } from "zod"
+import { z } from "zod"
+
+const formEditFieldList = [
+  { name: "name", type: "text", label: "Name" },
+  { name: "email", type: "email", label: "Email" },
+  { name: "role", type: "select", options: ["USER", "ADMIN"] },
+]
+
+const formEditSchema = z.object({
+  email: z.string().email("Email invalide").optional(),
+  name: z
+    .string()
+    .min(1, "Le nom est requis")
+    .max(50, "Le nom est trop long")
+    .optional(),
+  role: z.enum(["USER", "ADMIN"]).optional(),
+})
 
 type Props = {
   data: Users[]
@@ -106,9 +122,16 @@ const UsersTable: FC<Props> = ({ data }) => {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-32">
-            <UserAdminDialog user={user.row.original as Users} />
+            <UserAdminDialog
+              formFieldList={formEditFieldList}
+              formSchema={formEditSchema}
+              user={user.row.original as Users}
+              label="Edit"
+              formSubmit={(formValues) =>
+                updateUserById(user.row.original._id, formValues)
+              }
+            />
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive">Ban</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ),

@@ -17,7 +17,7 @@ import {
 import { ADMIN } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import type mongoose from "mongoose"
+import type { UpdateUserByIdType } from "@/types/api"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -261,18 +261,7 @@ export const deleteUserById = async (
   }
 }
 
-export const updateUserById = async (
-  id: mongoose.Types.ObjectId,
-  data: Partial<Users>,
-): Promise<
-  | { success: boolean; message: string; users: string }
-  | {
-      error: {
-        message: string
-        code: HttpStatusCode
-      }
-    }
-> => {
+export const updateUserById: UpdateUserByIdType = async (id, data) => {
   try {
     await getAccessHelper({
       translation: "unauthorized.admin",
