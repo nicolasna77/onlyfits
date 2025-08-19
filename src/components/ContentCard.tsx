@@ -87,6 +87,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   const [currentContent, setCurrentContent] = useState(
     content.description || "",
   )
+  const [showAllComments, setShowAllComments] = useState(false)
   const router = useRouter()
 
   const isAuthor =
@@ -357,7 +358,11 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
         <div className="w-full">
           <Separator className="my-0" />
           <div className="p-6 space-y-3 w-full">
-            {optimisticComments.map((comment, index) => (
+            {/* Afficher les commentaires (limité à 2 ou tous selon l'état) */}
+            {(showAllComments
+              ? optimisticComments
+              : optimisticComments.slice(0, 2)
+            ).map((comment, index) => (
               <Comment
                 key={index}
                 contentId={content._id}
@@ -365,6 +370,31 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                 onOptimisticDelete={deleteOptimisticComment}
               />
             ))}
+
+            {/* Boutons pour afficher plus/moins de commentaires */}
+            {optimisticComments.length > 2 && (
+              <div className="pt-2 border-t w-auto mx-auto flex align-middle justify-center">
+                {!showAllComments ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAllComments(true)}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    Afficher plus
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAllComments(false)}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    Afficher moins
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
