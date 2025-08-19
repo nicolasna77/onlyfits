@@ -8,9 +8,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import Tiptap from "@/components/Tiptap"
 import { updateContent } from "@/services/Content"
 import { useRouter } from "next/navigation"
+import RichTextEditor from "./text-editor"
+import { toast } from "sonner"
 
 type EditContentModalProps = {
   isOpen: boolean
@@ -20,12 +21,12 @@ type EditContentModalProps = {
   onContentUpdate?: (newContent: string) => void
 }
 
-const EditContentModal = ({ 
-  isOpen, 
-  onClose, 
-  contentId, 
-  currentContent, 
-  onContentUpdate 
+const EditContentModal = ({
+  isOpen,
+  onClose,
+  contentId,
+  currentContent,
+  onContentUpdate,
 }: EditContentModalProps) => {
   const [content, setContent] = useState(currentContent)
   const [isPending, startTransition] = useTransition()
@@ -33,32 +34,44 @@ const EditContentModal = ({
 
   const handleSave = () => {
     if (!content.trim()) {
-      alert("Le contenu ne peut pas être vide")
+      toast.error("Le contenu ne peut pas être vide")
       return
     }
 
     startTransition(async () => {
       try {
-        // Optimistic update
-        onContentUpdate?.(content)
-        onClose()
+        console.log("🚀 Starting content update for ID:", contentId)
+        console.log("📝 New content:", content.substring(0, 100) + "...")
+
+        // Show loading state
+        toast.loading("Mise à jour du contenu...")
 
         const result = await updateContent(contentId, content)
-        
+
+        console.log("📊 Update result:", result)
+
         if (result && "error" in result) {
-          console.error("Update failed:", result.error.message)
-          // Revert optimistic update on failure
-          onContentUpdate?.(currentContent)
-          alert("Erreur lors de la mise à jour du contenu")
-        } else {
-          // Success - refresh to get updated data
+          console.error("❌ Update failed:", result.error)
+          toast.error(`Erreur: ${result.error.message}`)
+          return
+        }
+
+        if (result && "success" in result && result.success) {
+          console.log("✅ Update successful")
+          // Optimistic update
+          onContentUpdate?.(content)
+          onClose()
+          toast.success("Contenu mis à jour avec succès")
           router.refresh()
+        } else {
+          console.error("❌ Unexpected result format:", result)
+          toast.error("Réponse inattendue du serveur")
         }
       } catch (error) {
-        console.error("Error updating content:", error)
-        // Revert optimistic update on error
-        onContentUpdate?.(currentContent)
-        alert("Erreur lors de la mise à jour du contenu")
+        console.error("💥 Error updating content:", error)
+        toast.error("Erreur lors de la mise à jour du contenu")
+      } finally {
+        toast.dismiss()
       }
     })
   }
@@ -70,22 +83,14 @@ const EditContentModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className=" max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Modifier le contenu</DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-4">
-          <div className="border rounded-lg">
-            <Tiptap
-              content={content}
-              onChange={setContent}
-              placeholder="Modifiez votre contenu..."
-              disabled={isPending}
-              className="min-h-[200px]"
-            />
-          </div>
-          
+          <RichTextEditor content={currentContent} onChange={setContent} />
+
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -98,7 +103,9 @@ const EditContentModal = ({
             <Button
               type="button"
               onClick={handleSave}
-              disabled={isPending || !content.trim() || content === currentContent}
+              disabled={
+                isPending || !content.trim() || content === currentContent
+              }
             >
               {isPending ? "Enregistrement..." : "Enregistrer"}
             </Button>

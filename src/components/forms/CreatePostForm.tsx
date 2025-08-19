@@ -10,7 +10,6 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 
-import Tiptap from "@/components/Tiptap"
 import { addContent } from "@/services/Content"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
@@ -21,7 +20,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 import type { Session } from "@/lib/auth"
 import AvatarUser from "../AvatarUser"
-import { cn } from "@/lib/utils"
+import RichTextEditor from "../text-editor"
 
 const formSchema = z.object({
   description: z
@@ -94,7 +93,7 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
       <CardContent>
         <div className="flex gap-3 w-full">
           <div className="flex-shrink-0 pt-1">
-            <AvatarUser user={session?.user} className="h-10 w-10" />
+            <AvatarUser user={session?.user} />
           </div>
           <div className="flex-1 min-w-0">
             <Form {...form}>
@@ -118,18 +117,12 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
                             </span>
                           </div>
                         ) : (
-                          <Tiptap
+                          <RichTextEditor
                             content={field.value}
                             onChange={(html) => {
                               field.onChange(html)
                               setPostContent(html)
                             }}
-                            placeholder="Quoi de neuf ?"
-                            disabled={loading}
-                            className={cn("w-full rounded-lg", {
-                              "border-destructive focus-within:border-destructive":
-                                form.formState.errors.description,
-                            })}
                           />
                         )}
                       </FormControl>

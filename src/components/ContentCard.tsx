@@ -29,7 +29,12 @@ import {
   MoreHorizontal,
 } from "lucide-react"
 import Link from "next/link"
-import { type FunctionComponent, useState, useOptimistic, useTransition } from "react"
+import {
+  type FunctionComponent,
+  useState,
+  useOptimistic,
+  useTransition,
+} from "react"
 import CommentFrom from "./forms/CommentFrom"
 import { useTranslations } from "next-intl"
 import AvatarUser from "./AvatarUser"
@@ -79,7 +84,9 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   const [isDeleted, setIsDeleted] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [showEditModal, setShowEditModal] = useState(false)
-  const [currentContent, setCurrentContent] = useState(content.description || "")
+  const [currentContent, setCurrentContent] = useState(
+    content.description || "",
+  )
   const router = useRouter()
 
   const isAuthor =
@@ -158,10 +165,10 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
       startTransition(async () => {
         // Optimistic UI update - hide content immediately
         setIsDeleted(true)
-        
+
         try {
           const result = await deleteContent(content._id)
-          
+
           if (result && "error" in result) {
             console.error("Delete failed:", result.error.message)
             // Restore content if deletion failed
@@ -285,7 +292,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                     <DropdownMenuItem
                       onClick={handleDeleteContent}
                       disabled={isPending}
-                      className="text-red-600 focus:text-red-600 disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4 mr-2" />
                       {isPending ? "Suppression..." : "Supprimer"}

@@ -11,16 +11,14 @@ type AvatarUserProps = {
 const AvatarUser = ({
   user,
   className,
-  size = "default"
 }: {
   user: (User | AvatarUserProps) | undefined
   className?: string
-  size?: "sm" | "default" | "lg"
 }) => {
   if (!user) return null
-  
-  const imageUrl = user.image || user.profileImage || "/default-avatar.png"
-  
+
+  const imageUrl = user.image || "/default-avatar.png"
+
   return (
     <Avatar className={className}>
       <AvatarImage src={imageUrl} alt={user.name} />
