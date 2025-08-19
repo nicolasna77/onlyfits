@@ -1,10 +1,15 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import type { FunctionComponent } from "react"
-import { Heart, Edit, Trash2, Check, X } from "lucide-react"
+import { Heart, Edit, Trash2, Check, X, MoreVertical } from "lucide-react"
 import { useState, useTransition } from "react"
 
 import { useRouter } from "next/navigation"
@@ -58,7 +63,7 @@ const Comment: FunctionComponent<CommentProps> = ({
 
       try {
         const deleter = await deleteComment(comment._id, contentId)
-        
+
         if (deleter && "error" in deleter) {
           console.error("Delete failed:", deleter.error.message)
           onCommentUpdate?.()
@@ -102,96 +107,96 @@ const Comment: FunctionComponent<CommentProps> = ({
     }
   }
   return (
-    <Card className="border-0 flex flex-col gap-2 shadow-none bg-muted w-full">
-      <CardContent>
-        <div className="flex items-start gap-3">
-          <AvatarUser
-            user={{
-              _id: comment.author._id,
-              name: comment.author.name,
-              image: comment.author.image,
-            }}
-            className="size-8 flex-shrink-0"
-          />
-
-          <div className="flex-1 w-full justify-between min-w-0">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-foreground">
-                  {comment.author.name}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {new Date(comment.createdAt).toLocaleDateString()}
-                </span>
-              </div>
-
-              {isAuthor && !isEditing && (
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="sm" onClick={handleEdit}>
-                    <Edit className="w-3 h-3" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleDelete}
-                    disabled={isPending}
-                    className="text-red-600 hover:text-red-700 disabled:opacity-50"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
-                </div>
-              )}
+    <article className="text-base  border-t border-border first:border-t-0">
+      <div className="p-4">
+        <footer className="flex justify-between items-center mb-2">
+          <div className="flex items-center">
+            <div className="inline-flex items-center mr-3 text-sm text-foreground font-semibold">
+              <AvatarUser
+                user={{
+                  _id: comment.author._id,
+                  name: comment.author.name,
+                  image: comment.author.image,
+                }}
+                className="mr-2 w-6 h-6"
+              />
+              {comment.author.name}
             </div>
+            <time className="text-sm text-muted-foreground">
+              {new Date(comment.createdAt).toLocaleDateString("fr-FR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </time>
+          </div>
 
-            {isEditing ? (
-              <div className="space-y-2 mb-3">
-                <Textarea
-                  value={editText}
-                  onChange={(e) => setEditText(e.target.value)}
-                  className="resize-none min-h-16"
-                />
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={handleSaveEdit}>
-                    <Check className="w-3 h-3 mr-1" />
-                    publier
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleCancelEdit}
-                  >
-                    <X className="w-3 h-3 mr-1" />
-                    Annuler
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-foreground leading-relaxed mb-3">
-                {editText}
-              </p>
-            )}
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLike}
-                  className={isLiked ? "text-red-500" : ""}
+          {isAuthor && !isEditing && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="inline-flex items-center p-2 text-sm font-medium text-center text-muted-foreground bg-background rounded-lg hover:bg-accent focus:ring-4 focus:outline-none focus:ring-ring/50">
+                  <MoreVertical className="w-4 h-4" />
+                  <span className="sr-only">Comment settings</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-36">
+                <DropdownMenuItem onClick={handleEdit}>
+                  <Edit className="w-4 h-4 mr-2" />
+                  Modifier
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={handleDelete}
+                  disabled={isPending}
+                  className="text-destructive focus:text-destructive"
                 >
-                  <Heart
-                    className={`size-3 mr-1 ${isLiked ? "fill-current" : ""}`}
-                  />
-                  {likesCount > 0 && (
-                    <span className="text-xs">{likesCount}</span>
-                  )}
-                </Button>
-              </div>
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  {isPending ? "Suppression..." : "Supprimer"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </footer>
+
+        {isEditing ? (
+          <div className="space-y-3 mb-4">
+            <div className="py-2 px-4 bg-background rounded-lg border border-border">
+              <Textarea
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                className="px-0 w-full text-sm text-foreground border-0 focus:ring-0 focus:outline-none placeholder:text-muted-foreground bg-background resize-none"
+                rows={3}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleSaveEdit}>
+                <Check className="w-3 h-3 mr-1" />
+                Enregistrer
+              </Button>
+              <Button onClick={handleCancelEdit}>
+                <X className="w-3 h-3 mr-1" />
+                Annuler
+              </Button>
             </div>
           </div>
+        ) : (
+          <p className="text-muted-foreground mb-4">{editText}</p>
+        )}
+
+        <div className="flex items-center space-x-4">
+          <Button
+            type="button"
+            size={"icon"}
+            onClick={handleLike}
+            variant={isLiked ? "secondary" : "secondary"}
+          >
+            <Heart
+              className={`mr-1.5 w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}`}
+            />
+          </Button>
+          {likesCount > 0 && `${likesCount} J'`}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   )
 }
 
