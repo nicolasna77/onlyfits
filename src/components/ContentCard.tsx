@@ -379,7 +379,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAllComments(true)}
-                    className="text-muted-foreground hover:text-foreground"
                   >
                     Afficher plus
                   </Button>
@@ -388,7 +387,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAllComments(false)}
-                    className="text-muted-foreground hover:text-foreground"
                   >
                     Afficher moins
                   </Button>
