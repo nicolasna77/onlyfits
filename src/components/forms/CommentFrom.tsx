@@ -9,6 +9,17 @@ import { addComment } from "@/services/Comment"
 import { LogIn, Send } from "lucide-react"
 import { Textarea } from "../ui/textarea"
 import AvatarUser from "../AvatarUser"
+type CommentData = {
+  _id: string
+  text: string
+  createdAt: string
+  author: {
+    _id: string
+    name: string
+    image?: string | null
+  }
+  likes: string[]
+}
 
 type CommentFromProps = {
   contentId: string
@@ -20,6 +31,7 @@ type CommentFromProps = {
     }
   } | null
   onClose?: () => void
+  onOptimisticComment?: (comment: CommentData) => void
 }
 
 const CommentFrom = ({
@@ -27,6 +39,7 @@ const CommentFrom = ({
   commentsLength,
   userSession,
   onClose,
+  onOptimisticComment,
 }: CommentFromProps) => {
   const [commentText, setCommentText] = useState("")
   const [isPending, startTransition] = useTransition()
@@ -49,12 +62,29 @@ const CommentFrom = ({
 
     startTransition(async () => {
       setError("")
+
+      // Optimistic update
+      if (onOptimisticComment && session) {
+        const optimisticComment: CommentData = {
+          _id: Date.now().toString(),
+          text: commentText,
+          createdAt: new Date().toISOString(),
+          author: {
+            _id: session.user.id,
+            name: session.user.name || "Utilisateur",
+            image: session.user.image,
+          },
+          likes: [],
+        }
+        onOptimisticComment(optimisticComment)
+        setCommentText("")
+      }
+
       const result = await addComment(commentText, contentId, commentsLength)
 
       if (result && "error" in result) {
         setError(result.error.message)
       } else {
-        setCommentText("")
         onClose?.()
         router.refresh()
       }

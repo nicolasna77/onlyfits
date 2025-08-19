@@ -21,17 +21,19 @@ type CommentProps = {
     author: {
       _id: string
       name: string
-      image?: string
+      image: string
     }
   }
   contentId: string
   onCommentUpdate?: () => void
+  onOptimisticDelete?: (commentId: string) => void
 }
 
 const Comment: FunctionComponent<CommentProps> = ({
   comment,
   contentId,
   onCommentUpdate,
+  onOptimisticDelete,
 }) => {
   const { data: session } = authClient.useSession()
   const [isEditing, setIsEditing] = useState(false)
@@ -46,12 +48,32 @@ const Comment: FunctionComponent<CommentProps> = ({
   const isAuthor = session?.user?.id === comment.author._id
 
   const handleDelete = async () => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer ce commentaire ?")) return
+    if (!session?.user?.id) {
+      router.push("/auth/sign-in")
+      return
+    }
 
     startTransition(async () => {
-      const result = await deleteComment(comment._id, contentId)
-      if (result && "success" in result) {
-        onCommentUpdate?.()
+      // Optimistic update - remove comment immediately from UI
+      onOptimisticDelete?.(comment._id)
+
+      try {
+        // Then make actual API call
+        const deleter = await deleteComment(comment._id, contentId)
+        
+        // Don't call onCommentUpdate for delete because optimistic state 
+        // has already removed the comment. Calling onCommentUpdate would
+        // refresh from server and potentially show the comment again
+        if (deleter && "error" in deleter) {
+          console.error("Delete failed:", deleter.error.message)
+          // Only refresh if there was an error, to restore the comment
+          onCommentUpdate?.()
+        }
+      } catch (error) {
+        console.error("Error deleting comment:", error)
+        // Restore the comment in case of error by refreshing from server
+        // This will override the optimistic state with the real server state
+        router.refresh()
       }
     })
   }
@@ -63,13 +85,11 @@ const Comment: FunctionComponent<CommentProps> = ({
   const handleSaveEdit = async () => {
     if (!editText.trim()) return
 
-    startTransition(async () => {
-      const result = await updateComment(comment._id, editText, contentId)
-      if (result && "success" in result) {
-        setIsEditing(false)
-        onCommentUpdate?.()
-      }
-    })
+    const update = await updateComment(comment._id, editText, contentId)
+    if (update && "success" in update) {
+      setIsEditing(false)
+      onCommentUpdate?.()
+    }
   }
 
   const handleCancelEdit = () => {
@@ -83,13 +103,11 @@ const Comment: FunctionComponent<CommentProps> = ({
       return
     }
 
-    startTransition(async () => {
-      const result = await likeComment(comment._id, contentId)
-      if (result && "success" in result) {
-        setIsLiked(result.liked)
-        setLikesCount(result.likesCount)
-      }
-    })
+    const like = await likeComment(comment._id, contentId)
+    if (like && "success" in like) {
+      setIsLiked(like.liked)
+      setLikesCount(like.likesCount)
+    }
   }
   return (
     <Card className="border-0 flex flex-col gap-2 shadow-none bg-muted w-full">
@@ -117,12 +135,7 @@ const Comment: FunctionComponent<CommentProps> = ({
 
               {isAuthor && !isEditing && (
                 <div className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleEdit}
-                    disabled={isPending}
-                  >
+                  <Button variant="ghost" size="sm" onClick={handleEdit}>
                     <Edit className="w-3 h-3" />
                   </Button>
                   <Button
@@ -130,7 +143,7 @@ const Comment: FunctionComponent<CommentProps> = ({
                     size="sm"
                     onClick={handleDelete}
                     disabled={isPending}
-                    className="text-red-600 hover:text-red-700"
+                    className="text-red-600 hover:text-red-700 disabled:opacity-50"
                   >
                     <Trash2 className="w-3 h-3" />
                   </Button>
@@ -144,14 +157,9 @@ const Comment: FunctionComponent<CommentProps> = ({
                   value={editText}
                   onChange={(e) => setEditText(e.target.value)}
                   className="resize-none min-h-16"
-                  disabled={isPending}
                 />
                 <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={handleSaveEdit}
-                    disabled={isPending || !editText.trim()}
-                  >
+                  <Button size="sm" onClick={handleSaveEdit}>
                     <Check className="w-3 h-3 mr-1" />
                     publier
                   </Button>
@@ -159,7 +167,6 @@ const Comment: FunctionComponent<CommentProps> = ({
                     size="sm"
                     variant="outline"
                     onClick={handleCancelEdit}
-                    disabled={isPending}
                   >
                     <X className="w-3 h-3 mr-1" />
                     Annuler
@@ -168,7 +175,7 @@ const Comment: FunctionComponent<CommentProps> = ({
               </div>
             ) : (
               <p className="text-sm text-foreground leading-relaxed mb-3">
-                {comment.text}
+                {editText}
               </p>
             )}
 
@@ -178,7 +185,6 @@ const Comment: FunctionComponent<CommentProps> = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleLike}
-                  disabled={isPending}
                   className={isLiked ? "text-red-500" : ""}
                 >
                   <Heart

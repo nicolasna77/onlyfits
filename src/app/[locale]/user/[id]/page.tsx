@@ -19,7 +19,7 @@ import { getContent } from "@/services/Content"
 import { getPlansByCreator } from "@/services/Plan"
 import { isUserSubscribedToCreator } from "@/services/Subscription"
 import type { Lang } from "@/types/i18n"
-import { Star, MessageSquareTextIcon, Heart } from "lucide-react"
+import { Star, MessageSquareTextIcon } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Image from "next/image"
@@ -54,16 +54,25 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   // Récupérer le nombre de followers et following
   const followersResult = await getFollowersCount(user.id)
   const followingResult = await getFollowingCount(user.id)
-  const followersCount = followersResult.success ? followersResult.count : 0
-  const followingCount = followingResult.success ? followingResult.count : 0
+  const followersCount =
+    "success" in followersResult && followersResult.success
+      ? followersResult.count
+      : 0
+  const followingCount =
+    "success" in followingResult && followingResult.success
+      ? followingResult.count
+      : 0
 
   // Vérifier si l'utilisateur connecté suit cette personne
   let initialIsFollowing = false
   if (session?.user?.id && session.user.id !== user.id) {
-    const { isFollowing: checkResult } = await import("@/services/Follow").then(
+    const followCheckResult = await import("@/services/Follow").then(
       async (mod) => await mod.isFollowing(user.id),
     )
-    initialIsFollowing = checkResult || false
+    initialIsFollowing =
+      "success" in followCheckResult && followCheckResult.success
+        ? followCheckResult.isFollowing
+        : false
   }
 
   // Récupérer le plan du créateur et le statut d'abonnement
@@ -298,7 +307,11 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
                   _id: string
                 },
               ) => (
-                <ContentCard key={post._id} content={post} />
+                <ContentCard
+                  key={post._id}
+                  content={post}
+                  userSession={session}
+                />
               ),
             )}
 
