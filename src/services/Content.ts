@@ -47,12 +47,21 @@ const getContent = async (
 
   let posts: Contents[] | (Contents[] & { user: Users })
   if (creator === "null") {
-    posts = await postsQuery.populate({
-      path: "creator",
-      model: User,
-    })
+    posts = await postsQuery
+      .populate({
+        path: "creator",
+        model: User,
+      })
+      .populate({
+        path: "commentsSubset.author",
+        select: "name image"
+      })
   } else {
     posts = await postsQuery
+      .populate({
+        path: "commentsSubset.author",
+        select: "name image"
+      })
   }
 
   const isFinite = total < limit

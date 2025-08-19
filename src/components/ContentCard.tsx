@@ -131,9 +131,18 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
               <Comment
                 key={index}
                 comment={{
-                  ...comment,
                   _id: comment._id.toString(),
-                  author: comment.author.toString(),
+                  text: comment.text,
+                  createdAt: typeof comment.createdAt === 'string' 
+                    ? comment.createdAt 
+                    : comment.createdAt.toISOString(),
+                  author: typeof comment.author === 'string' 
+                    ? { _id: comment.author, name: 'Utilisateur', image: undefined }
+                    : {
+                        _id: comment.author._id.toString(),
+                        name: comment.author.name || 'Utilisateur',
+                        image: comment.author.image
+                      },
                   likes: comment.likes.map((like) => like.toString()),
                 }}
               />

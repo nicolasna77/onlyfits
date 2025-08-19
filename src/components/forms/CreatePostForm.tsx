@@ -27,7 +27,7 @@ const formSchema = z.object({
   description: z
     .string()
     .min(1, "Le contenu est requis")
-    .max(10000, "Le contenu ne peut pas dépasser 10000 caractères"),
+    .max(50000, "Le contenu ne peut pas dépasser 50000 caractères"), // Augmenté pour gérer les images compressées
   isPublic: z.boolean(),
 })
 
