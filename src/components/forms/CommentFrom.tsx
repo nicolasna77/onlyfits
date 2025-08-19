@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { authClient } from "@/lib/auth-client"
 import { addComment } from "@/services/Comment"
 import { LogIn, Send } from "lucide-react"
 import { Textarea } from "../ui/textarea"
+import AvatarUser from "../AvatarUser"
 
 type CommentFromProps = {
   contentId: string
@@ -84,11 +84,7 @@ const CommentFrom = ({
     <div className="p-4 border-t border-border space-y-3">
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="flex items-start gap-3">
-          <Avatar className="w-8 h-8">
-            <AvatarFallback className="bg-primary/10 text-primary text-xs">
-              {session.user.name?.charAt(0) || "?"}
-            </AvatarFallback>
-          </Avatar>
+          <AvatarUser user={session.user} />
           <div className="flex-1 space-y-2">
             <Textarea
               value={commentText}
