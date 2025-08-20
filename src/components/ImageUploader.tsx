@@ -1,14 +1,14 @@
 "use client"
 
-import { useState, useRef } from "react"
-import { ImagePlusIcon, XIcon, Loader2 } from "lucide-react"
-import { toast } from "sonner"
 import {
-  uploadUserImage,
   deleteUserImage,
+  uploadUserImage,
   type ImageType,
 } from "@/services/ImageUpload"
+import { ImagePlusIcon, Loader2, XIcon } from "lucide-react"
 import Image from "next/image"
+import { useRef, useState, type ChangeEvent } from "react"
+import { toast } from "sonner"
 
 type ImageUploaderProps = {
   imageType: ImageType
@@ -33,7 +33,7 @@ export default function ImageUploader({
     md: imageType === "avatar" ? "size-20" : "h-32",
     lg: imageType === "avatar" ? "size-32" : "h-48",
   }
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
 
     if (file) {
