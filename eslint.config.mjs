@@ -74,6 +74,19 @@ const eslintConfig = [
       "grouped-accessor-pairs": ["error", "getBeforeSet"],
       "guard-for-in": "error",
       "init-declarations": ["error", "always"],
+      "logical-assignment-operators": [
+        "error",
+        "always",
+        {
+          enforceForIfStatements: true,
+        },
+      ],
+      "max-classes-per-file": [
+        "error",
+        {
+          ignoreExpressions: true,
+        },
+      ],
     },
   },
 ]

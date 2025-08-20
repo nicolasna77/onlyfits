@@ -9,9 +9,7 @@ declare global {
 
 let cached = global.mongoose
 
-if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null }
-}
+cached ||= global.mongoose = { conn: null, promise: null }
 
 async function dbConnect() {
   const databaseUrl = process.env.DATABASE_URL!

@@ -172,25 +172,19 @@ export async function cancelSubscription(subscriptionId: string) {
           | "incomplete"
           | "unpaid"
         subscription.cancelAtPeriodEnd = true
-        if (subscription.updatedAt) {
-          subscription.updatedAt = new Date()
-        }
+        subscription.updatedAt ||= new Date()
       } catch (stripeError) {
         console.error("❌ Erreur Stripe:", stripeError)
         // Continuer avec l'annulation locale même si Stripe échoue
         subscription.status = "canceled"
         subscription.cancelAtPeriodEnd = true
-        if (subscription.updatedAt) {
-          subscription.updatedAt = new Date()
-        }
+        subscription.updatedAt ||= new Date()
       }
     } else {
       // Abonnement local seulement
       subscription.status = "canceled"
       subscription.cancelAtPeriodEnd = true
-      if (subscription.updatedAt) {
-        subscription.updatedAt = new Date()
-      }
+      subscription.updatedAt ||= new Date()
     }
 
     const savedSubscription = await errorHandling(
