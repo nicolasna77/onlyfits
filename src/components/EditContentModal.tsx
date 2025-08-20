@@ -1,17 +1,17 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
 import { updateContent } from "@/services/Content"
 import { useRouter } from "next/navigation"
-import RichTextEditor from "./text-editor"
+import { useState, useTransition } from "react"
 import { toast } from "sonner"
+import RichTextEditor from "./text-editor"
 
 type EditContentModalProps = {
   isOpen: boolean
@@ -41,7 +41,7 @@ const EditContentModal = ({
     startTransition(async () => {
       try {
         console.log("🚀 Starting content update for ID:", contentId)
-        console.log("📝 New content:", content.substring(0, 100) + "...")
+        console.log("📝 New content:", `${content.substring(0, 100)}...`)
 
         // Show loading state
         toast.loading("Mise à jour du contenu...")

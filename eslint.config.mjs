@@ -89,6 +89,10 @@ const eslintConfig = [
       ],
 
       // 251,
+      "prefer-rest-params": "error",
+      "prefer-spread": "error",
+      "prefer-template": "error",
+      radix: "error",
       "require-await": "error",
       "require-unicode-regexp": "warn", // to change to error
       "symbol-description": "error",
