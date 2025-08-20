@@ -89,6 +89,18 @@ const eslintConfig = [
       ],
 
       // 251,
+      "prefer-destructuring": "error",
+      "prefer-exponentiation-operator": "error",
+      "prefer-numeric-literals": "error",
+      "prefer-object-has-own": "error",
+      "prefer-object-spread": "error",
+      "prefer-promise-reject-errors": "error",
+      "prefer-regex-literals": [
+        "error",
+        {
+          disallowRedundantWrapping: true,
+        },
+      ],
       "prefer-rest-params": "error",
       "prefer-spread": "error",
       "prefer-template": "error",

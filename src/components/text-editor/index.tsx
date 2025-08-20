@@ -112,7 +112,7 @@ export default function RichTextEditor({
           event.dataTransfer.files &&
           event.dataTransfer.files[0]
         ) {
-          const file = event.dataTransfer.files[0]
+          const [file] = event.dataTransfer.files
 
           if (file.type.includes("image/")) {
             // Empêcher le comportement par défaut et traiter l'upload de façon asynchrone

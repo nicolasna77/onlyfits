@@ -131,7 +131,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       plansResult.plans &&
       plansResult.plans.length > 0
     ) {
-      const plan = plansResult.plans[0] // Un seul plan par créateur
+      const [plan] = plansResult.plans // Un seul plan par créateur
 
       if ((plan.isActive as boolean) === true) {
         creatorPlan = {

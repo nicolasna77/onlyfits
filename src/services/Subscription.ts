@@ -531,7 +531,7 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
       }
     }
 
-    const plan = plansResult.plans[0]
+    const [plan] = plansResult.plans
     const priceInCents = Math.round((Number(plan.metadata?.price) || 0) * 100)
     // Créer une session de paiement Stripe
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {

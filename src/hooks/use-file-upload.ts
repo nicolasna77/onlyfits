@@ -102,7 +102,7 @@ export const useFileUpload = (
           }
 
           if (type.endsWith("/*")) {
-            const baseType = type.split("/")[0]
+            const [baseType] = type.split("/")
 
             return fileType.startsWith(`${baseType}/`)
           }
@@ -341,7 +341,7 @@ export const useFileUpload = (
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
         // In single file mode, only use the first file
         if (!multiple) {
-          const file = e.dataTransfer.files[0]
+          const [file] = e.dataTransfer.files
           addFiles([file])
         } else {
           addFiles(e.dataTransfer.files)
@@ -404,5 +404,5 @@ export const formatBytes = (bytes: number, decimals = 2): string => {
   const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
   const i = Math.floor(Math.log(bytes) / Math.log(k))
 
-  return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + sizes[i]
+  return Number.parseFloat((bytes / k ** i).toFixed(dm)) + sizes[i]
 }
