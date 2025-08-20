@@ -52,17 +52,11 @@ const TopCreator = async () => {
           </p>
         ) : (
           <ul className="space-y-4">
-            {topUsersWithFollowers.map((user, index) => (
+            {topUsersWithFollowers.map((user) => (
               <li key={user._id} className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="relative">
                     <AvatarUser user={user} />
-
-                    {index < 3 && (
-                      <div className="absolute -top-1 -right-1 bg-yellow-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
-                        {index + 1}
-                      </div>
-                    )}
                   </div>
                   <div>
                     <div className="flex items-center">

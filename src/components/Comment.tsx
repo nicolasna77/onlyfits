@@ -10,12 +10,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { FunctionComponent } from "react"
 import { Heart, Edit, Trash2, Check, X, MoreVertical } from "lucide-react"
-import { useState, useTransition, useMemo, useEffect } from "react"
+import { useState, useTransition, useEffect } from "react"
 
 import { useRouter } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
 import { deleteComment, updateComment, likeComment } from "@/services/Comment"
-import AvatarUser from "./AvatarUser"
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 
 type CommentProps = {
   comment: {
@@ -45,28 +45,18 @@ const Comment: FunctionComponent<CommentProps> = ({
   const [editText, setEditText] = useState(comment.text)
   const [likesCount, setLikesCount] = useState(comment.likes.length)
   const [isLiked, setIsLiked] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
   const [isPending, startTransition] = useTransition()
-  const [isClient, setIsClient] = useState(false)
   const router = useRouter()
 
-  // Ensure client-only rendering for session-dependent features
   useEffect(() => {
-    setIsClient(true)
+    setIsMounted(true)
     if (session?.user?.id) {
       setIsLiked(comment.likes.includes(session.user.id))
     }
   }, [session?.user?.id, comment.likes])
 
-  // Memoize computed values to prevent unnecessary re-renders
-  const isAuthor = useMemo(
-    () => isClient && session?.user?.id === comment.author._id,
-    [isClient, session?.user?.id, comment.author._id]
-  )
-  
-  const shouldShowDropdown = useMemo(
-    () => isClient && isAuthor && !isEditing && !sessionPending,
-    [isClient, isAuthor, isEditing, sessionPending]
-  )
+  const shouldShowDropdown = isMounted && !isEditing && !sessionPending
 
   const handleDelete = async () => {
     if (!session?.user?.id) {
@@ -127,15 +117,14 @@ const Comment: FunctionComponent<CommentProps> = ({
       <div className="p-4">
         <footer className="flex justify-between items-center mb-2">
           <div className="flex items-center">
-            <div className="inline-flex items-center mr-3 text-sm text-foreground font-semibold">
-              <AvatarUser
-                user={{
-                  _id: comment.author._id,
-                  name: comment.author.name,
-                  image: comment.author.image,
-                }}
-                className="mr-2 w-6 h-6"
-              />
+            <div className="inline-flex items-center gap-4 mr-3 text-sm text-foreground font-semibold">
+              <Avatar>
+                <AvatarImage
+                  src={comment.author.image}
+                  alt={comment.author.name}
+                />
+                <AvatarFallback>{comment.author.name.charAt(0)}</AvatarFallback>
+              </Avatar>
               {comment.author.name}
             </div>
             <time className="text-sm text-muted-foreground">
@@ -200,16 +189,16 @@ const Comment: FunctionComponent<CommentProps> = ({
 
         <div className="flex items-center space-x-4">
           <Button
+            size={"sm"}
             type="button"
-            size={"icon"}
             onClick={handleLike}
-            variant="secondary"
+            variant={isLiked ? "outline" : "ghost"}
           >
             <Heart
               className={`mr-1.5 w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}`}
-            />
+            />{" "}
+            {likesCount > 0 && `${likesCount} `}
           </Button>
-          {likesCount > 0 && `${likesCount} J'`}
         </div>
       </div>
     </article>
