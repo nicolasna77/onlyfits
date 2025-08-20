@@ -35,6 +35,37 @@ type UserProfilePageProps = {
   }>
 }
 
+const getUserSubscriptionStatus = async (userId: string) => {
+  try {
+    const subscriptionResult = await isUserSubscribedToCreator(userId)
+
+    if (
+      subscriptionResult &&
+      "success" in subscriptionResult &&
+      subscriptionResult.success
+    ) {
+      return {
+        isSubscribed: subscriptionResult.isSubscribed,
+        subscription: subscriptionResult.subscription
+          ? {
+              _id: String(subscriptionResult.subscription._id),
+              plan: subscriptionResult.subscription.plan,
+              status: subscriptionResult.subscription.status,
+            }
+          : undefined,
+      }
+    } else {
+      return {
+        isSubscribed: false,
+        subscription: undefined,
+      }
+    }
+  } catch (error) {
+    console.error("Erreur lors de la vérification de l'abonnement:", error)
+  }
+  return { isSubscribed: false, subscription: undefined }
+}
+
 const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   params,
   searchParams,
@@ -121,39 +152,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
     // Vérifier si l'utilisateur est abonné à ce créateur
     if (session?.user?.id) {
-      try {
-        const subscriptionResult = await isUserSubscribedToCreator(user.id)
-
-        if (
-          subscriptionResult &&
-          "success" in subscriptionResult &&
-          subscriptionResult.success
-        ) {
-          userSubscriptionStatus = {
-            isSubscribed: subscriptionResult.isSubscribed,
-            subscription: subscriptionResult.subscription
-              ? {
-                  _id: String(subscriptionResult.subscription._id),
-                  plan: subscriptionResult.subscription.plan,
-                  status: subscriptionResult.subscription.status,
-                }
-              : undefined,
-          }
-        } else {
-          // Valeur par défaut si la vérification échoue
-          userSubscriptionStatus = {
-            isSubscribed: false,
-            subscription: undefined,
-          }
-        }
-      } catch (error) {
-        console.error("Erreur lors de la vérification de l'abonnement:", error)
-        // Valeur par défaut en cas d'erreur
-        userSubscriptionStatus = {
-          isSubscribed: false,
-          subscription: undefined,
-        }
-      }
+      userSubscriptionStatus = await getUserSubscriptionStatus(user.id)
     }
   }
 
