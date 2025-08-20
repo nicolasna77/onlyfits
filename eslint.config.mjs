@@ -88,7 +88,41 @@ const eslintConfig = [
         },
       ],
 
-      // 251,
+      "no-underscore-dangle": [
+        "error",
+        { allow: ["_id"], allowFunctionParams: false },
+      ],
+      "no-unneeded-ternary": [
+        "error",
+        {
+          defaultAssignment: false,
+        },
+      ],
+      "no-unused-expressions": [
+        "error",
+        {
+          enforceForJSX: true,
+        },
+      ],
+      // 184 207,
+      "no-useless-call": "error",
+      "no-useless-computed-key": [
+        "error",
+        {
+          enforceForClassMembers: true,
+        },
+      ],
+      "no-useless-concat": "error",
+      "no-useless-constructor": "error",
+      "no-useless-rename": "error",
+      "no-useless-return": "error",
+      "no-var": "error",
+      "no-warning-comments": [
+        "warn", // todo: change to error (ironique sa mere bruh)
+        {
+          terms: ["todo"],
+        },
+      ],
       "object-shorthand": ["error", "always"],
       "one-var": ["error", "never"],
       "operator-assignment": ["error", "always"],

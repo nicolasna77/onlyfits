@@ -75,9 +75,9 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  const _filter = decodeFilter(filter)
+  const decodedFilter = decodeFilter(filter)
   const user = await User.findById(id)
-  const { posts: postsData } = await getContent(_filter, 20, 0, id)
+  const { posts: postsData } = await getContent(decodedFilter, 20, 0, id)
   const posts = JSON.parse(postsData)
   const followersResult = await getFollowersCount(user.id)
   const followingResult = await getFollowingCount(user.id)
@@ -121,6 +121,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       }
     | undefined = undefined
 
+  // Todo: make code more simple. Je suis pas convaincu de la logique ici
   if (session?.user?.id !== user.id) {
     const plansResult = await getPlansByCreator(user.id)
 

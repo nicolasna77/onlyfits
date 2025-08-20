@@ -111,7 +111,7 @@ export default function SubscriptionPlansManager({
   }
   const handleToggleStatus = async (planId: string, currentStatus: string) => {
     try {
-      const newStatus = currentStatus === "active" ? false : true
+      const newStatus = currentStatus !== "active"
       const { updatePlan } = await import("@/services/Plan")
       const result = await updatePlan(planId, { isActive: newStatus })
 
