@@ -91,7 +91,7 @@ export function AutoComplete<T extends string>({
               value={searchValue}
               onValueChange={onSearchValueChange}
               onKeyDown={(e) => setOpen(e.key !== "Escape")}
-              onMouseDown={() => setOpen((open) => !!searchValue || !open)}
+              onMouseDown={() => setOpen((open) => Boolean(searchValue) || !open)}
               onFocus={() => setOpen(true)}
               onBlur={onInputBlur}
             >

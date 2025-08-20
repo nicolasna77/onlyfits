@@ -212,7 +212,8 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
         },
         likes: optimisticComment.likes,
       }
-    } else {
+    }
+ 
       const dbComment = comment as CommentSubsetItem
 
       return {
@@ -249,7 +250,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           ? dbComment.likes.map((like) => like.toString())
           : [],
       }
-    }
   }
 
   if (isDeleted) {

@@ -40,25 +40,28 @@ const getUserSubscriptionStatus = async (userId: string) => {
     const subscriptionResult = await isUserSubscribedToCreator(userId)
 
     if (
-      subscriptionResult &&
-      "success" in subscriptionResult &&
-      subscriptionResult.success
+      !(
+        subscriptionResult &&
+        "success" in subscriptionResult &&
+        subscriptionResult.success
+      )
     ) {
-      return {
-        isSubscribed: subscriptionResult.isSubscribed,
-        subscription: subscriptionResult.subscription
-          ? {
-              _id: String(subscriptionResult.subscription._id),
-              plan: subscriptionResult.subscription.plan,
-              status: subscriptionResult.subscription.status,
-            }
-          : undefined,
-      }
-    } else {
       return {
         isSubscribed: false,
         subscription: undefined,
       }
+    }
+
+    
+return {
+      isSubscribed: subscriptionResult.isSubscribed,
+      subscription: subscriptionResult.subscription
+        ? {
+            _id: String(subscriptionResult.subscription._id),
+            plan: subscriptionResult.subscription.plan,
+            status: subscriptionResult.subscription.status,
+          }
+        : undefined,
     }
   } catch (error) {
     console.error("Erreur lors de la vérification de l'abonnement:", error)

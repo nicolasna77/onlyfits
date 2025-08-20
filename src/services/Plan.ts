@@ -88,7 +88,7 @@ export async function createPlan(planData: {
       limits: planData.limits || {},
       group: planData.group,
       freeTrial: {
-        enabled: !!planData.freeTrialDays,
+        enabled: Boolean(planData.freeTrialDays),
         days: planData.freeTrialDays || 0,
       },
       isActive: true,

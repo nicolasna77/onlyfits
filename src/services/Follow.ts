@@ -106,7 +106,7 @@ export async function isFollowing(userIdToCheck: string) {
 
     return {
       success: true,
-      isFollowing: !!existingFollow,
+      isFollowing: Boolean(existingFollow),
     }
   } catch (error) {
     return returnError(error)
