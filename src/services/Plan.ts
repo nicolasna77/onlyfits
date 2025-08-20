@@ -241,9 +241,7 @@ export async function updatePlan(
     // Vérifier que l'utilisateur est le créateur du plan
     await errorHandling(
       "unauthorized.admin",
-      () => {
-        return plan.metadata?.creatorId === userId
-      },
+      () => plan.metadata?.creatorId === userId,
       HTTP_STATUS.FORBIDDEN,
     )
 
@@ -301,9 +299,7 @@ export async function deletePlan(planId: string) {
     // Vérifier que l'utilisateur est le créateur du plan
     await errorHandling(
       "unauthorized.admin",
-      () => {
-        return plan.metadata?.creatorId === userId
-      },
+      () => plan.metadata?.creatorId === userId,
       HTTP_STATUS.FORBIDDEN,
     )
 

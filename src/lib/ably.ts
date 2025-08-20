@@ -11,15 +11,11 @@ declare global {
 let cachedAbly = global.ably
 let cachedChatClient = global.chatClient
 
-if (!cachedAbly) {
-  cachedAbly = global.ably = new Ably.Realtime({
-    authUrl: `${process.env.BETTER_AUTH_URL || "http://localhost:3000"}/api/AblyToken`,
-  })
-}
+cachedAbly ||= global.ably = new Ably.Realtime({
+  authUrl: `${process.env.BETTER_AUTH_URL || "http://localhost:3000"}/api/AblyToken`,
+})
 
-if (!cachedChatClient) {
-  cachedChatClient = global.chatClient = new ChatClient(cachedAbly)
-}
+cachedChatClient ||= global.chatClient = new ChatClient(cachedAbly)
 
 const ablyClient = cachedAbly
 const chatClient = cachedChatClient

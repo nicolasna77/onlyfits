@@ -4,7 +4,7 @@ import { errorHandling } from "@/lib/errorHandling"
 import { Content } from "@/models/Content"
 
 const getContentApiHelper = async (contentId: string) => {
-  // cast (todo: fix type partout cette fonction est utilisé)
+  // Cast (todo: fix type partout cette fonction est utilisé)
   const mongoContentId = new (await import("mongoose")).Types.ObjectId(
     contentId,
   )

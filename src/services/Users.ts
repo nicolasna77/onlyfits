@@ -244,7 +244,7 @@ export const deleteUserById = async (
       async () => {
         await auth.api.banUser({
           body: {
-            userId: userId, // required
+            userId: userId, // Required
             banReason: "Spamming",
             banExpiresIn: 60 * 60 * 24 * 7,
           },
@@ -346,8 +346,12 @@ export const updateProfile = async (
     const name = formData.get("name") as string
     const bio = formData.get("bio") as string
 
-    if (name) updateData.name = name
-    if (bio !== undefined) updateData.bio = bio
+    if (name) {
+      updateData.name = name
+    }
+    if (bio !== undefined) {
+      updateData.bio = bio
+    }
 
     // Handle file uploads
     const profileImageFile = formData.get("profileImage") as File

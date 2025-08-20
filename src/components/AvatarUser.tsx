@@ -15,7 +15,9 @@ const AvatarUser = ({
   user: (User | AvatarUserProps) | undefined
   className?: string
 }) => {
-  if (!user) return null
+  if (!user) {
+    return null
+  }
 
   const imageUrl = user.image || "/default-avatar.png"
 

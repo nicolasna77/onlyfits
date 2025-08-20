@@ -1,10 +1,12 @@
+import AvatarUser from "@/components/AvatarUser"
 import ClientSubscriptionStatus from "@/components/ClientSubscriptionStatus"
 import ContentCard from "@/components/ContentCard"
-import SubscriptionModal from "@/components/SubscriptionModal"
 import EditProfileDialog from "@/components/EditProfileDialog"
 import FilterDropDown from "@/components/FilterDropDown"
+import FollowButton from "@/components/FollowButton"
 import CreatePostForm from "@/components/forms/CreatePostForm"
 import ShareProfilePopup from "@/components/ShareProfilePopup"
+import SubscriptionModal from "@/components/SubscriptionModal"
 import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
 import TopCreator from "@/components/TopCreator"
 import { Button } from "@/components/ui/button"
@@ -16,23 +18,52 @@ import { searchParamsCache } from "@/lib/searchParamsCache"
 import { type Contents } from "@/models/Content"
 import User, { type Users } from "@/models/User"
 import { getContent } from "@/services/Content"
+import { getFollowersCount, getFollowingCount } from "@/services/Follow"
 import { getPlansByCreator } from "@/services/Plan"
 import { isUserSubscribedToCreator } from "@/services/Subscription"
 import type { Lang } from "@/types/i18n"
-import { Star, MessageSquareTextIcon } from "lucide-react"
+import { MessageSquareTextIcon, Star } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
 import Image from "next/image"
 import Link from "next/link"
-import AvatarUser from "@/components/AvatarUser"
-import FollowButton from "@/components/FollowButton"
-import { getFollowersCount, getFollowingCount } from "@/services/Follow"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string; locale: Lang }>
   searchParams: Promise<{
     filter: string
   }>
+}
+
+const getUserSubscriptionStatus = async (userId: string) => {
+  try {
+    const subscriptionResult = await isUserSubscribedToCreator(userId)
+
+    if (
+      subscriptionResult &&
+      "success" in subscriptionResult &&
+      subscriptionResult.success
+    ) {
+      return {
+        isSubscribed: subscriptionResult.isSubscribed,
+        subscription: subscriptionResult.subscription
+          ? {
+              _id: String(subscriptionResult.subscription._id),
+              plan: subscriptionResult.subscription.plan,
+              status: subscriptionResult.subscription.status,
+            }
+          : undefined,
+      }
+    } else {
+      return {
+        isSubscribed: false,
+        subscription: undefined,
+      }
+    }
+  } catch (error) {
+    console.error("Erreur lors de la vérification de l'abonnement:", error)
+  }
+  return { isSubscribed: false, subscription: undefined }
 }
 
 const UserProfilePage: NextPage<UserProfilePageProps> = async ({
@@ -121,44 +152,16 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
     // Vérifier si l'utilisateur est abonné à ce créateur
     if (session?.user?.id) {
-      try {
-        const subscriptionResult = await isUserSubscribedToCreator(user.id)
-
-        if (
-          subscriptionResult &&
-          "success" in subscriptionResult &&
-          subscriptionResult.success
-        ) {
-          userSubscriptionStatus = {
-            isSubscribed: subscriptionResult.isSubscribed,
-            subscription: subscriptionResult.subscription
-              ? {
-                  _id: String(subscriptionResult.subscription._id),
-                  plan: subscriptionResult.subscription.plan,
-                  status: subscriptionResult.subscription.status,
-                }
-              : undefined,
-          }
-        } else {
-          // Valeur par défaut si la vérification échoue
-          userSubscriptionStatus = {
-            isSubscribed: false,
-            subscription: undefined,
-          }
-        }
-      } catch (error) {
-        console.error("Erreur lors de la vérification de l'abonnement:", error)
-        // Valeur par défaut en cas d'erreur
-        userSubscriptionStatus = {
-          isSubscribed: false,
-          subscription: undefined,
-        }
-      }
+      userSubscriptionStatus = await getUserSubscriptionStatus(user.id)
     }
   }
 
-  if (!id) return null
-  if (!user) return <>User not found</>
+  if (!id) {
+    return null
+  }
+  if (!user) {
+    return <>User not found</>
+  }
 
   return (
     <div className="min-h-screen bg-background">

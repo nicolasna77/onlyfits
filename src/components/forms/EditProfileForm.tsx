@@ -1,12 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
-import { CheckIcon } from "lucide-react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-
-import { useCharacterLimit } from "@/hooks/use-character-limit"
+import ImageUploader from "@/components/ImageUploader"
 import { Button } from "@/components/ui/button"
 import {
   DialogClose,
@@ -18,11 +12,15 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useCharacterLimit } from "@/hooks/use-character-limit"
 import { updateProfile } from "@/services/Users"
-import ImageUploader from "@/components/ImageUploader"
-import { toast } from "sonner"
-import { Loader2 } from "lucide-react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { CheckIcon, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { useId, useState } from "react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
 
 const formSchema = z.object({
   username: z
@@ -96,12 +94,16 @@ export default function EditProfileForm({
 
       const formData = new FormData()
 
-      if (data.username) formData.append("name", data.username)
-      if (data.bio) formData.append("bio", data.bio)
+      if (data.username) {
+        formData.append("name", data.username)
+      }
+      if (data.bio) {
+        formData.append("bio", data.bio)
+      }
 
       const result = await updateProfile(formData)
 
-      if ('error' in result) {
+      if ("error" in result) {
         toast.error(result.error.message || "Erreur lors de la mise à jour")
         return
       }

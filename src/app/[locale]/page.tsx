@@ -1,17 +1,17 @@
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
-import { searchParamsCache } from "@/lib/searchParamsCache"
+import InfiniteScroll from "@/components/InfiniteScroll"
+import TopCreator from "@/components/TopCreator"
+import { auth } from "@/lib/auth"
 import { decodeFilter } from "@/lib/encodeFilter"
+import { searchParamsCache } from "@/lib/searchParamsCache"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
-import type { NextPage } from "next"
-import InfiniteScroll from "@/components/InfiniteScroll"
-import TopCreator from "@/components/TopCreator"
 import { Bug } from "lucide-react"
+import type { NextPage } from "next"
+import { headers } from "next/headers"
 
 type Props = {
   searchParams: Promise<{

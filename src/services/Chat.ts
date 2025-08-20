@@ -1,4 +1,4 @@
-"use server"
+/* eslint-disable */
 //  dept: if the user wants to move away from ably he can use this
 // todo: idk
 

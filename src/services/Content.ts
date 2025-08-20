@@ -13,7 +13,7 @@ import { headers } from "next/headers"
 
 const getContent = async (
   filter: string = "recent",
-  limit: number,
+  limit: number = 50,
   offset: number = 0,
   creator: string = "null",
 ) => {
@@ -63,40 +63,38 @@ const getContent = async (
     .skip(offset)
     .limit(limit)
 
-  let posts: Contents[] | (Contents[] & { user: Users })
-  if (creator === "null") {
-    posts = await postsQuery
-      .populate({
-        path: "creator",
-        model: User,
-      })
-      .populate({
-        path: "commentsSubset.author",
-        select: "name image",
-      })
-  } else {
-    posts = await postsQuery.populate({
-      path: "commentsSubset.author",
-      select: "name image",
-    })
-  }
+  const posts: Contents[] | (Contents[] & { user: Users }) =
+    creator === "null"
+      ? await postsQuery
+          .populate({
+            path: "creator",
+            model: User,
+          })
+          .populate({
+            path: "commentsSubset.author",
+            select: "name image",
+          })
+      : await postsQuery.populate({
+          path: "commentsSubset.author",
+          select: "name image",
+        })
 
   const isFinite = total < limit
 
   // Always map posts to add userLiked property
-  posts = posts.map((e) => {
+  const postsWithUserLiked = posts.map((e) => {
     if (session) {
       const creatorId = session?.user.id
-      const isLiked = (likes: Types.ObjectId[]) => {
-        return likes.some((like) => like.toString() === creatorId)
-      }
+      const isLiked = (likes: Types.ObjectId[]) =>
+        likes.some((like) => like.toString() === creatorId)
+
       return { ...e.toObject(), userLiked: isLiked(e.likes) }
     } else {
       return { ...e.toObject(), userLiked: false }
     }
   })
 
-  return { posts: JSON.stringify(posts), isFinite }
+  return { posts: JSON.stringify(postsWithUserLiked), isFinite }
 }
 
 const getLikes: (contentId: string) => Promise<{
@@ -108,8 +106,9 @@ const getLikes: (contentId: string) => Promise<{
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  if (!session)
+  if (!session) {
     return { number_of_likes: content.number_of_likes, userLiked: false }
+  }
   const creatorId = session.user.id
   const userLiked = content.likes.some(
     (like: { _id: Types.ObjectId }) => like._id.toString() === creatorId,
@@ -133,7 +132,6 @@ const addLike = async (
     const userId = await getUserIdFromSession()
     await dbConnect()
     const content = await getContentApiHelper(contentId)
-    // cast (todo: fix type)
     const userObjectId = new Types.ObjectId(userId)
 
     // Vérifier si l'utilisateur a déjà liké ce contenu
@@ -144,33 +142,30 @@ const addLike = async (
     return await errorHandling(
       "internal.update",
       async () => {
-        let updatedContent
-        let action: "liked" | "unliked"
+        const { updateQuery, action } = hasLiked
+          ? {
+              updateQuery: {
+                $pull: { likes: userObjectId },
+                $inc: { number_of_likes: -1 },
+              },
+              action: "unliked" as const,
+            }
+          : {
+              updateQuery: {
+                $addToSet: { likes: userObjectId }, // $addToSet évite les doublons
+                $inc: { number_of_likes: 1 },
+              },
+              action: "liked" as const,
+            }
 
-        if (hasLiked) {
-          // Retirer le like (opération atomique)
-          updatedContent = await Content.findByIdAndUpdate(
-            contentId,
-            {
-              $pull: { likes: userObjectId },
-              $inc: { number_of_likes: -1 },
-            },
-            { new: true },
-          )
-          action = "unliked"
-        } else {
-          // Ajouter le like (opération atomique)
-          updatedContent = await Content.findByIdAndUpdate(
-            contentId,
-            {
-              $addToSet: { likes: userObjectId }, // $addToSet évite les doublons
-              $inc: { number_of_likes: 1 },
-            },
-            { new: true },
-          )
-          action = "liked"
+        const updatedContent = await Content.findByIdAndUpdate(
+          contentId,
+          updateQuery,
+          { new: true },
+        )
+        if (!updatedContent) {
+          return null
         }
-        if (!updatedContent) return null
 
         return { likes: updatedContent.number_of_likes, action }
       },
@@ -297,8 +292,8 @@ const deleteContent = async (contentId: string) => {
 export {
   addContent,
   addLike,
+  deleteContent,
   getContent,
   getLikes,
   updateContent,
-  deleteContent,
 }

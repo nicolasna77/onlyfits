@@ -9,7 +9,7 @@ const getUserIdFromSession = async () => {
     "unauthorized.session",
     async () =>
       auth.api.getSession({
-        headers: await headers(), // you need to pass the headers object.
+        headers: await headers(),
       }),
     HTTP_STATUS.UNAUTHORIZED,
   )
@@ -17,34 +17,39 @@ const getUserIdFromSession = async () => {
   return session!.user.id
 }
 
-const checkId = (userId: string) => {
-  return errorHandling(
+const checkId = (userId: string) =>
+  errorHandling(
     "badRequest.userID",
     () => {
-      if (!userId) return null
+      if (!userId) {
+        return null
+      }
       return true
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-}
-const checkBanned = async (userId: string) => {
-  return errorHandling(
+
+const checkBanned = async (userId: string) =>
+  errorHandling(
     "badRequest.userBanned",
     async () => {
       const user = await findUserById(userId)
-      if (user.banned) return null
+      if (user.banned) {
+        return null
+      }
 
       return true
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-}
 
-const castId = async (userId: string) => {
-  return errorHandling(
+const castId = async (userId: string) =>
+  errorHandling(
     "badRequest.invalidUserID",
     async () => {
-      if (!userId) return null
+      if (!userId) {
+        return null
+      }
       try {
         // Dynamically import mongoose to avoid dependency issues if not always needed
         const mongoose = await import("mongoose")
@@ -57,6 +62,5 @@ const castId = async (userId: string) => {
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-}
 
 export { castId, checkBanned, checkId, getUserIdFromSession }

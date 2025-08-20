@@ -83,21 +83,19 @@ export default function CreatorPlansDisplay({
     loadUserSubscriptions()
   }, [])
 
-  const isSubscribedToPlan = (planName: string) => {
-    return userSubscriptions.some(
+  const isSubscribedToPlan = (planName: string) =>
+    userSubscriptions.some(
       (sub) =>
         sub.plan === planName &&
         (sub.status === "active" || sub.status === "trialing"),
     )
-  }
 
-  const getUserSubscriptionForPlan = (planName: string) => {
-    return userSubscriptions.find(
+  const getUserSubscriptionForPlan = (planName: string) =>
+    userSubscriptions.find(
       (sub) =>
         sub.plan === planName &&
         (sub.status === "active" || sub.status === "trialing"),
     )
-  }
 
   const handleSubscribe = async (planId: string) => {
     try {
@@ -175,7 +173,9 @@ export default function CreatorPlansDisplay({
   }
 
   const parseFeatures = (featuresString?: string) => {
-    if (!featuresString) return []
+    if (!featuresString) {
+      return []
+    }
     return featuresString.split(", ").filter((f) => f.trim().length > 0)
   }
 

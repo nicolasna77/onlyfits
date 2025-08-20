@@ -1,16 +1,94 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+import { FlatCompat } from "@eslint/eslintrc"
+import { dirname } from "path"
+import { fileURLToPath } from "url"
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
 
 const compat = new FlatCompat({
   baseDirectory: __dirname,
-});
+})
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
-];
+  {
+    rules: {
+      "array-callback-return": [
+        "error",
+        {
+          allowImplicit: false,
+          checkForEach: true,
+          allowVoid: true,
+        },
+      ],
+      "no-await-in-loop": "error",
+      "no-constant-binary-expression": "error",
+      "no-constructor-return": "error",
+      "no-duplicate-imports": [
+        "error",
+        {
+          includeExports: true,
+        },
+      ],
+      "no-new-native-nonconstructor": "error",
+      "no-promise-executor-return": [
+        "error",
+        {
+          allowVoid: true,
+        },
+      ],
+      "no-self-compare": "error",
+      "no-template-curly-in-string": "error",
+      "no-unmodified-loop-condition": "error",
+      "no-unreachable-loop": "error",
+      "no-unused-private-class-members": "error",
+      "arrow-body-style": ["error", "as-needed"],
 
-export default eslintConfig;
+      "capitalized-comments": [
+        "error",
+        "always",
+        {
+          ignoreConsecutiveComments: true,
+        },
+      ],
+      "class-methods-use-this": [
+        "error",
+        {
+          enforceForClassFields: true,
+        },
+      ],
+      curly: ["error", "all"],
+      "default-param-last": "error",
+      "dot-notation": "error",
+      eqeqeq: ["error", "always"],
+      "func-name-matching": "error",
+      "func-name-matching": "error",
+      "func-names": "error",
+      "func-style": [
+        "error",
+        "declaration",
+        {
+          allowArrowFunctions: true,
+        },
+      ],
+      "grouped-accessor-pairs": ["error", "getBeforeSet"],
+      "guard-for-in": "error",
+      "init-declarations": ["error", "always"],
+      "logical-assignment-operators": [
+        "error",
+        "always",
+        {
+          enforceForIfStatements: true,
+        },
+      ],
+      "max-classes-per-file": [
+        "error",
+        {
+          ignoreExpressions: true,
+        },
+      ],
+    },
+  },
+]
+
+export default eslintConfig

@@ -85,13 +85,9 @@ export default function SubscriptionPlansManager({
     fetchPlans()
   }, [fetchPlans])
 
-  const getPlanIcon = () => {
-    return <Crown className="size-5 text-primary" />
-  }
+  const getPlanIcon = () => <Crown className="size-5 text-primary" />
 
-  const getPlanLabel = (plan: string) => {
-    return plan
-  }
+  const getPlanLabel = (plan: string) => plan
 
   const getStatusBadge = (status: string) => {
     switch (status) {
