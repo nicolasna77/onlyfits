@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/select"
 import type { ApiResponseType } from "@/types/api"
 
-// const formFieldList = [
+// Const formFieldList = [
 //   { name: "name", type: "text", label: "Name" },
 //   { name: "email", type: "email", label: "Email" },
 //   { name: "role", type: "select", options: ["USER", "ADMIN"] },
@@ -81,7 +81,6 @@ export default function UserForm({
 
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -92,7 +91,7 @@ export default function UserForm({
   })
 
   async function onSubmit(data: FormValues) {
-    // if (data.username === currentUsername) {
+    // If (data.username === currentUsername) {
     //   toast.info("Aucun changement détecté")
     //   onClose?.()
     //   return
@@ -101,13 +100,13 @@ export default function UserForm({
     try {
       setLoading(true)
 
-      // const result = await authClient.updateUser({
+      // Const result = await authClient.updateUser({
       //   name: data.username,
       // })
 
       await formSubmit(data)
 
-      // if (result.error) {
+      // If (result.error) {
       //   toast.error(result.error.message || "Erreur lors de la mise à jour")
       //   return
       // }

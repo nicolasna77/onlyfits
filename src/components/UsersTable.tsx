@@ -21,7 +21,6 @@ const formEditFieldList = [
   { name: "email", type: "email", label: "Email" },
   { name: "role", type: "select", options: ["USER", "ADMIN"] },
 ]
-
 const formEditSchema = z.object({
   email: z.string().email("Email invalide").optional(),
   name: z
@@ -137,7 +136,9 @@ const UsersTable: FC<Props> = ({ data }) => {
       ),
     },
   ]
-  return <DataTable data={data} columns={columns} />
+
+  
+return <DataTable data={data} columns={columns} />
 }
 
 export default UsersTable
