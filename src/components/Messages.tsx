@@ -1,8 +1,7 @@
 "use client"
 import { authClient } from "@/lib/auth-client"
 import { updateChatRoom } from "@/services/ChatRoom"
-import type { ChatMessageEvent, Message } from "@ably/chat"
-import { OrderBy } from "@ably/chat"
+import { OrderBy, type ChatMessageEvent, type Message } from "@ably/chat"
 import { useMessages } from "@ably/chat/react"
 import { useFormatter, useTranslations } from "next-intl"
 import {

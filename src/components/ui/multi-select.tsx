@@ -1,7 +1,6 @@
 "use client"
 
-import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Command,
@@ -17,6 +16,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
+import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react"
 import {
   createContext,
   useCallback,
@@ -28,7 +29,6 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react"
-import { Badge } from "@/components/ui/badge"
 
 type MultiSelectContextType = {
   open: boolean
@@ -155,7 +155,9 @@ export function MultiSelectValue({
     const overflowElement = overflowRef.current
 
     if (overflowElement != null) overflowElement.style.display = "none"
-    itemsRef.current.forEach((child) => child.style.removeProperty("display"))
+    itemsRef.current.forEach((child) => {
+      child.style.removeProperty("display")
+    })
     let amount = 0
     for (let i = itemsRef.current.size - 1; i >= 0; i--) {
       const child = [...itemsRef.current][i]

@@ -14,8 +14,7 @@ import { authClient } from "@/lib/auth-client"
 import { Mail, User } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { useEffect, useState } from "react"
-import type { FunctionComponent } from "react"
+import { useEffect, useState, type FunctionComponent } from "react"
 import ThemeSwitcher from "./SwitchTheme"
 
 const DropDownNav: FunctionComponent = () => {

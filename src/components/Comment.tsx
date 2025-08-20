@@ -1,20 +1,24 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { FunctionComponent } from "react"
-import { Heart, Edit, Trash2, Check, X, MoreVertical } from "lucide-react"
-import { useState, useTransition, useEffect } from "react"
+import { Textarea } from "@/components/ui/textarea"
+import { Check, Edit, Heart, MoreVertical, Trash2, X } from "lucide-react"
+import {
+  useEffect,
+  useState,
+  useTransition,
+  type FunctionComponent,
+} from "react"
 
-import { useRouter } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
-import { deleteComment, updateComment, likeComment } from "@/services/Comment"
+import { deleteComment, likeComment, updateComment } from "@/services/Comment"
+import { useRouter } from "next/navigation"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 
 type CommentProps = {
