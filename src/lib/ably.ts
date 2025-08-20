@@ -4,6 +4,7 @@ import * as Ably from "ably"
 declare global {
   // eslint-disable-next-line no-var
   var ably: Ably.Realtime | null
+  // eslint-disable-next-line no-var
   var chatClient: ChatClient | null
 }
 
