@@ -14,7 +14,6 @@ const TopCreator = async () => {
     headers: await headers(),
   })
 
-  // Récupérer le nombre de followers pour chaque utilisateur
   const topUsersWithFollowers = await Promise.all(
     topUsers.map(async (user) => {
       const followersResult = await getFollowersCount(user._id.toString())
@@ -23,7 +22,6 @@ const TopCreator = async () => {
           ? followersResult.count
           : 0
 
-      // Vérifier si l'utilisateur connecté suit cette personne
       let initialIsFollowing = false
       if (session?.user?.id && session.user.id !== user._id.toString()) {
         const followResult = await isFollowing(user._id.toString())

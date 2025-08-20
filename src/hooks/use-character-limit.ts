@@ -1,6 +1,6 @@
 "use client"
 
-import { ChangeEvent, useState } from "react"
+import { useState, type ChangeEvent } from "react"
 
 type UseCharacterLimitProps = {
   maxLength: number
@@ -15,7 +15,7 @@ export function useCharacterLimit({
   const [characterCount, setCharacterCount] = useState(initialValue.length)
 
   const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const newValue = e.target.value
     if (newValue.length <= maxLength) {

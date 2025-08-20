@@ -122,7 +122,7 @@ export default function MenuBar({
   ]
 
   return (
-    <div className="border rounded-md p-1 mb-1 bg-slate-50 z-50">
+    <div className="border border-border rounded-md p-1 mb-1 bg-background z-50">
       {/* Tous les outils en petit sur une ligne */}
       <div className="flex flex-wrap items-center gap-1">
         {/* Titres */}
@@ -138,7 +138,7 @@ export default function MenuBar({
           </Toggle>
         ))}
 
-        <div className="w-px h-6 bg-gray-300 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
 
         {/* Formatage */}
         {formatOptions.map((option, index) => (
@@ -153,7 +153,7 @@ export default function MenuBar({
           </Toggle>
         ))}
 
-        <div className="w-px h-6 bg-gray-300 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
 
         {/* Alignement */}
         {alignOptions.map((option, index) => (
@@ -168,7 +168,7 @@ export default function MenuBar({
           </Toggle>
         ))}
 
-        <div className="w-px h-6 bg-gray-300 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
 
         {/* Listes */}
         {listOptions.map((option, index) => (
@@ -183,7 +183,7 @@ export default function MenuBar({
           </Toggle>
         ))}
 
-        <div className="w-px h-6 bg-gray-300 mx-1" />
+        <div className="w-px h-6 bg-border mx-1" />
 
         {/* Média */}
         <Button
@@ -210,13 +210,13 @@ export default function MenuBar({
 
       {/* Zone d'input vidéo */}
       {showVideoInput && (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 border rounded-md bg-white">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 border border-border rounded-md bg-background">
           <input
             type="text"
             placeholder="YouTube ou Vimeo URL"
             value={videoUrl}
             onChange={(e) => setVideoUrl(e.target.value)}
-            className="flex-1 px-2 py-1 text-sm border rounded min-w-0"
+            className="flex-1 px-2 py-1 text-sm border border-border rounded min-w-0 bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 handleVideoEmbed()

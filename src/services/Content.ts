@@ -12,7 +12,7 @@ import { Types } from "mongoose"
 import { headers } from "next/headers"
 
 const getContent = async (
-  filter: string[] | "all",
+  filter: string = "recent",
   limit: number,
   offset: number = 0,
   creator: string = "null",
@@ -25,23 +25,41 @@ const getContent = async (
     query.creator = creator
   }
 
-  if (filter !== "all") {
-    if (Array.isArray(filter)) {
-      if (filter.length > 0) {
-        query.type = { $in: filter }
-      }
-    } else {
-      query.type = filter
-    }
-  }
-
   const session = await auth.api.getSession({
     headers: await headers(),
   })
 
   const total = await Content.countDocuments(query)
+
+  // Définir le tri en fonction du filtre
+  let sortCriteria: { [key: string]: 1 | -1 } = { createdAt: -1 }
+
+  switch (filter) {
+    case "recent":
+      sortCriteria = { createdAt: -1 }
+      break
+    case "oldest":
+      sortCriteria = { createdAt: 1 }
+      break
+    case "popular":
+      sortCriteria = {
+        number_of_likes: -1,
+        number_of_comments: -1,
+        createdAt: -1,
+      }
+      break
+    case "most_liked":
+      sortCriteria = { number_of_likes: -1, createdAt: -1 }
+      break
+    case "most_commented":
+      sortCriteria = { number_of_comments: -1, createdAt: -1 }
+      break
+    default:
+      sortCriteria = { createdAt: -1 }
+  }
+
   const postsQuery = Content.find(query)
-    .sort({ createdAt: -1 }) // Tri par date décroissante (plus récent en premier)
+    .sort(sortCriteria)
     .skip(offset)
     .limit(limit)
 
@@ -54,14 +72,13 @@ const getContent = async (
       })
       .populate({
         path: "commentsSubset.author",
-        select: "name image"
+        select: "name image",
       })
   } else {
-    posts = await postsQuery
-      .populate({
-        path: "commentsSubset.author",
-        select: "name image"
-      })
+    posts = await postsQuery.populate({
+      path: "commentsSubset.author",
+      select: "name image",
+    })
   }
 
   const isFinite = total < limit
@@ -215,34 +232,35 @@ const updateContent = async (contentId: string, description: string) => {
   try {
     const userId = await getUserIdFromSession()
     await dbConnect()
-    
+
     const content = await Content.findById(contentId)
     if (!content) {
       return returnError(new Error("Contenu non trouvé"))
     }
-    
+
     // Vérifier que l'utilisateur est le créateur du contenu
     if (content.creator.toString() !== userId) {
       return returnError(new Error("Non autorisé à modifier ce contenu"))
     }
-    
+
     const updatedContent = await errorHandling(
       "internal.update",
-      async () => await Content.findByIdAndUpdate(
-        contentId,
-        { description: description.trim() },
-        { new: true }
-      ).populate({
-        path: "creator",
-        model: User,
-      }),
+      async () =>
+        await Content.findByIdAndUpdate(
+          contentId,
+          { description: description.trim() },
+          { new: true },
+        ).populate({
+          path: "creator",
+          model: User,
+        }),
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
-    
-    return { 
-      success: true, 
+
+    return {
+      success: true,
       message: "Contenu mis à jour avec succès",
-      content: JSON.parse(JSON.stringify(updatedContent))
+      content: JSON.parse(JSON.stringify(updatedContent)),
     }
   } catch (error) {
     return returnError(error)
@@ -253,27 +271,34 @@ const deleteContent = async (contentId: string) => {
   try {
     const userId = await getUserIdFromSession()
     await dbConnect()
-    
+
     const content = await Content.findById(contentId)
     if (!content) {
       return returnError(new Error("Contenu non trouvé"))
     }
-    
+
     // Vérifier que l'utilisateur est le créateur du contenu
     if (content.creator.toString() !== userId) {
       return returnError(new Error("Non autorisé à supprimer ce contenu"))
     }
-    
+
     await errorHandling(
       "internal.delete",
       async () => await Content.findByIdAndDelete(contentId),
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
-    
+
     return { success: true, message: "Contenu supprimé avec succès" }
   } catch (error) {
     return returnError(error)
   }
 }
 
-export { addContent, addLike, getContent, getLikes, updateContent, deleteContent }
+export {
+  addContent,
+  addLike,
+  getContent,
+  getLikes,
+  updateContent,
+  deleteContent,
+}

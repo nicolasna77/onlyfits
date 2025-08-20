@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { FunctionComponent } from "react"
 import { Heart, Edit, Trash2, Check, X, MoreVertical } from "lucide-react"
-import { useState, useTransition } from "react"
+import { useState, useTransition, useMemo, useEffect } from "react"
 
 import { useRouter } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
@@ -40,17 +40,33 @@ const Comment: FunctionComponent<CommentProps> = ({
   onCommentUpdate,
   onOptimisticDelete,
 }) => {
-  const { data: session } = authClient.useSession()
+  const { data: session, isPending: sessionPending } = authClient.useSession()
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(comment.text)
   const [likesCount, setLikesCount] = useState(comment.likes.length)
-  const [isLiked, setIsLiked] = useState(
-    session?.user?.id ? comment.likes.includes(session.user.id) : false,
-  )
+  const [isLiked, setIsLiked] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const [isClient, setIsClient] = useState(false)
   const router = useRouter()
 
-  const isAuthor = session?.user?.id === comment.author._id
+  // Ensure client-only rendering for session-dependent features
+  useEffect(() => {
+    setIsClient(true)
+    if (session?.user?.id) {
+      setIsLiked(comment.likes.includes(session.user.id))
+    }
+  }, [session?.user?.id, comment.likes])
+
+  // Memoize computed values to prevent unnecessary re-renders
+  const isAuthor = useMemo(
+    () => isClient && session?.user?.id === comment.author._id,
+    [isClient, session?.user?.id, comment.author._id]
+  )
+  
+  const shouldShowDropdown = useMemo(
+    () => isClient && isAuthor && !isEditing && !sessionPending,
+    [isClient, isAuthor, isEditing, sessionPending]
+  )
 
   const handleDelete = async () => {
     if (!session?.user?.id) {
@@ -131,8 +147,8 @@ const Comment: FunctionComponent<CommentProps> = ({
             </time>
           </div>
 
-          {isAuthor && !isEditing && (
-            <DropdownMenu>
+          {shouldShowDropdown && (
+            <DropdownMenu key={`comment-dropdown-${comment._id}`}>
               <DropdownMenuTrigger asChild>
                 <button className="inline-flex items-center p-2 text-sm font-medium text-center text-muted-foreground bg-background rounded-lg hover:bg-accent focus:ring-4 focus:outline-none focus:ring-ring/50">
                   <MoreVertical className="w-4 h-4" />
@@ -187,7 +203,7 @@ const Comment: FunctionComponent<CommentProps> = ({
             type="button"
             size={"icon"}
             onClick={handleLike}
-            variant={isLiked ? "secondary" : "secondary"}
+            variant="secondary"
           >
             <Heart
               className={`mr-1.5 w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}`}

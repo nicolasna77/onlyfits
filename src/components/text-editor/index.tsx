@@ -67,12 +67,12 @@ export default function RichTextEditor({
       StarterKit.configure({
         bulletList: {
           HTMLAttributes: {
-            class: "list-disc ml-3",
+            class: "list-disc ml-3 text-foreground",
           },
         },
         orderedList: {
           HTMLAttributes: {
-            class: "list-decimal ml-3",
+            class: "list-decimal ml-3 text-foreground",
           },
         },
       }),
@@ -110,7 +110,7 @@ export default function RichTextEditor({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "min-h-[156px] border rounded-md bg-slate-50 py-2 px-3",
+        class: "min-h-[156px] border border-border rounded-md bg-background text-foreground py-2 px-3 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring",
       },
       handleDrop: (view, event, slice, moved) => {
         if (

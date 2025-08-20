@@ -6,6 +6,8 @@ import { getContent } from "@/services/Content"
 import { Loader2 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 import { useInView } from "react-intersection-observer"
+import { useSearchParams } from "next/navigation"
+import { decodeFilter } from "@/lib/encodeFilter"
 
 type Props = {
   offset?: number
@@ -22,12 +24,15 @@ const InfiniteScroll: React.FC<Props> = ({ offset = 0 }) => {
   })
   const [isFinite, setIsFinite] = useState(false)
   const [isPending, setIsPending] = useState(false)
+  const searchParams = useSearchParams()
+  const filter = searchParams.get("filter") || "recent"
 
   useEffect(() => {
     const fetchScroll = async () => {
       setIsPending(true)
+      const _filter = decodeFilter(filter)
       const { posts: content, isFinite } = await getContent(
-        "all",
+        _filter,
         limit,
         offset,
       )
@@ -41,7 +46,7 @@ const InfiniteScroll: React.FC<Props> = ({ offset = 0 }) => {
     if (shouldFetchScroll) {
       fetchScroll()
     }
-  }, [inView, isFinite, isPending, limit, offset])
+  }, [inView, isFinite, isPending, limit, offset, filter])
 
   return (
     <>

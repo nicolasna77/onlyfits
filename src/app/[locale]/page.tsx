@@ -2,6 +2,7 @@ import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
 import { searchParamsCache } from "@/lib/searchParamsCache"
+import { decodeFilter } from "@/lib/encodeFilter"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
@@ -18,20 +19,9 @@ type Props = {
   }>
 }
 
-const parseFilterValue = (filterValue: string): string[] | "all" => {
-  if (filterValue === "all") {
-    return "all"
-  }
-  const decodedFilterValue = decodeURIComponent(filterValue)
-  const filterItems = decodedFilterValue
-    .split(",")
-    .filter((item) => item.length > 0)
-  return filterItems
-}
-
 const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
-  const _filter = parseFilterValue(filter)
+  const _filter = decodeFilter(filter)
   const { posts } = await getContent(_filter, 5)
   const session = await auth.api.getSession({
     headers: await headers(),

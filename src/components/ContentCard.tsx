@@ -34,6 +34,7 @@ import {
   useState,
   useOptimistic,
   useTransition,
+  useMemo,
 } from "react"
 import CommentFrom from "./forms/CommentFrom"
 import { useTranslations } from "next-intl"
@@ -90,13 +91,21 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   const [showAllComments, setShowAllComments] = useState(false)
   const router = useRouter()
 
-  const isAuthor =
-    userSession?.id && content.creator
+  // Memoize computed values for stability
+  const isAuthor = useMemo(
+    () => userSession?.id && content.creator
       ? userSession.id ===
         (content.creator._id?.toString() ||
           content.creator.id?.toString() ||
           content.creator.toString())
-      : false
+      : false,
+    [userSession?.id, content.creator]
+  )
+  
+  const isUserPage = useMemo(
+    () => content.creator.name === undefined,
+    [content.creator.name]
+  )
 
   // Debug pour voir la structure des données
   console.log("Debug ContentCard:", {
@@ -243,7 +252,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
       }
     }
   }
-  const isUserPage = content.creator.name === undefined
 
   if (isDeleted) {
     return null
@@ -281,7 +289,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
             <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
               <Bookmark className="w-4 h-4" />
             </Button>
-            {isAuthor && (
+            {isAuthor ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -302,7 +310,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
+            ) : null}
           </div>
         </div>
       </CardHeader>
@@ -362,14 +370,17 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
             {(showAllComments
               ? optimisticComments
               : optimisticComments.slice(0, 2)
-            ).map((comment, index) => (
-              <Comment
-                key={index}
-                contentId={content._id}
-                comment={transformCommentForComponent(comment)}
-                onOptimisticDelete={deleteOptimisticComment}
-              />
-            ))}
+            ).map((comment) => {
+              const transformedComment = transformCommentForComponent(comment)
+              return (
+                <Comment
+                  key={transformedComment._id}
+                  contentId={content._id}
+                  comment={transformedComment}
+                  onOptimisticDelete={deleteOptimisticComment}
+                />
+              )
+            })}
 
             {/* Boutons pour afficher plus/moins de commentaires */}
             {optimisticComments.length > 2 && (
