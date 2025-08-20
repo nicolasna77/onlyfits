@@ -64,6 +64,16 @@ const eslintConfig = [
       "func-name-matching": "error",
       "func-name-matching": "error",
       "func-names": "error",
+      "func-style": [
+        "error",
+        "declaration",
+        {
+          allowArrowFunctions: true,
+        },
+      ],
+      "grouped-accessor-pairs": ["error", "getBeforeSet"],
+      "guard-for-in": "error",
+      "init-declarations": ["error", "always"],
     },
   },
 ]

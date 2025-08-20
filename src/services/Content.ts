@@ -63,28 +63,26 @@ const getContent = async (
     .skip(offset)
     .limit(limit)
 
-  let posts: Contents[] | (Contents[] & { user: Users })
-  if (creator === "null") {
-    posts = await postsQuery
-      .populate({
-        path: "creator",
-        model: User,
-      })
-      .populate({
-        path: "commentsSubset.author",
-        select: "name image",
-      })
-  } else {
-    posts = await postsQuery.populate({
-      path: "commentsSubset.author",
-      select: "name image",
-    })
-  }
+  const posts: Contents[] | (Contents[] & { user: Users }) =
+    creator === "null"
+      ? await postsQuery
+          .populate({
+            path: "creator",
+            model: User,
+          })
+          .populate({
+            path: "commentsSubset.author",
+            select: "name image",
+          })
+      : await postsQuery.populate({
+          path: "commentsSubset.author",
+          select: "name image",
+        })
 
   const isFinite = total < limit
 
   // Always map posts to add userLiked property
-  posts = posts.map((e) => {
+  const postsWithUserLiked = posts.map((e) => {
     if (session) {
       const creatorId = session?.user.id
       const isLiked = (likes: Types.ObjectId[]) =>
@@ -96,7 +94,7 @@ const getContent = async (
     }
   })
 
-  return { posts: JSON.stringify(posts), isFinite }
+  return { posts: JSON.stringify(postsWithUserLiked), isFinite }
 }
 
 const getLikes: (contentId: string) => Promise<{
@@ -144,32 +142,27 @@ const addLike = async (
     return await errorHandling(
       "internal.update",
       async () => {
-        let updatedContent
-        let action: "liked" | "unliked"
+        const { updateQuery, action } = hasLiked
+          ? {
+              updateQuery: {
+                $pull: { likes: userObjectId },
+                $inc: { number_of_likes: -1 },
+              },
+              action: "unliked" as const,
+            }
+          : {
+              updateQuery: {
+                $addToSet: { likes: userObjectId }, // $addToSet évite les doublons
+                $inc: { number_of_likes: 1 },
+              },
+              action: "liked" as const,
+            }
 
-        if (hasLiked) {
-          // Retirer le like (opération atomique)
-          updatedContent = await Content.findByIdAndUpdate(
-            contentId,
-            {
-              $pull: { likes: userObjectId },
-              $inc: { number_of_likes: -1 },
-            },
-            { new: true },
-          )
-          action = "unliked"
-        } else {
-          // Ajouter le like (opération atomique)
-          updatedContent = await Content.findByIdAndUpdate(
-            contentId,
-            {
-              $addToSet: { likes: userObjectId }, // $addToSet évite les doublons
-              $inc: { number_of_likes: 1 },
-            },
-            { new: true },
-          )
-          action = "liked"
-        }
+        const updatedContent = await Content.findByIdAndUpdate(
+          contentId,
+          updateQuery,
+          { new: true },
+        )
         if (!updatedContent) {
           return null
         }
