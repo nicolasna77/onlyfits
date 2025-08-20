@@ -58,23 +58,23 @@ const updateChatRoom = async (
           return null
         }
 
-        const participants = chatRoomId.split(":").slice(1)
+        const currentParticipants = chatRoomId.split(":").slice(1)
 
-        if (participants.length !== 2) {
+        if (currentParticipants.length !== 2) {
           return null
         }
 
-        return participants
+        return currentParticipants
       },
       HTTP_STATUS.BAD_REQUEST,
     )
     const chatRoom = await errorHandling(
       "badRequest.chatroomID",
       async () => {
-        const chatRoom = await ChatRoom.findById(chatRoomId)
+        const currentChatRoom = await ChatRoom.findById(chatRoomId)
 
-        if (chatRoom) {
-          return chatRoom
+        if (currentChatRoom) {
+          return currentChatRoom
         }
 
         const res = await errorHandling(

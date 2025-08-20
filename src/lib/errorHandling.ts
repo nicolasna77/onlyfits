@@ -43,8 +43,8 @@ const executeWithErrorHandling = async <T>(
     }
 
     return res
-  } catch (error) {
-    processAndThrowError(error)
+  } catch (err) {
+    processAndThrowError(err)
     // This line will never be reached, but TypeScript needs it
     // bruh
     throw new Error("Unreachable")

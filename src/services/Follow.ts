@@ -1,12 +1,12 @@
 "use server"
 
+import { auth } from "@/lib/auth"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
+import { errorHandling, returnError } from "@/lib/errorHandling"
 import Follow from "@/models/Follow"
 import User from "@/models/User"
-import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
-import { errorHandling, returnError } from "@/lib/errorHandling"
-import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 
 export async function followUser(userIdToFollow: string) {
   try {
@@ -15,11 +15,11 @@ export async function followUser(userIdToFollow: string) {
     const session = await errorHandling(
       "unauthenticated",
       async () => {
-        const session = await auth.api.getSession({
+        const currentSession = await auth.api.getSession({
           headers: await headers(),
         })
 
-        return session?.user?.id ? session : null
+        return currentSession?.user?.id ? currentSession : null
       },
       HTTP_STATUS.UNAUTHORIZED,
     )
@@ -60,11 +60,11 @@ export async function unfollowUser(userIdToUnfollow: string) {
     const session = await errorHandling(
       "unauthenticated",
       async () => {
-        const session = await auth.api.getSession({
+        const currentSession = await auth.api.getSession({
           headers: await headers(),
         })
 
-        return session?.user?.id ? session : null
+        return currentSession?.user?.id ? currentSession : null
       },
       HTTP_STATUS.UNAUTHORIZED,
     )
