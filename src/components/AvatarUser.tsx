@@ -20,7 +20,7 @@ const AvatarUser = ({
   const imageUrl = user.image || "/default-avatar.png"
 
   return (
-    <Avatar className={className}>
+    <Avatar className={className + " w-12 h-12"}>
       <AvatarImage src={imageUrl} alt={user.name} />
       <AvatarFallback>{user.name?.charAt(0) || "U"}</AvatarFallback>
     </Avatar>

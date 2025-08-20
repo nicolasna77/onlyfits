@@ -25,7 +25,7 @@ export default function Header() {
 
   const handleSearchChange = useCallback(async (value: string) => {
     setSearchValue(value)
-    
+
     if (!value.trim()) {
       setItems([])
       return
@@ -41,11 +41,13 @@ export default function Header() {
             type: "user" as const,
           }),
         ),
-        ...results.contents.map((content: { id: string; title: string }) => ({
-          value: content.id,
-          label: content.title,
-          type: "content" as const,
-        })),
+        ...results.contents.map(
+          (content: { id: string; description: string }) => ({
+            value: content.id,
+            label: content.description,
+            type: "content" as const,
+          }),
+        ),
       ]
       setItems(mappedItems)
     } catch (error) {
