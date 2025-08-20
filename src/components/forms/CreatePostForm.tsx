@@ -42,7 +42,6 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   const [postContent, setPostContent] = useState("")
   const [showTiptap, setShowTiptap] = useState(false)
   const router = useRouter()
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -54,10 +53,12 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   async function onSubmit(data: FormValues) {
     try {
       setLoading(true)
+
       // Validation côté client
       if (!data.description?.trim()) {
         console.error("❌ Validation échouée: description vide")
         toast.error("Le contenu est requis")
+
         return
       }
 
@@ -68,6 +69,7 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
           result?.error?.message || "Une erreur inconnue est survenue"
         console.error("❌ Erreur du serveur:", result?.error)
         toast.error(errorMsg)
+
         return
       }
 
@@ -88,6 +90,7 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   }
 
   const hasContent = postContent
+
   return (
     <Card className="w-full">
       <CardContent>

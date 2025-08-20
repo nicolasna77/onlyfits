@@ -15,7 +15,6 @@ type PostPageProps = {
 
 const PostPage: NextPage<PostPageProps> = async ({ params }) => {
   const { id } = await params
-
   // Fetch the post by id
   const post = await Content.findById(id).populate({
     path: "commentsOverflow",

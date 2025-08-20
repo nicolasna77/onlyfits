@@ -10,6 +10,7 @@ import dbConnect from "./dbConnect"
 import { resend } from "./resend"
 
 const client = await dbConnect()
+
 if (!client.connection.db) {
   throw new Error("Database connection not established")
 }
@@ -82,6 +83,7 @@ export const auth = betterAuth({
             ?.collection("plans")
             .find({ isActive: true })
             .toArray()
+
           if (!plans) {
             return []
           }

@@ -60,6 +60,7 @@ export default function CreatorPlansDisplay({
     const loadUserSubscriptions = async () => {
       try {
         const result = await getUserActiveSubscriptions()
+
         if (Array.isArray(result)) {
           // Map id to _id to match the UserSubscription interface
           const mappedSubscriptions = result.map((sub) => ({
@@ -89,14 +90,12 @@ export default function CreatorPlansDisplay({
         sub.plan === planName &&
         (sub.status === "active" || sub.status === "trialing"),
     )
-
   const getUserSubscriptionForPlan = (planName: string) =>
     userSubscriptions.find(
       (sub) =>
         sub.plan === planName &&
         (sub.status === "active" || sub.status === "trialing"),
     )
-
   const handleSubscribe = async (planId: string) => {
     try {
       setSelectedPlan(planId)
@@ -110,12 +109,14 @@ export default function CreatorPlansDisplay({
             : result.error.message) || "Erreur lors de l'abonnement",
         )
         setSelectedPlan(null)
+
         return
       }
 
       toast.success(t("subscriptionCreated"))
       // Recharger les abonnements
       const updatedResult = await getUserActiveSubscriptions()
+
       if (updatedResult && Array.isArray(updatedResult)) {
         const mappedSubscriptions = updatedResult.map((sub) => ({
           ...sub,
@@ -123,6 +124,7 @@ export default function CreatorPlansDisplay({
         }))
         setUserSubscriptions(mappedSubscriptions)
       }
+
       setTimeout(() => setSelectedPlan(null), 2000)
     } catch (error) {
       console.error("Erreur:", error)
@@ -130,7 +132,6 @@ export default function CreatorPlansDisplay({
       setSelectedPlan(null)
     }
   }
-
   const handleUnsubscribe = async (planId: string) => {
     try {
       setSelectedPlan(planId)
@@ -139,6 +140,7 @@ export default function CreatorPlansDisplay({
       if (!subscription) {
         toast.error(t("subscriptionNotFound"))
         setSelectedPlan(null)
+
         return
       }
 
@@ -151,12 +153,14 @@ export default function CreatorPlansDisplay({
             : result.error.message) || t("cancelError"),
         )
         setSelectedPlan(null)
+
         return
       }
 
       toast.success(t("subscriptionCanceled"))
       // Recharger les abonnements
       const updatedResult = await getUserActiveSubscriptions()
+
       if (updatedResult && Array.isArray(updatedResult)) {
         const mappedSubscriptions = updatedResult.map((sub) => ({
           ...sub,
@@ -164,6 +168,7 @@ export default function CreatorPlansDisplay({
         }))
         setUserSubscriptions(mappedSubscriptions)
       }
+
       setTimeout(() => setSelectedPlan(null), 2000)
     } catch (error) {
       console.error("Erreur:", error)
@@ -171,11 +176,11 @@ export default function CreatorPlansDisplay({
       setSelectedPlan(null)
     }
   }
-
   const parseFeatures = (featuresString?: string) => {
     if (!featuresString) {
       return []
     }
+
     return featuresString.split(", ").filter((f) => f.trim().length > 0)
   }
 

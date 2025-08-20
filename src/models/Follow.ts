@@ -48,8 +48,10 @@ FollowSchema.pre("save", function updateTimestamp(next) {
 FollowSchema.pre("save", function preventSelfFollow(next) {
   if (this.follower.equals(this.following)) {
     const error = new Error("Un utilisateur ne peut pas se suivre lui-même")
+
     return next(error)
   }
+
   next()
 })
 

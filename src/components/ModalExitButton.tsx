@@ -6,6 +6,7 @@ import type { FunctionComponent } from "react"
 
 const ModalExitButton: FunctionComponent = () => {
   const router = useRouter()
+
   return (
     <Button
       variant="ghost"

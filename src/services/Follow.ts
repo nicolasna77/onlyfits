@@ -18,11 +18,11 @@ export async function followUser(userIdToFollow: string) {
         const session = await auth.api.getSession({
           headers: await headers(),
         })
+
         return session?.user?.id ? session : null
       },
       HTTP_STATUS.UNAUTHORIZED,
     )
-
     const followerId = session?.user.id
 
     await errorHandling(
@@ -63,11 +63,11 @@ export async function unfollowUser(userIdToUnfollow: string) {
         const session = await auth.api.getSession({
           headers: await headers(),
         })
+
         return session?.user?.id ? session : null
       },
       HTTP_STATUS.UNAUTHORIZED,
     )
-
     const followerId = session?.user.id
 
     await errorHandling(
@@ -99,7 +99,6 @@ export async function isFollowing(userIdToCheck: string) {
     }
 
     const followerId = session.user.id
-
     const existingFollow = await Follow.findOne({
       follower: followerId,
       following: userIdToCheck,
@@ -119,6 +118,7 @@ export async function getFollowersCount(userId: string) {
     await dbConnect()
 
     const count = await Follow.countDocuments({ following: userId })
+
     return { success: true, count }
   } catch (error) {
     return returnError(error)
@@ -130,6 +130,7 @@ export async function getFollowingCount(userId: string) {
     await dbConnect()
 
     const count = await Follow.countDocuments({ follower: userId })
+
     return { success: true, count }
   } catch (error) {
     return returnError(error)

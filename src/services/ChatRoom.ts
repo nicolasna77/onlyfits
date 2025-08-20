@@ -27,9 +27,11 @@ const getChatHistory = async (
     await checkId(userId)
   } catch (error) {
     const errorResult = returnError(error)
+
     if (errorResult) {
       return errorResult
     }
+
     return {
       error: {
         message: "Unknown error",
@@ -45,7 +47,6 @@ const getChatHistory = async (
 
   return chatRooms as unknown as PopulatedChatRoom[]
 }
-
 const updateChatRoom = async (
   chatRoomId: string,
 ): Promise<unknown | { error: { message: string; code: number } }> => {
@@ -56,7 +57,9 @@ const updateChatRoom = async (
         if (!chatRoomId) {
           return null
         }
+
         const participants = chatRoomId.split(":").slice(1)
+
         if (participants.length !== 2) {
           return null
         }
@@ -65,11 +68,11 @@ const updateChatRoom = async (
       },
       HTTP_STATUS.BAD_REQUEST,
     )
-
     const chatRoom = await errorHandling(
       "badRequest.chatroomID",
       async () => {
         const chatRoom = await ChatRoom.findById(chatRoomId)
+
         if (chatRoom) {
           return chatRoom
         }
@@ -87,13 +90,16 @@ const updateChatRoom = async (
           },
           HTTP_STATUS.INTERNAL_SERVER_ERROR,
         )
+
         return res
       },
       HTTP_STATUS.BAD_REQUEST,
     )
+
     if (chatRoom && chatRoom.success) {
       return chatRoom
     }
+
     chatRoom.lastMessageAt = new Date()
     await errorHandling(
       "internal.update",
@@ -106,4 +112,5 @@ const updateChatRoom = async (
     return returnError(error)
   }
 }
+
 export { getChatHistory, sortParticipants, updateChatRoom }

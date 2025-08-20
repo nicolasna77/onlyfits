@@ -28,4 +28,5 @@ const AvatarUser = ({
     </Avatar>
   )
 }
+
 export default AvatarUser

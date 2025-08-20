@@ -23,7 +23,6 @@ export default function RichTextEditor({
   onChange,
 }: RichTextEditorProps) {
   const [isUploadingImage, setIsUploadingImage] = useState(false)
-
   const handleImageUpload = useCallback(
     async (editorInstance: Editor | null) => {
       const input = document.createElement("input")
@@ -31,6 +30,7 @@ export default function RichTextEditor({
       input.accept = "image/*"
       input.onchange = async (event) => {
         const file = (event.target as HTMLInputElement).files?.[0]
+
         if (file) {
           setIsUploadingImage(true)
           toast.loading("Upload de l'image en cours...")
@@ -61,7 +61,6 @@ export default function RichTextEditor({
     },
     [],
   )
-
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -120,6 +119,7 @@ export default function RichTextEditor({
           event.dataTransfer.files[0]
         ) {
           const file = event.dataTransfer.files[0]
+
           if (file.type.includes("image/")) {
             // Empêcher le comportement par défaut et traiter l'upload de façon asynchrone
             setIsUploadingImage(true)
@@ -157,6 +157,7 @@ export default function RichTextEditor({
             return true // Retourner true pour indiquer que l'événement est géré
           }
         }
+
         return false
       },
     },

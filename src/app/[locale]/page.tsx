@@ -26,7 +26,6 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-
   const parsedPosts: Contents[] = JSON.parse(posts)
 
   return (

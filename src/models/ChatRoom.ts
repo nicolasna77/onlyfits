@@ -33,7 +33,6 @@ const ChatRoomSchema = new Schema<ChatRoom>(
   },
   { _id: false, timestamps: false },
 )
-
 const ChatRoomModel =
   mongoose.models.ChatRoom ||
   mongoose.model<ChatRoom>("ChatRoom", ChatRoomSchema)

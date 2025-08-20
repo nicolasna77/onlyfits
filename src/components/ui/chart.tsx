@@ -90,6 +90,7 @@ ${colorConfig
     const color =
       itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ||
       itemConfig.color
+
     return color ? `  --color-${key}: ${color};` : null
   })
   .join("\n")}
@@ -101,7 +102,6 @@ ${colorConfig
     />
   )
 }
-
 const ChartTooltip = RechartsPrimitive.Tooltip
 
 function ChartTooltipContent({
@@ -127,7 +127,6 @@ function ChartTooltipContent({
     labelKey?: string
   }) {
   const { config } = useChart()
-
   const tooltipLabel = React.useMemo(() => {
     if (hideLabel || !payload?.length) {
       return null

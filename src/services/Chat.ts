@@ -1,5 +1,5 @@
-/* eslint-disable */
-//  dept: if the user wants to move away from ably he can use this
+ 
+//  Dept: if the user wants to move away from ably he can use this
 // todo: idk
 
 // import Chat from "@/models/Chat"

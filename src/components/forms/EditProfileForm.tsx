@@ -59,7 +59,6 @@ export default function EditProfileForm({
   const [profileImageUrl, setProfileImageUrl] = useState(currentProfileImage)
   const [bannerImageUrl, setBannerImageUrl] = useState(currentBannerImage)
   const router = useRouter()
-
   const maxLength = 180
   const {
     value: bioValue,
@@ -70,7 +69,6 @@ export default function EditProfileForm({
     maxLength,
     initialValue: currentBio,
   })
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -86,6 +84,7 @@ export default function EditProfileForm({
     if (!hasChanges) {
       toast.info("Aucun changement détecté")
       onClose?.()
+
       return
     }
 
@@ -97,6 +96,7 @@ export default function EditProfileForm({
       if (data.username) {
         formData.append("name", data.username)
       }
+
       if (data.bio) {
         formData.append("bio", data.bio)
       }
@@ -105,6 +105,7 @@ export default function EditProfileForm({
 
       if ("error" in result) {
         toast.error(result.error.message || "Erreur lors de la mise à jour")
+
         return
       }
 

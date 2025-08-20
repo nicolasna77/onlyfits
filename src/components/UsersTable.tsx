@@ -114,6 +114,7 @@ const UsersTable: FC<Props> = ({ data }) => {
       ),
     },
   ]
+
   return <DataTable data={data} columns={columns} />
 }
 

@@ -7,11 +7,9 @@ import { useRouter } from "next/navigation"
 
 export default function CancelPage() {
   const router = useRouter()
-
   const handleReturnHome = () => {
     router.push("/")
   }
-
   const handleGoBack = () => {
     router.back()
   }

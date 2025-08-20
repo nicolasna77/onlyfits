@@ -49,14 +49,15 @@ export default function SubscriptionModal({
 }: SubscriptionModalProps) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
-
   const handleSubscribe = async () => {
     setLoading(true)
+
     try {
       const result = await subscribeToCreator(creator.id, plan.name)
 
       if ("error" in result && result.error) {
         toast.error(result.error.message || "Erreur lors de l'abonnement")
+
         return
       }
 

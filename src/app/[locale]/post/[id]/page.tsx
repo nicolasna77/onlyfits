@@ -23,7 +23,6 @@ interface PostTestProps {
 
 const PostPage: NextPage<PostTestProps> = async ({ params }) => {
   const { id } = await params
-
   const post = await Content.findById(id).populate({
     path: "commentsOverflow",
     model: Comment,

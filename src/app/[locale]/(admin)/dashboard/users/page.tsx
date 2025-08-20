@@ -19,6 +19,7 @@ const Page = async () => {
   const data: Users[] = rawData.map((item) =>
     item.toObject ? item.toObject() : item,
   )
+
   return <UsersTable data={data} />
 }
 

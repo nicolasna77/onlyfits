@@ -12,6 +12,7 @@ const Modal: FunctionComponent<ModalProps> = ({ children }) => {
   const handleOpenChange = () => {
     router.back()
   }
+
   return (
     <Dialog defaultOpen={true} open={true} onOpenChange={handleOpenChange}>
       <DialogOverlay>

@@ -60,6 +60,7 @@ export function MultiSelect({
   function toggleValue(value: string) {
     setSelectedValues((prev) => {
       const newSet = new Set(prev)
+
       if (newSet.has(value)) {
         newSet.delete(value)
       } else {
@@ -67,6 +68,7 @@ export function MultiSelect({
       }
 
       onValuesChange?.([...newSet])
+
       return newSet
     })
   }
@@ -76,6 +78,7 @@ export function MultiSelect({
       if (prev.get(value) === label) {
         return prev
       }
+
       return new Map(prev).set(value, label)
     })
   }, [])
@@ -145,11 +148,9 @@ export function MultiSelectValue({
   const valueRef = useRef<HTMLDivElement>(null)
   const overflowRef = useRef<HTMLDivElement>(null)
   const itemsRef = useRef<Set<HTMLElement>>(new Set())
-
   const shouldWrap =
     overflowBehavior === "wrap" ||
     (overflowBehavior === "wrap-when-open" && open)
-
   const checkOverflow = useCallback(() => {
     if (valueRef.current === null) {
       return
@@ -161,15 +162,18 @@ export function MultiSelectValue({
     if (overflowElement !== null) {
       overflowElement.style.display = "none"
     }
+
     itemsRef.current.forEach((child) => {
       child.style.removeProperty("display")
     })
     let amount = 0
     for (let i = itemsRef.current.size - 1; i >= 0; i--) {
       const child = [...itemsRef.current][i]
+
       if (containerElement.scrollWidth <= containerElement.clientWidth) {
         break
       }
+
       amount = itemsRef.current.size - i
       child.style.display = "none"
       overflowElement?.style.removeProperty("display")
@@ -218,6 +222,7 @@ export function MultiSelectValue({
               }
 
               itemsRef.current.add(el)
+
               return () => {
                 itemsRef.current.delete(el)
               }
@@ -343,10 +348,12 @@ export function MultiSelectSeparator(
 
 function useMultiSelectContext() {
   const context = useContext(MultiSelectContext)
+
   if (context === null) {
     throw new Error(
       "useMultiSelectContext must be used within a MultiSelectContext",
     )
   }
+
   return context
 }

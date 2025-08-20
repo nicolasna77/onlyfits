@@ -42,17 +42,18 @@ const CommentFrom = ({
   const [error, setError] = useState<string>("")
   const router = useRouter()
   const { data: session } = authClient.useSession()
-
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
 
     if (!commentText.trim()) {
       setError("Le commentaire ne peut pas être vide")
+
       return
     }
 
     if (!userSession) {
       router.push("/auth/sign-in")
+
       return
     }
 
@@ -86,7 +87,6 @@ const CommentFrom = ({
       }
     })
   }
-
   const redirectToSignIn = () => {
     router.push("/auth/sign-in")
   }

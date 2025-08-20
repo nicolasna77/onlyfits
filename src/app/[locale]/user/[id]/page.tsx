@@ -63,25 +63,22 @@ const getUserSubscriptionStatus = async (userId: string) => {
   } catch (error) {
     console.error("Erreur lors de la vérification de l'abonnement:", error)
   }
+
   return { isSubscribed: false, subscription: undefined }
 }
-
 const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   params,
   searchParams,
 }) => {
   const { id } = await params
   const { filter } = await searchParamsCache.parse(searchParams)
-
   const session = await auth.api.getSession({
     headers: await headers(),
   })
   const _filter = decodeFilter(filter)
   const user = await User.findById(id)
-
   const { posts: postsData } = await getContent(_filter, 20, 0, id)
   const posts = JSON.parse(postsData)
-
   const followersResult = await getFollowersCount(user.id)
   const followingResult = await getFollowingCount(user.id)
   const followersCount =
@@ -94,6 +91,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       : 0
 
   let initialIsFollowing = false
+
   if (session?.user?.id && session.user.id !== user.id) {
     const followCheckResult = await import("@/services/Follow").then(
       async (mod) => await mod.isFollowing(user.id),
@@ -125,6 +123,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
   if (session?.user?.id !== user.id) {
     const plansResult = await getPlansByCreator(user.id)
+
     if (
       plansResult &&
       "success" in plansResult &&
@@ -133,6 +132,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       plansResult.plans.length > 0
     ) {
       const plan = plansResult.plans[0] // Un seul plan par créateur
+
       if ((plan.isActive as boolean) === true) {
         creatorPlan = {
           id: String(plan._id),
@@ -159,6 +159,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   if (!id) {
     return null
   }
+
   if (!user) {
     return <>User not found</>
   }

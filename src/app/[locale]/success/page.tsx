@@ -10,11 +10,9 @@ export default function SuccessPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const sessionId = searchParams.get("session_id")
-
   const handleReturnHome = () => {
     router.push("/")
   }
-
   const handleViewProfile = () => {
     router.push("/profile")
   }

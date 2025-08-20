@@ -47,11 +47,8 @@ export default function SignIn() {
   const callbackUrl = searchParams.get("callbackUrl")
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
-
   const [loading, setLoading] = useState(false)
-
   const formSchema = createFormSchema(tForms)
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema) as Resolver<FormValues>,
     defaultValues: {

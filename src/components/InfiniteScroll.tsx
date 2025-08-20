@@ -43,6 +43,7 @@ const InfiniteScroll: React.FC<Props> = ({ offset = 0 }) => {
       setIsPending(false)
     }
     const shouldFetchScroll = inView && !isFinite && !isPending
+
     if (shouldFetchScroll) {
       fetchScroll()
     }

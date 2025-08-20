@@ -8,7 +8,6 @@ const getContentApiHelper = async (contentId: string) => {
   const mongoContentId = new (await import("mongoose")).Types.ObjectId(
     contentId,
   )
-
   const content = await errorHandling(
     "notFound.content",
     async () => await Content.findById(mongoContentId),
@@ -17,4 +16,5 @@ const getContentApiHelper = async (contentId: string) => {
 
   return content
 }
+
 export { getContentApiHelper }

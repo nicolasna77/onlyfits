@@ -28,6 +28,7 @@ export const getAccessHelper: (args: {
           permissions: permissions,
         },
       })
+
       return success
     },
     HTTP_STATUS.UNAUTHORIZED,

@@ -20,7 +20,6 @@ export default function EditProfileDialog({
   currentBannerImage,
 }: EditProfileDialogProps) {
   const [open, setOpen] = useState(false)
-
   const handleClose = () => {
     setOpen(false)
   }

@@ -21,19 +21,16 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   const [message, setMessage] = useState("")
   const [messages, setMessages] = useState<Message[]>([])
   const messagesEndRef = useRef<HTMLDivElement>(null)
-
   const [isPending, startTransition] = useTransition()
   const { data: session } = authClient.useSession()
   const t = useTranslations("chat")
   const format = useFormatter()
-
   const { sendMessage: sendMessageAbly, history } = useMessages({
     listener: (event: ChatMessageEvent) => {
       console.log("received message", event.message)
       setMessages((prev) => [...prev, event.message])
     },
   })
-
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
@@ -68,7 +65,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
       })
     }
   }
-
   // Fonction pour grouper les messages par date
   const groupMessagesByDate = (messages: Message[]) => {
     const grouped: { date: string; messages: Message[] }[] = []
@@ -92,7 +88,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
 
     return grouped
   }
-
   const handleSend = async () => {
     if (!message.trim()) {
       return
@@ -141,6 +136,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
               {/* Messages du groupe */}
               {group.messages.map((msg, index) => {
                 const isMine = msg.clientId === session?.user?.id
+
                 return (
                   <div
                     key={index}

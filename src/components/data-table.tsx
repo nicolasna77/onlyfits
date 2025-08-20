@@ -406,12 +406,10 @@ export function DataTable({
     useSensor(TouchSensor, {}),
     useSensor(KeyboardSensor, {}),
   )
-
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => data?.map(({ _id }) => _id.toString()) || [],
     [data],
   )
-
   const table = useReactTable({
     data,
     columns,
@@ -439,10 +437,12 @@ export function DataTable({
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
+
     if (active && over && active.id !== over.id) {
       setData((data) => {
         const oldIndex = dataIds.indexOf(active.id)
         const newIndex = dataIds.indexOf(over.id)
+
         return arrayMove(data, oldIndex, newIndex)
       })
     }

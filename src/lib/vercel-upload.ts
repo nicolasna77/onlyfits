@@ -14,6 +14,7 @@ export async function uploadToVercel(file: File, folder: string = "uploads") {
     }
   } catch (error) {
     console.error("Upload error:", error)
+
     return {
       success: false,
       error: "Failed to upload file",

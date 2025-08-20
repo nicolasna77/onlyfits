@@ -31,10 +31,10 @@ const EditContentModal = ({
   const [content, setContent] = useState(currentContent)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
-
   const handleSave = () => {
     if (!content.trim()) {
       toast.error("Le contenu ne peut pas être vide")
+
       return
     }
 
@@ -53,6 +53,7 @@ const EditContentModal = ({
         if (result && "error" in result) {
           console.error("❌ Update failed:", result.error)
           toast.error(`Erreur: ${result.error.message}`)
+
           return
         }
 
@@ -75,7 +76,6 @@ const EditContentModal = ({
       }
     })
   }
-
   const handleCancel = () => {
     setContent(currentContent)
     onClose()
