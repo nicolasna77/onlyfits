@@ -88,6 +88,31 @@ const eslintConfig = [
         },
       ],
 
+      "max-depth": ["warn", 3],
+      "max-lines": [
+        "warn",
+        {
+          max: 150,
+          skipBlankLines: true,
+          skipComments: true,
+        },
+      ],
+      "max-lines-per-function": [
+        "warn",
+        {
+          max: 50,
+          skipBlankLines: true,
+          skipComments: true,
+        },
+      ],
+      "max-nested-callbacks": ["error", 3],
+      "max-params": ["warn", 3],
+      "multiline-comment-style": ["error", "separate-lines"],
+      "new-cap": "warn",
+      "no-alert": "warn",
+      "no-bitwise": "error",
+      "no-caller": "error",
+      "no-console": "off",
       "no-else-return": "error",
       "no-empty-function": "error",
       "no-empty-static-block": "error",

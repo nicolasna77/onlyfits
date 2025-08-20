@@ -57,14 +57,13 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
     } else if (date.toDateString() === yesterday.toDateString()) {
       return t("yesterday")
     }
- 
-      
-return format.dateTime(date, {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
+
+    return format.dateTime(date, {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
   }
   // Fonction pour grouper les messages par date
   const groupMessagesByDate = (messages: Message[]) => {
