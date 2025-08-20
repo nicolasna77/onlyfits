@@ -135,7 +135,7 @@ const UserSchema = new mongoose.Schema<Users>({
 })
 
 // Middleware pour mettre à jour automatiquement updatedAt
-UserSchema.pre("save", function (next) {
+UserSchema.pre("save", function updateTimestamp(next) {
   this.updatedAt = new Date()
   next()
 })

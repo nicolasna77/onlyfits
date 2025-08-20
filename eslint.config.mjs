@@ -62,6 +62,8 @@ const eslintConfig = [
       "dot-notation": "error",
       eqeqeq: ["error", "always"],
       "func-name-matching": "error",
+      "func-name-matching": "error",
+      "func-names": "error",
     },
   },
 ]
