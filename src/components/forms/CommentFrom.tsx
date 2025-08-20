@@ -1,25 +1,37 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
-import { useState, useTransition } from "react"
-
 import { authClient } from "@/lib/auth-client"
 import { addComment } from "@/services/Comment"
+import type { User } from "better-auth"
 import { LogIn, Send } from "lucide-react"
-import { Textarea } from "../ui/textarea"
+import { useRouter } from "next/navigation"
+import {
+  useState,
+  useTransition,
+  type ChangeEvent,
+  type FormEvent,
+} from "react"
 import AvatarUser from "../AvatarUser"
+import { Textarea } from "../ui/textarea"
+type CommentData = {
+  _id: string
+  text: string
+  createdAt: string
+  author: {
+    _id: string
+    name: string
+    image?: string | null
+  }
+  likes: string[]
+}
 
 type CommentFromProps = {
   contentId: string
   commentsLength: number
-  userSession: {
-    user: {
-      id: string
-      name: string
-    }
-  } | null
+  userSession?: User
   onClose?: () => void
+  onOptimisticComment?: (comment: CommentData) => void
 }
 
 const CommentFrom = ({
@@ -27,40 +39,58 @@ const CommentFrom = ({
   commentsLength,
   userSession,
   onClose,
+  onOptimisticComment,
 }: CommentFromProps) => {
   const [commentText, setCommentText] = useState("")
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string>("")
   const router = useRouter()
   const { data: session } = authClient.useSession()
-
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
 
     if (!commentText.trim()) {
       setError("Le commentaire ne peut pas être vide")
+
       return
     }
 
     if (!userSession) {
       router.push("/auth/sign-in")
+
       return
     }
 
     startTransition(async () => {
       setError("")
+
+      // Optimistic update
+      if (onOptimisticComment && session) {
+        const optimisticComment: CommentData = {
+          _id: Date.now().toString(),
+          text: commentText,
+          createdAt: new Date().toISOString(),
+          author: {
+            _id: session.user.id,
+            name: session.user.name || "Utilisateur",
+            image: session.user.image,
+          },
+          likes: [],
+        }
+        onOptimisticComment(optimisticComment)
+        setCommentText("")
+      }
+
       const result = await addComment(commentText, contentId, commentsLength)
 
       if (result && "error" in result) {
         setError(result.error.message)
       } else {
-        setCommentText("")
         onClose?.()
         router.refresh()
       }
     })
   }
-
   const redirectToSignIn = () => {
     router.push("/auth/sign-in")
   }
@@ -88,7 +118,7 @@ const CommentFrom = ({
           <div className="flex-1 space-y-2">
             <Textarea
               value={commentText}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+              onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
                 setCommentText(e.target.value)
               }
               placeholder="Écrivez votre commentaire..."

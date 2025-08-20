@@ -12,10 +12,8 @@ import Link from "next/link"
 type MessagePageProps = {
   params: Promise<{ id: string }>
 }
-const sortParticipants = (id1: string, id2: string) => {
-  return [id1, id2].sort() as [string, string]
-}
-
+const sortParticipants = (id1: string, id2: string) =>
+  [id1, id2].sort() as [string, string]
 const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
   const { id } = await params
   const session = await auth.api.getSession({
@@ -27,10 +25,9 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
   }
 
   const [user1, user2] = sortParticipants(session.user.id, id)
-
   const chatId = `chat:${user1}:${user2}`
-
   const userResult = await findUserById(id)
+
   if ("error" in userResult) {
     return (
       <div className="min-h-screen flex items-center justify-center text-foreground px-4">

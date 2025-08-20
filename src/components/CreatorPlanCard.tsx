@@ -13,8 +13,8 @@ import {
   cancelUserSubscription,
   createUserSubscription,
 } from "@/services/Subscription"
-import { useRouter } from "next/navigation"
 import { Check, Crown, Euro, Zap } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 
@@ -49,7 +49,6 @@ export default function CreatorPlanCard({
 }: CreatorPlanCardProps) {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
   const handleSubscribe = async () => {
     try {
       setLoading(true)
@@ -65,6 +64,7 @@ export default function CreatorPlanCard({
             ? result.error.message[0]
             : result.error.message) || "Erreur lors de l'abonnement",
         )
+
         return
       }
 
@@ -72,13 +72,14 @@ export default function CreatorPlanCard({
       if (result && "checkoutUrl" in result && result.checkoutUrl) {
         console.log("🔗 Redirection vers Stripe checkout:", result.checkoutUrl)
         window.location.href = result.checkoutUrl as string
+
         return
       }
 
       console.log("✅ Abonnement créé avec succès!")
       toast.success("Abonnement créé avec succès!")
       onSubscriptionChange?.()
-      
+
       // Rafraîchir la page pour mettre à jour le statut
       setTimeout(() => {
         console.log("🔄 Refresh de la page...")
@@ -91,9 +92,10 @@ export default function CreatorPlanCard({
       setLoading(false)
     }
   }
-
   const handleUnsubscribe = async () => {
-    if (!subscriptionStatus?.subscription?._id) return
+    if (!subscriptionStatus?.subscription?._id) {
+      return
+    }
 
     try {
       setLoading(true)
@@ -107,12 +109,13 @@ export default function CreatorPlanCard({
             ? result.error.message[0]
             : result.error.message) || "Erreur lors de l'annulation",
         )
+
         return
       }
 
       toast.success("Abonnement annulé avec succès")
       onSubscriptionChange?.()
-      
+
       // Rafraîchir la page pour mettre à jour le statut
       setTimeout(() => {
         router.refresh()

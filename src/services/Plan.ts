@@ -66,7 +66,6 @@ export async function createPlan(planData: {
         ...planData.metadata,
       },
     })
-
     // Créer le prix Stripe
     const price = await stripe.prices.create({
       product: product.id,
@@ -79,10 +78,8 @@ export async function createPlan(planData: {
         creatorId: userId,
       },
     })
-
     // Générer une lookupKey unique
     const lookupKey = `${userId}_${Date.now()}`
-
     // Créer le plan dans la base de données
     const newPlan = new Plan({
       name: planData.name,
@@ -91,7 +88,7 @@ export async function createPlan(planData: {
       limits: planData.limits || {},
       group: planData.group,
       freeTrial: {
-        enabled: !!planData.freeTrialDays,
+        enabled: Boolean(planData.freeTrialDays),
         days: planData.freeTrialDays || 0,
       },
       isActive: true,
@@ -102,7 +99,6 @@ export async function createPlan(planData: {
         ...planData.metadata,
       },
     })
-
     const savedPlan = await newPlan.save()
 
     return {
@@ -112,6 +108,7 @@ export async function createPlan(planData: {
     }
   } catch (error) {
     console.error("Erreur lors de la création du plan:", error)
+
     return {
       error: {
         message: ["Erreur lors de la création du plan"],
@@ -141,6 +138,7 @@ export async function getPlansByCreator(creatorId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des plans:", error)
+
     return returnError(error)
   }
 }
@@ -173,6 +171,7 @@ export async function getPlansByName(planName: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération du plan:", error)
+
     return returnError(error)
   }
 }
@@ -196,6 +195,7 @@ export async function getAllActivePlans() {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des plans:", error)
+
     return returnError(error)
   }
 }
@@ -241,9 +241,7 @@ export async function updatePlan(
     // Vérifier que l'utilisateur est le créateur du plan
     await errorHandling(
       "unauthorized.admin",
-      () => {
-        return plan.metadata?.creatorId === userId
-      },
+      () => plan.metadata?.creatorId === userId,
       HTTP_STATUS.FORBIDDEN,
     )
 
@@ -268,6 +266,7 @@ export async function updatePlan(
     }
   } catch (error) {
     console.error("Erreur lors de la mise à jour:", error)
+
     return returnError(error)
   }
 }
@@ -301,9 +300,7 @@ export async function deletePlan(planId: string) {
     // Vérifier que l'utilisateur est le créateur du plan
     await errorHandling(
       "unauthorized.admin",
-      () => {
-        return plan.metadata?.creatorId === userId
-      },
+      () => plan.metadata?.creatorId === userId,
       HTTP_STATUS.FORBIDDEN,
     )
 
@@ -312,6 +309,7 @@ export async function deletePlan(planId: string) {
       "internal.update",
       async () => {
         plan.isActive = false
+
         return await plan.save()
       },
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -323,6 +321,7 @@ export async function deletePlan(planId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la suppression:", error)
+
     return returnError(error)
   }
 }

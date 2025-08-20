@@ -1,48 +1,38 @@
 "use client"
 
 import {
-  MultiSelect,
-  MultiSelectContent,
-  MultiSelectGroup,
-  MultiSelectItem,
-  MultiSelectTrigger,
-  MultiSelectValue,
-} from "@/components/ui/multi-select"
-import { decodeFilter, encodeFilter } from "@/lib/encodeFilter"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { parseAsString, useQueryState } from "nuqs"
 import type { FunctionComponent } from "react"
 
 const FilterDropDown: FunctionComponent = () => {
   const [filter, setFilter] = useQueryState(
     "filter",
-    parseAsString.withDefault("all").withOptions({ shallow: false }),
+    parseAsString.withDefault("recent").withOptions({ shallow: false }),
   )
-  const defaultValues = (() => {
-    const decodedFilterValue = decodeFilter(filter)
-    if (decodedFilterValue === "all") {
-      return []
-    }
-    return decodedFilterValue
-  })()
 
   return (
     <div className="md:float-none lg:float-right">
-      <MultiSelect
-        onValuesChange={(value) => setFilter(encodeFilter(value))}
-        defaultValues={defaultValues}
+      <Select
+        value={filter}
+        onValueChange={setFilter}
       >
-        <MultiSelectTrigger className="w-full max-w-[400px]">
-          <MultiSelectValue placeholder="Filter..." />
-        </MultiSelectTrigger>
-        <MultiSelectContent>
-          <MultiSelectGroup>
-            <MultiSelectItem value="image">Image</MultiSelectItem>
-            <MultiSelectItem value="video">Video</MultiSelectItem>
-            <MultiSelectItem value="text">Text</MultiSelectItem>
-            <MultiSelectItem value="pdf">PDF</MultiSelectItem>
-          </MultiSelectGroup>
-        </MultiSelectContent>
-      </MultiSelect>
+        <SelectTrigger className="w-full max-w-[200px]">
+          <SelectValue placeholder="Trier par..." />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="recent">Plus récent</SelectItem>
+          <SelectItem value="oldest">Plus ancien</SelectItem>
+          <SelectItem value="popular">Plus populaire</SelectItem>
+          <SelectItem value="most_liked">Plus aimé</SelectItem>
+          <SelectItem value="most_commented">Plus commenté</SelectItem>
+        </SelectContent>
+      </Select>
     </div>
   )
 }

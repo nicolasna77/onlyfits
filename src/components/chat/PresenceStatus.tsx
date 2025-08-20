@@ -19,7 +19,7 @@ const PresenceStatus: FunctionComponent<PresenceStatusProps> = ({ userId }) => {
         width: 12,
         height: 12,
         borderRadius: "50%",
-        backgroundColor: isOnline ? "#22c55e" : "#a3a3a3", // green or gray
+        backgroundColor: isOnline ? "#22c55e" : "#a3a3a3", // Green or Gray
         marginRight: 6,
         verticalAlign: "middle",
       }}

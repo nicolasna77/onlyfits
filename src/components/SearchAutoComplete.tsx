@@ -1,10 +1,12 @@
 "use client"
 import { cn } from "@/lib/utils"
-import type React from "react"
 
 import { Command as CommandPrimitive } from "cmdk"
-import { Check, FileIcon, SearchIcon, User, Hash } from "lucide-react"
-import { useMemo, useState } from "react"
+import { Check, FileIcon, Hash, SearchIcon, User } from "lucide-react"
+import { useRouter } from "next/navigation"
+import React, { useMemo, useState } from "react"
+import AvatarUser from "./AvatarUser"
+import { Badge } from "./ui/badge"
 import {
   Command,
   CommandEmpty,
@@ -15,9 +17,6 @@ import {
 import { Input } from "./ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "./ui/popover"
 import { Skeleton } from "./ui/skeleton"
-import { Badge } from "./ui/badge"
-import { useRouter } from "next/navigation"
-import AvatarUser from "./AvatarUser"
 
 type ItemType = {
   value: string
@@ -50,24 +49,22 @@ export function AutoComplete<T extends string>({
   placeholder = "Search users and content...",
 }: Props<T>) {
   const [open, setOpen] = useState(false)
-
   const labels = useMemo(
     () =>
       items.reduce(
         (acc, item) => {
           acc[item.value] = item.label
+
           return acc
         },
         {} as Record<string, string>,
       ),
     [items],
   )
-
   const reset = () => {
     onSelectedValueChange("" as T)
     onSearchValueChange("")
   }
-
   const onInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     if (
       !e.relatedTarget?.hasAttribute("cmdk-list") &&
@@ -77,10 +74,10 @@ export function AutoComplete<T extends string>({
     }
   }
   const router = useRouter()
-
   const groupedItems = useMemo(() => {
     const users = items.filter((item) => item.type === "user")
     const content = items.filter((item) => item.type === "content")
+
     return { users, content }
   }, [items])
 
@@ -94,7 +91,7 @@ export function AutoComplete<T extends string>({
               value={searchValue}
               onValueChange={onSearchValueChange}
               onKeyDown={(e) => setOpen(e.key !== "Escape")}
-              onMouseDown={() => setOpen((open) => !!searchValue || !open)}
+              onMouseDown={() => setOpen((open) => Boolean(searchValue) || !open)}
               onFocus={() => setOpen(true)}
               onBlur={onInputBlur}
             >

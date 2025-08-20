@@ -27,8 +27,7 @@ import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
-import type { ControllerRenderProps, Resolver } from "react-hook-form"
-import { useForm } from "react-hook-form"
+import { useForm, type ControllerRenderProps, type Resolver } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
@@ -48,11 +47,8 @@ export default function SignIn() {
   const callbackUrl = searchParams.get("callbackUrl")
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
-
   const [loading, setLoading] = useState(false)
-
   const formSchema = createFormSchema(tForms)
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema) as Resolver<FormValues>,
     defaultValues: {

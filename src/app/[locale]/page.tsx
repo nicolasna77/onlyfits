@@ -1,16 +1,17 @@
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
+import InfiniteScroll from "@/components/InfiniteScroll"
+import TopCreator from "@/components/TopCreator"
+import { auth } from "@/lib/auth"
+import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
-import type { NextPage } from "next"
-import InfiniteScroll from "@/components/InfiniteScroll"
-import TopCreator from "@/components/TopCreator"
 import { Bug } from "lucide-react"
+import type { NextPage } from "next"
+import { headers } from "next/headers"
 
 type Props = {
   searchParams: Promise<{
@@ -18,25 +19,13 @@ type Props = {
   }>
 }
 
-const parseFilterValue = (filterValue: string): string[] | "all" => {
-  if (filterValue === "all") {
-    return "all"
-  }
-  const decodedFilterValue = decodeURIComponent(filterValue)
-  const filterItems = decodedFilterValue
-    .split(",")
-    .filter((item) => item.length > 0)
-  return filterItems
-}
-
 const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
-  const _filter = parseFilterValue(filter)
-  const { posts } = await getContent(_filter, 5)
+  const decodedFilter = decodeFilter(filter)
+  const { posts } = await getContent(decodedFilter, 5)
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-
   const parsedPosts: Contents[] = JSON.parse(posts)
 
   return (
@@ -77,7 +66,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
                         _id: string
                       }
                     }
-                    userSession={session}
+                    userSession={session?.user}
                   />
                 </article>
               ))

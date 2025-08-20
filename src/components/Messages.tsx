@@ -1,8 +1,7 @@
 "use client"
 import { authClient } from "@/lib/auth-client"
 import { updateChatRoom } from "@/services/ChatRoom"
-import type { ChatMessageEvent, Message } from "@ably/chat"
-import { OrderBy } from "@ably/chat"
+import { OrderBy, type ChatMessageEvent, type Message } from "@ably/chat"
 import { useMessages } from "@ably/chat/react"
 import { useFormatter, useTranslations } from "next-intl"
 import {
@@ -22,19 +21,16 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   const [message, setMessage] = useState("")
   const [messages, setMessages] = useState<Message[]>([])
   const messagesEndRef = useRef<HTMLDivElement>(null)
-
   const [isPending, startTransition] = useTransition()
   const { data: session } = authClient.useSession()
   const t = useTranslations("chat")
   const format = useFormatter()
-
   const { sendMessage: sendMessageAbly, history } = useMessages({
     listener: (event: ChatMessageEvent) => {
       console.log("received message", event.message)
       setMessages((prev) => [...prev, event.message])
     },
   })
-
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
@@ -60,16 +56,15 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
       return t("today")
     } else if (date.toDateString() === yesterday.toDateString()) {
       return t("yesterday")
-    } else {
-      return format.dateTime(date, {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
     }
-  }
 
+    return format.dateTime(date, {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+  }
   // Fonction pour grouper les messages par date
   const groupMessagesByDate = (messages: Message[]) => {
     const grouped: { date: string; messages: Message[] }[] = []
@@ -93,9 +88,10 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
 
     return grouped
   }
-
   const handleSend = async () => {
-    if (!message.trim()) return
+    if (!message.trim()) {
+      return
+    }
 
     try {
       await sendMessageAbly({ text: message })
@@ -140,6 +136,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
               {/* Messages du groupe */}
               {group.messages.map((msg, index) => {
                 const isMine = msg.clientId === session?.user?.id
+
                 return (
                   <div
                     key={index}

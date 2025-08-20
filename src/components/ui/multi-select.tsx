@@ -1,7 +1,6 @@
 "use client"
 
-import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Command,
@@ -17,6 +16,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
+import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react"
 import {
   createContext,
   useCallback,
@@ -28,7 +29,6 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react"
-import { Badge } from "@/components/ui/badge"
 
 type MultiSelectContextType = {
   open: boolean
@@ -60,6 +60,7 @@ export function MultiSelect({
   function toggleValue(value: string) {
     setSelectedValues((prev) => {
       const newSet = new Set(prev)
+
       if (newSet.has(value)) {
         newSet.delete(value)
       } else {
@@ -67,13 +68,17 @@ export function MultiSelect({
       }
 
       onValuesChange?.([...newSet])
+
       return newSet
     })
   }
 
   const onItemAdded = useCallback((value: string, label: ReactNode) => {
     setItems((prev) => {
-      if (prev.get(value) === label) return prev
+      if (prev.get(value) === label) {
+        return prev
+      }
+
       return new Map(prev).set(value, label)
     })
   }, [])
@@ -143,25 +148,32 @@ export function MultiSelectValue({
   const valueRef = useRef<HTMLDivElement>(null)
   const overflowRef = useRef<HTMLDivElement>(null)
   const itemsRef = useRef<Set<HTMLElement>>(new Set())
-
   const shouldWrap =
     overflowBehavior === "wrap" ||
     (overflowBehavior === "wrap-when-open" && open)
-
   const checkOverflow = useCallback(() => {
-    if (valueRef.current == null) return
+    if (valueRef.current === null) {
+      return
+    }
 
     const containerElement = valueRef.current
     const overflowElement = overflowRef.current
 
-    if (overflowElement != null) overflowElement.style.display = "none"
-    itemsRef.current.forEach((child) => child.style.removeProperty("display"))
+    if (overflowElement !== null) {
+      overflowElement.style.display = "none"
+    }
+
+    itemsRef.current.forEach((child) => {
+      child.style.removeProperty("display")
+    })
     let amount = 0
-    for (let i = itemsRef.current.size - 1; i >= 0; i--) {
+    for (let i = itemsRef.current.size - 1; i >= 0; i -= 1) {
       const child = [...itemsRef.current][i]
+
       if (containerElement.scrollWidth <= containerElement.clientWidth) {
         break
       }
+
       amount = itemsRef.current.size - i
       child.style.display = "none"
       overflowElement?.style.removeProperty("display")
@@ -170,7 +182,9 @@ export function MultiSelectValue({
   }, [])
 
   useEffect(() => {
-    if (valueRef.current == null) return
+    if (valueRef.current === null) {
+      return
+    }
 
     const observer = new ResizeObserver(checkOverflow)
     observer.observe(valueRef.current)
@@ -203,9 +217,12 @@ export function MultiSelectValue({
         .map((value) => (
           <Badge
             ref={(el) => {
-              if (el == null) return
+              if (el === null) {
+                return
+              }
 
               itemsRef.current.add(el)
+
               return () => {
                 itemsRef.current.delete(el)
               }
@@ -331,10 +348,12 @@ export function MultiSelectSeparator(
 
 function useMultiSelectContext() {
   const context = useContext(MultiSelectContext)
-  if (context == null) {
+
+  if (context === null) {
     throw new Error(
       "useMultiSelectContext must be used within a MultiSelectContext",
     )
   }
+
   return context
 }

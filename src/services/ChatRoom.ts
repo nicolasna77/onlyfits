@@ -1,13 +1,11 @@
 "use server"
-// todo: i18n for error msgs
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { checkId } from "@/lib/getAuthApiHelper"
 import ChatRoom from "@/models/ChatRoom"
 
-const sortParticipants = (id1: string, id2: string) => {
-  return [id1, id2].sort() as [string, string]
-}
+const sortParticipants = (id1: string, id2: string) =>
+  [id1, id2].sort() as [string, string]
 
 type ErrorResult = {
   error: {
@@ -29,7 +27,11 @@ const getChatHistory = async (
     await checkId(userId)
   } catch (error) {
     const errorResult = returnError(error)
-    if (errorResult) return errorResult
+
+    if (errorResult) {
+      return errorResult
+    }
+
     return {
       error: {
         message: "Unknown error",
@@ -45,7 +47,6 @@ const getChatHistory = async (
 
   return chatRooms as unknown as PopulatedChatRoom[]
 }
-
 const updateChatRoom = async (
   chatRoomId: string,
 ): Promise<unknown | { error: { message: string; code: number } }> => {
@@ -53,20 +54,28 @@ const updateChatRoom = async (
     const participants = await errorHandling(
       "badRequest.chatroomID",
       () => {
-        if (!chatRoomId) return null
-        const participants = chatRoomId.split(":").slice(1)
-        if (participants.length !== 2) return null
+        if (!chatRoomId) {
+          return null
+        }
 
-        return participants
+        const currentParticipants = chatRoomId.split(":").slice(1)
+
+        if (currentParticipants.length !== 2) {
+          return null
+        }
+
+        return currentParticipants
       },
       HTTP_STATUS.BAD_REQUEST,
     )
-
     const chatRoom = await errorHandling(
       "badRequest.chatroomID",
       async () => {
-        const chatRoom = await ChatRoom.findById(chatRoomId)
-        if (chatRoom) return chatRoom
+        const currentChatRoom = await ChatRoom.findById(chatRoomId)
+
+        if (currentChatRoom) {
+          return currentChatRoom
+        }
 
         const res = await errorHandling(
           "internal.create",
@@ -81,17 +90,20 @@ const updateChatRoom = async (
           },
           HTTP_STATUS.INTERNAL_SERVER_ERROR,
         )
+
         return res
       },
       HTTP_STATUS.BAD_REQUEST,
     )
+
     if (chatRoom && chatRoom.success) {
       return chatRoom
     }
+
     chatRoom.lastMessageAt = new Date()
     await errorHandling(
       "internal.update",
-      async () => chatRoom.save(),
+      () => chatRoom.save(),
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
 
@@ -100,4 +112,5 @@ const updateChatRoom = async (
     return returnError(error)
   }
 }
+
 export { getChatHistory, sortParticipants, updateChatRoom }

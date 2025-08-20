@@ -24,10 +24,11 @@ export const getAccessHelper: (args: {
       const { success } = await auth.api.userHasPermission({
         body: {
           userId: sessionId,
-          role: role,
-          permissions: permissions,
+          role,
+          permissions,
         },
       })
+
       return success
     },
     HTTP_STATUS.UNAUTHORIZED,

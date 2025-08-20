@@ -10,7 +10,6 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 
-import Tiptap from "@/components/Tiptap"
 import { addContent } from "@/services/Content"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
@@ -21,13 +20,13 @@ import { toast } from "sonner"
 import { z } from "zod"
 import type { Session } from "@/lib/auth"
 import AvatarUser from "../AvatarUser"
-import { cn } from "@/lib/utils"
+import RichTextEditor from "../text-editor"
 
 const formSchema = z.object({
   description: z
     .string()
     .min(1, "Le contenu est requis")
-    .max(10000, "Le contenu ne peut pas dépasser 10000 caractères"),
+    .max(50000, "Le contenu ne peut pas dépasser 50000 caractères"), // Augmenté pour gérer les images compressées
   isPublic: z.boolean(),
 })
 
@@ -43,7 +42,6 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   const [postContent, setPostContent] = useState("")
   const [showTiptap, setShowTiptap] = useState(false)
   const router = useRouter()
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -55,10 +53,12 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   async function onSubmit(data: FormValues) {
     try {
       setLoading(true)
+
       // Validation côté client
       if (!data.description?.trim()) {
         console.error("❌ Validation échouée: description vide")
         toast.error("Le contenu est requis")
+
         return
       }
 
@@ -69,6 +69,7 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
           result?.error?.message || "Une erreur inconnue est survenue"
         console.error("❌ Erreur du serveur:", result?.error)
         toast.error(errorMsg)
+
         return
       }
 
@@ -89,12 +90,13 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
   }
 
   const hasContent = postContent
+
   return (
     <Card className="w-full">
       <CardContent>
         <div className="flex gap-3 w-full">
           <div className="flex-shrink-0 pt-1">
-            <AvatarUser user={session?.user} className="h-10 w-10" />
+            <AvatarUser user={session?.user} />
           </div>
           <div className="flex-1 min-w-0">
             <Form {...form}>
@@ -118,18 +120,12 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
                             </span>
                           </div>
                         ) : (
-                          <Tiptap
+                          <RichTextEditor
                             content={field.value}
                             onChange={(html) => {
                               field.onChange(html)
                               setPostContent(html)
                             }}
-                            placeholder="Quoi de neuf ?"
-                            disabled={loading}
-                            className={cn("w-full rounded-lg", {
-                              "border-destructive focus-within:border-destructive":
-                                form.formState.errors.description,
-                            })}
                           />
                         )}
                       </FormControl>

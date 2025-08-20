@@ -25,25 +25,22 @@ const exerciseSchema = new Schema({
   name: { type: String, required: true },
   sets: { type: Number, required: true },
   reps: { type: Number, required: true },
-  rest_time: { type: Number, required: true }, // in seconds
+  rest_time: { type: Number, required: true }, // In seconds
 })
-
 const workoutMuscleSchema = new Schema({
   muscle_group: { type: String, required: true },
   exercises: [exerciseSchema],
 })
-
 const equipmentSchema = new Schema({
   name: { type: String, required: true },
   quantity: { type: Number, required: true },
 })
-
 const programSchema = new Schema({
   type: { type: String, default: "program" },
   title: { type: String, required: true },
   description: String,
   workout_muscles: [workoutMuscleSchema],
-  duration: { type: Number, required: true }, // in minutes
+  duration: { type: Number, required: true }, // In minutes
   difficulty: {
     type: String,
     enum: ["easy", "medium", "hard"],

@@ -15,13 +15,11 @@ type PostPageProps = {
 
 const PostPage: NextPage<PostPageProps> = async ({ params }) => {
   const { id } = await params
-
   // Fetch the post by id
   const post = await Content.findById(id).populate({
     path: "commentsOverflow",
     model: Comment,
   })
-  // addComment("test", post._id, post.number_of_comments)
 
   if (!post) {
     notFound()

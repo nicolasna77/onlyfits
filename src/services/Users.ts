@@ -23,16 +23,18 @@ export const signIn = async (email: string, password: string) => {
   try {
     await auth.api.signInEmail({
       body: {
-        email: email,
-        password: password,
+        email,
+        password,
       },
     })
+
     return {
       success: true,
       message: "Signed in successfully",
     }
   } catch (error) {
     const e = error as Error
+
     return {
       success: false,
       message: e.message || "An unknown error has occurred.",
@@ -44,17 +46,19 @@ export const signUp = async (email: string, password: string, name: string) => {
   try {
     await auth.api.signUpEmail({
       body: {
-        email: email,
-        password: password,
-        name: name,
+        email,
+        password,
+        name,
       },
     })
+
     return {
       success: true,
       message: "Signed in successfully",
     }
   } catch (error) {
     const e = error as Error
+
     return {
       success: false,
       message: e.message || "An unknown error has occurred.",
@@ -131,7 +135,6 @@ export const getTopUsers = async () => {
 export const getDatabaseStats = async () => {
   const totalUsers = await User.countDocuments()
   const totalContents = await Content.countDocuments()
-
   const usersWithPosts = await User.aggregate([
     {
       $lookup: {
@@ -150,7 +153,6 @@ export const getDatabaseStats = async () => {
       $count: "count",
     },
   ])
-
   const usersWithSubscribers = await User.aggregate([
     {
       $match: {
@@ -208,12 +210,12 @@ export const getUsers = async (
 
   await dbConnect()
   const query: { name?: RegExp } = {}
+
   if (search) {
     query.name = new RegExp(search, "i")
   }
 
   const usersQuery = User.find(query)
-
   const users: Users[] | (Users[] & { user: Users }) = await usersQuery
 
   return { users: JSON.stringify(users) }
@@ -244,7 +246,7 @@ export const deleteUserById = async (
       async () => {
         await auth.api.banUser({
           body: {
-            userId: userId, // required
+            userId, // Required
             banReason: "Spamming",
             banExpiresIn: 60 * 60 * 24 * 7,
           },
@@ -277,6 +279,7 @@ export const updateUserById: UpdateUserByIdType = async (id, data) => {
         },
       }
     }
+
     console.log("Updating user:", id, data)
 
     await checkId(id.toString())
@@ -293,10 +296,13 @@ export const updateUserById: UpdateUserByIdType = async (id, data) => {
           new: true,
           runValidators: true,
         })
+
         if (!users) {
           throw new Error("User not found")
         }
+
         const stringifyUsers = JSON.stringify(users)
+
         return {
           success: true,
           message: "User updated successfully",
@@ -330,13 +336,17 @@ export const updateProfile = async (
     await dbConnect()
 
     const updateData: Partial<Users> = {}
-
     // Get text fields
     const name = formData.get("name") as string
     const bio = formData.get("bio") as string
 
-    if (name) updateData.name = name
-    if (bio !== undefined) updateData.bio = bio
+    if (name) {
+      updateData.name = name
+    }
+
+    if (bio !== undefined) {
+      updateData.bio = bio
+    }
 
     // Handle file uploads
     const profileImageFile = formData.get("profileImage") as File
@@ -345,6 +355,7 @@ export const updateProfile = async (
     if (profileImageFile && profileImageFile.size > 0) {
       const { uploadToVercel } = await import("@/lib/vercel-upload")
       const result = await uploadToVercel(profileImageFile, "profile-images")
+
       if (result.success) {
         updateData.image = result.url
       }
@@ -353,6 +364,7 @@ export const updateProfile = async (
     if (bannerImageFile && bannerImageFile.size > 0) {
       const { uploadToVercel } = await import("@/lib/vercel-upload")
       const result = await uploadToVercel(bannerImageFile, "banner-images")
+
       if (result.success) {
         updateData.bannerImage = result.url
       }
@@ -382,6 +394,7 @@ export const updateProfile = async (
     return res
   } catch (error) {
     console.error("Error in updateProfile:", error)
+
     return returnError(error)
   }
 }

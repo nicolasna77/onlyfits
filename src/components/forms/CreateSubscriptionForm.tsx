@@ -54,7 +54,6 @@ export default function CreateSubscriptionForm({
 }: CreateSubscriptionFormProps) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
-
   const form = useForm<SubscriptionFormData>({
     resolver: zodResolver(subscriptionSchema),
     defaultValues: {
@@ -63,9 +62,9 @@ export default function CreateSubscriptionForm({
       description: "",
     },
   })
-
   const onSubmit = async (data: SubscriptionFormData) => {
     setLoading(true)
+
     try {
       const planData = {
         name: data.title,
@@ -77,11 +76,11 @@ export default function CreateSubscriptionForm({
           description: data.description,
         },
       }
-
       const result = await createPlan(planData)
 
       if ("error" in result && result.error) {
         toast.error(result.error.message.join(", "))
+
         return
       }
 

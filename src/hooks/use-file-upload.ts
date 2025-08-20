@@ -1,6 +1,5 @@
 "use client"
 
-import type React from "react"
 import {
   useCallback,
   useRef,
@@ -8,6 +7,7 @@ import {
   type ChangeEvent,
   type DragEvent,
   type InputHTMLAttributes,
+  type Ref,
 } from "react"
 
 export type FileMetadata = {
@@ -26,7 +26,7 @@ export type FileWithPreview = {
 
 export type FileUploadOptions = {
   maxFiles?: number // Only used when multiple is true, defaults to Infinity
-  maxSize?: number // in bytes
+  maxSize?: number // In bytes
   accept?: string
   multiple?: boolean // Defaults to false
   initialFiles?: FileMetadata[]
@@ -52,14 +52,14 @@ export type FileUploadActions = {
   handleFileChange: (e: ChangeEvent<HTMLInputElement>) => void
   openFileDialog: () => void
   getInputProps: (
-    props?: InputHTMLAttributes<HTMLInputElement>
+    props?: InputHTMLAttributes<HTMLInputElement>,
   ) => InputHTMLAttributes<HTMLInputElement> & {
-    ref: React.Ref<HTMLInputElement>
+    ref: Ref<HTMLInputElement>
   }
 }
 
 export const useFileUpload = (
-  options: FileUploadOptions = {}
+  options: FileUploadOptions = {},
 ): [FileUploadState, FileUploadActions] => {
   const {
     maxFiles = Infinity,
@@ -70,7 +70,6 @@ export const useFileUpload = (
     onFilesChange,
     onFilesAdded,
   } = options
-
   const [state, setState] = useState<FileUploadState>({
     files: initialFiles.map((file) => ({
       file,
@@ -80,16 +79,10 @@ export const useFileUpload = (
     isDragging: false,
     errors: [],
   })
-
   const inputRef = useRef<HTMLInputElement>(null)
-
   const validateFile = useCallback(
     (file: File | FileMetadata): string | null => {
       if (file instanceof File) {
-        if (file.size > maxSize) {
-          return `File "${file.name}" exceeds the maximum size of ${formatBytes(maxSize)}.`
-        }
-      } else {
         if (file.size > maxSize) {
           return `File "${file.name}" exceeds the maximum size of ${formatBytes(maxSize)}.`
         }
@@ -99,15 +92,17 @@ export const useFileUpload = (
         const acceptedTypes = accept.split(",").map((type) => type.trim())
         const fileType = file instanceof File ? file.type || "" : file.type
         const fileExtension = `.${file instanceof File ? file.name.split(".").pop() : file.name.split(".").pop()}`
-
         const isAccepted = acceptedTypes.some((type) => {
           if (type.startsWith(".")) {
             return fileExtension.toLowerCase() === type.toLowerCase()
           }
+
           if (type.endsWith("/*")) {
-            const baseType = type.split("/")[0]
+            const [baseType] = type.split("/")
+
             return fileType.startsWith(`${baseType}/`)
           }
+
           return fileType === type
         })
 
@@ -118,26 +113,25 @@ export const useFileUpload = (
 
       return null
     },
-    [accept, maxSize]
+    [accept, maxSize],
   )
-
   const createPreview = useCallback(
     (file: File | FileMetadata): string | undefined => {
       if (file instanceof File) {
         return URL.createObjectURL(file)
       }
+
       return file.url
     },
-    []
+    [],
   )
-
   const generateUniqueId = useCallback((file: File | FileMetadata): string => {
     if (file instanceof File) {
       return `${file.name}-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`
     }
+
     return file.id
   }, [])
-
   const clearFiles = useCallback(() => {
     setState((prev) => {
       // Clean up object URLs
@@ -162,13 +156,15 @@ export const useFileUpload = (
       }
 
       onFilesChange?.(newState.files)
+
       return newState
     })
   }, [onFilesChange])
-
   const addFiles = useCallback(
     (newFiles: FileList | File[]) => {
-      if (!newFiles || newFiles.length === 0) return
+      if (!newFiles || newFiles.length === 0) {
+        return
+      }
 
       const newFilesArray = Array.from(newFiles)
       const errors: string[] = []
@@ -189,6 +185,7 @@ export const useFileUpload = (
       ) {
         errors.push(`You can only upload a maximum of ${maxFiles} files.`)
         setState((prev) => ({ ...prev, errors }))
+
         return
       }
 
@@ -200,7 +197,7 @@ export const useFileUpload = (
           const isDuplicate = state.files.some(
             (existingFile) =>
               existingFile.file.name === file.name &&
-              existingFile.file.size === file.size
+              existingFile.file.size === file.size,
           )
 
           // Skip duplicate files silently
@@ -214,12 +211,14 @@ export const useFileUpload = (
           errors.push(
             multiple
               ? `Some files exceed the maximum size of ${formatBytes(maxSize)}.`
-              : `File exceeds the maximum size of ${formatBytes(maxSize)}.`
+              : `File exceeds the maximum size of ${formatBytes(maxSize)}.`,
           )
+
           return
         }
 
         const error = validateFile(file)
+
         if (error) {
           errors.push(error)
         } else {
@@ -241,6 +240,7 @@ export const useFileUpload = (
             ? validFiles
             : [...prev.files, ...validFiles]
           onFilesChange?.(newFiles)
+
           return {
             ...prev,
             files: newFiles,
@@ -270,13 +270,13 @@ export const useFileUpload = (
       clearFiles,
       onFilesChange,
       onFilesAdded,
-    ]
+    ],
   )
-
   const removeFile = useCallback(
     (id: string) => {
       setState((prev) => {
         const fileToRemove = prev.files.find((file) => file.id === id)
+
         if (
           fileToRemove &&
           fileToRemove.preview &&
@@ -296,22 +296,19 @@ export const useFileUpload = (
         }
       })
     },
-    [onFilesChange]
+    [onFilesChange],
   )
-
   const clearErrors = useCallback(() => {
     setState((prev) => ({
       ...prev,
       errors: [],
     }))
   }, [])
-
   const handleDragEnter = useCallback((e: DragEvent<HTMLElement>) => {
     e.preventDefault()
     e.stopPropagation()
     setState((prev) => ({ ...prev, isDragging: true }))
   }, [])
-
   const handleDragLeave = useCallback((e: DragEvent<HTMLElement>) => {
     e.preventDefault()
     e.stopPropagation()
@@ -322,12 +319,10 @@ export const useFileUpload = (
 
     setState((prev) => ({ ...prev, isDragging: false }))
   }, [])
-
   const handleDragOver = useCallback((e: DragEvent<HTMLElement>) => {
     e.preventDefault()
     e.stopPropagation()
   }, [])
-
   const handleDrop = useCallback(
     (e: DragEvent<HTMLElement>) => {
       e.preventDefault()
@@ -342,43 +337,38 @@ export const useFileUpload = (
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
         // In single file mode, only use the first file
         if (!multiple) {
-          const file = e.dataTransfer.files[0]
+          const [file] = e.dataTransfer.files
           addFiles([file])
         } else {
           addFiles(e.dataTransfer.files)
         }
       }
     },
-    [addFiles, multiple]
+    [addFiles, multiple],
   )
-
   const handleFileChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
       if (e.target.files && e.target.files.length > 0) {
         addFiles(e.target.files)
       }
     },
-    [addFiles]
+    [addFiles],
   )
-
   const openFileDialog = useCallback(() => {
     if (inputRef.current) {
       inputRef.current.click()
     }
   }, [])
-
   const getInputProps = useCallback(
-    (props: InputHTMLAttributes<HTMLInputElement> = {}) => {
-      return {
-        ...props,
-        type: "file" as const,
-        onChange: handleFileChange,
-        accept: props.accept || accept,
-        multiple: props.multiple !== undefined ? props.multiple : multiple,
-        ref: inputRef,
-      }
-    },
-    [accept, multiple, handleFileChange]
+    (props: InputHTMLAttributes<HTMLInputElement> = {}) => ({
+      ...props,
+      type: "file" as const,
+      onChange: handleFileChange,
+      accept: props.accept || accept,
+      multiple: props.multiple !== undefined ? props.multiple : multiple,
+      ref: inputRef,
+    }),
+    [accept, multiple, handleFileChange],
   )
 
   return [
@@ -401,13 +391,14 @@ export const useFileUpload = (
 
 // Helper function to format bytes to human-readable format
 export const formatBytes = (bytes: number, decimals = 2): string => {
-  if (bytes === 0) return "0 Bytes"
+  if (bytes === 0) {
+    return "0 Bytes"
+  }
 
   const k = 1024
   const dm = decimals < 0 ? 0 : decimals
   const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
-
   const i = Math.floor(Math.log(bytes) / Math.log(k))
 
-  return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + sizes[i]
+  return Number.parseFloat((bytes / k ** i).toFixed(dm)) + sizes[i]
 }
