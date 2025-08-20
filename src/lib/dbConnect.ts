@@ -29,9 +29,9 @@ async function dbConnect() {
     const opts = {
       bufferCommands: false,
     }
-    cached.promise = mongoose.connect(databaseUrl, opts).then((mongoose) => {
-      return mongoose
-    })
+    cached.promise = mongoose
+      .connect(databaseUrl, opts)
+      .then((mongoose) => mongoose)
   }
   try {
     cached.conn = await cached.promise

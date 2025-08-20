@@ -87,9 +87,9 @@ const getContent = async (
   posts = posts.map((e) => {
     if (session) {
       const creatorId = session?.user.id
-      const isLiked = (likes: Types.ObjectId[]) => {
-        return likes.some((like) => like.toString() === creatorId)
-      }
+      const isLiked = (likes: Types.ObjectId[]) =>
+        likes.some((like) => like.toString() === creatorId)
+
       return { ...e.toObject(), userLiked: isLiked(e.likes) }
     } else {
       return { ...e.toObject(), userLiked: false }
@@ -297,8 +297,8 @@ const deleteContent = async (contentId: string) => {
 export {
   addContent,
   addLike,
+  deleteContent,
   getContent,
   getLikes,
   updateContent,
-  deleteContent,
 }

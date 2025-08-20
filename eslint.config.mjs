@@ -30,6 +30,19 @@ const eslintConfig = [
           includeExports: true,
         },
       ],
+      "no-new-native-nonconstructor": "error",
+      "no-promise-executor-return": [
+        "error",
+        {
+          allowVoid: true,
+        },
+      ],
+      "no-self-compare": "error",
+      "no-template-curly-in-string": "error",
+      "no-unmodified-loop-condition": "error",
+      "no-unreachable-loop": "error",
+      "no-unused-private-class-members": "error",
+      "arrow-body-style": ["error", "as-needed"],
     },
   },
 ]

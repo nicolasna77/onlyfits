@@ -5,9 +5,8 @@ import { errorHandling, returnError } from "@/lib/errorHandling"
 import { checkId } from "@/lib/getAuthApiHelper"
 import ChatRoom from "@/models/ChatRoom"
 
-const sortParticipants = (id1: string, id2: string) => {
-  return [id1, id2].sort() as [string, string]
-}
+const sortParticipants = (id1: string, id2: string) =>
+  [id1, id2].sort() as [string, string]
 
 type ErrorResult = {
   error: {

@@ -17,8 +17,8 @@ const getUserIdFromSession = async () => {
   return session!.user.id
 }
 
-const checkId = (userId: string) => {
-  return errorHandling(
+const checkId = (userId: string) =>
+  errorHandling(
     "badRequest.userID",
     () => {
       if (!userId) return null
@@ -26,9 +26,9 @@ const checkId = (userId: string) => {
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-}
-const checkBanned = async (userId: string) => {
-  return errorHandling(
+
+const checkBanned = async (userId: string) =>
+  errorHandling(
     "badRequest.userBanned",
     async () => {
       const user = await findUserById(userId)
@@ -38,10 +38,9 @@ const checkBanned = async (userId: string) => {
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-}
 
-const castId = async (userId: string) => {
-  return errorHandling(
+const castId = async (userId: string) =>
+  errorHandling(
     "badRequest.invalidUserID",
     async () => {
       if (!userId) return null
@@ -57,6 +56,5 @@ const castId = async (userId: string) => {
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-}
 
 export { castId, checkBanned, checkId, getUserIdFromSession }
