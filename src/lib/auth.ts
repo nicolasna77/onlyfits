@@ -48,7 +48,7 @@ export const auth = betterAuth({
         to: user.email,
         headers: {
           "X-Mailgun-Variables": JSON.stringify({
-            url: url,
+            url,
           }),
         },
         subject: "Réinitialiser votre mot de passe",

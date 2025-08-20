@@ -37,7 +37,7 @@ export const upgradeSubscription = async (
       returnUrl,
       disableRedirect, // Required
     },
-    headers: headers,
+    headers,
   })
 
 export async function getActiveSubscription(referenceId: string) {

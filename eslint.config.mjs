@@ -89,6 +89,17 @@ const eslintConfig = [
       ],
 
       // 251,
+      "object-shorthand": ["error", "always"],
+      "one-var": ["error", "never"],
+      "operator-assignment": ["error", "always"],
+      "prefer-arrow-callback": "error",
+      "prefer-const": [
+        "error",
+        {
+          destructuring: "any",
+          ignoreReadBeforeAssign: false,
+        },
+      ],
       "prefer-destructuring": "error",
       "prefer-exponentiation-operator": "error",
       "prefer-numeric-literals": "error",

@@ -23,8 +23,8 @@ export const signIn = async (email: string, password: string) => {
   try {
     await auth.api.signInEmail({
       body: {
-        email: email,
-        password: password,
+        email,
+        password,
       },
     })
 
@@ -46,9 +46,9 @@ export const signUp = async (email: string, password: string, name: string) => {
   try {
     await auth.api.signUpEmail({
       body: {
-        email: email,
-        password: password,
-        name: name,
+        email,
+        password,
+        name,
       },
     })
 
@@ -246,7 +246,7 @@ export const deleteUserById = async (
       async () => {
         await auth.api.banUser({
           body: {
-            userId: userId, // Required
+            userId, // Required
             banReason: "Spamming",
             banExpiresIn: 60 * 60 * 24 * 7,
           },

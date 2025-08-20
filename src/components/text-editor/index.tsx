@@ -98,7 +98,7 @@ export default function RichTextEditor({
         width: 2,
       }),
     ],
-    content: content,
+    content,
     immediatelyRender: false,
     editorProps: {
       attributes: {
