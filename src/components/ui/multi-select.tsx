@@ -149,12 +149,12 @@ export function MultiSelectValue({
     (overflowBehavior === "wrap-when-open" && open)
 
   const checkOverflow = useCallback(() => {
-    if (valueRef.current == null) return
+    if (valueRef.current === null) return
 
     const containerElement = valueRef.current
     const overflowElement = overflowRef.current
 
-    if (overflowElement != null) overflowElement.style.display = "none"
+    if (overflowElement !== null) overflowElement.style.display = "none"
     itemsRef.current.forEach((child) => {
       child.style.removeProperty("display")
     })
@@ -172,7 +172,7 @@ export function MultiSelectValue({
   }, [])
 
   useEffect(() => {
-    if (valueRef.current == null) return
+    if (valueRef.current === null) return
 
     const observer = new ResizeObserver(checkOverflow)
     observer.observe(valueRef.current)
@@ -205,7 +205,7 @@ export function MultiSelectValue({
         .map((value) => (
           <Badge
             ref={(el) => {
-              if (el == null) return
+              if (el === null) return
 
               itemsRef.current.add(el)
               return () => {
@@ -333,7 +333,7 @@ export function MultiSelectSeparator(
 
 function useMultiSelectContext() {
   const context = useContext(MultiSelectContext)
-  if (context == null) {
+  if (context === null) {
     throw new Error(
       "useMultiSelectContext must be used within a MultiSelectContext",
     )

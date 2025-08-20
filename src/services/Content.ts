@@ -13,7 +13,7 @@ import { headers } from "next/headers"
 
 const getContent = async (
   filter: string = "recent",
-  limit: number,
+  limit: number = 50,
   offset: number = 0,
   creator: string = "null",
 ) => {

@@ -51,6 +51,16 @@ const eslintConfig = [
           ignoreConsecutiveComments: true,
         },
       ],
+      "class-methods-use-this": [
+        "error",
+        {
+          enforceForClassFields: true,
+        },
+      ],
+      "default-param-last": "error",
+      "dot-notation": "error",
+      eqeqeq: ["error", "always"],
+      "func-name-matching": "error",
     },
   },
 ]
