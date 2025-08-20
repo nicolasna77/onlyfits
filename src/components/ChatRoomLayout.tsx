@@ -46,7 +46,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
     )
   }
 
-  // todo: fix type
+  // Todo: fix type
   const chatRooms = chatRoomsResult
 
   return (

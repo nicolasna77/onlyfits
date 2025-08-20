@@ -43,6 +43,14 @@ const eslintConfig = [
       "no-unreachable-loop": "error",
       "no-unused-private-class-members": "error",
       "arrow-body-style": ["error", "as-needed"],
+
+      "capitalized-comments": [
+        "error",
+        "always",
+        {
+          ignoreConsecutiveComments: true,
+        },
+      ],
     },
   },
 ]

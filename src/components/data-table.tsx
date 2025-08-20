@@ -1,3 +1,4 @@
+/* eslint capitalized-comments: 0 */
 "use client"
 
 import {

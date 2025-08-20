@@ -26,16 +26,16 @@ export const upgradeSubscription = async (
 ) =>
   await auth.api.upgradeSubscription({
     body: {
-      plan, // required
+      plan, // Required
       annual,
       referenceId,
       subscriptionId,
       metadata,
       seats: 1,
-      successUrl, // required
-      cancelUrl, // required
+      successUrl, // Required
+      cancelUrl, // Required
       returnUrl,
-      disableRedirect, // required
+      disableRedirect, // Required
     },
     headers: headers,
   })

@@ -26,7 +26,7 @@ export type FileWithPreview = {
 
 export type FileUploadOptions = {
   maxFiles?: number // Only used when multiple is true, defaults to Infinity
-  maxSize?: number // in bytes
+  maxSize?: number // In bytes
   accept?: string
   multiple?: boolean // Defaults to false
   initialFiles?: FileMetadata[]

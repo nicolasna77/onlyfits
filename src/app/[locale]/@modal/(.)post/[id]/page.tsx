@@ -21,7 +21,6 @@ const PostPage: NextPage<PostPageProps> = async ({ params }) => {
     path: "commentsOverflow",
     model: Comment,
   })
-  // addComment("test", post._id, post.number_of_comments)
 
   if (!post) {
     notFound()

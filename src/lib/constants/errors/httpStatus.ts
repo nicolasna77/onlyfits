@@ -27,5 +27,4 @@ export const HTTP_STATUS = {
   GATEWAY_TIMEOUT: 504,
 } as const
 
-// tres fort chatgpt
 export type HttpStatusCode = (typeof HTTP_STATUS)[keyof typeof HTTP_STATUS]

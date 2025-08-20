@@ -1,11 +1,13 @@
+/* eslint capitalized-comments: 0 */
 "use client"
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import {
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import {
   Form,
   FormControl,
@@ -14,16 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { toast } from "sonner"
-import { Loader2, User } from "lucide-react"
-import { useRouter } from "next/navigation"
-import type { Users } from "@/models/User"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -31,7 +24,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import type { Users } from "@/models/User"
 import { updateUserById } from "@/services/Users"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Loader2, User } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
 
 const formFieldList = [
   { name: "name", type: "text", label: "Name" },

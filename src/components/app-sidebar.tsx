@@ -1,11 +1,12 @@
+/* eslint-disable capitalized-comments */
 "use client"
 
-import * as React from "react"
 import {
   IconDashboard,
   IconInnerShadowTop,
   IconUsers,
 } from "@tabler/icons-react"
+import * as React from "react"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"

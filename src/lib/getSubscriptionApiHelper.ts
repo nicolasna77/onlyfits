@@ -3,7 +3,7 @@ import { errorHandling } from "@/lib/errorHandling"
 import Subscription from "@/models/Subscription"
 
 const getSubscriptionApiHelper = async (subscriptionId: string) => {
-  // cast (todo: fix type partout cette fonction est utilisé)
+  // Cast (todo: fix type partout cette fonction est utilisé)
   const mongoSubscriptionId = new (await import("mongoose")).Types.ObjectId(
     subscriptionId,
   )

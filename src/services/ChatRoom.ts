@@ -1,5 +1,4 @@
 "use server"
-// todo: i18n for error msgs
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { checkId } from "@/lib/getAuthApiHelper"

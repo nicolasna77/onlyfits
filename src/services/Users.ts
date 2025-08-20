@@ -244,7 +244,7 @@ export const deleteUserById = async (
       async () => {
         await auth.api.banUser({
           body: {
-            userId: userId, // required
+            userId: userId, // Required
             banReason: "Spamming",
             banExpiresIn: 60 * 60 * 24 * 7,
           },

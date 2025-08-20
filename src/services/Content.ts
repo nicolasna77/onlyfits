@@ -133,7 +133,6 @@ const addLike = async (
     const userId = await getUserIdFromSession()
     await dbConnect()
     const content = await getContentApiHelper(contentId)
-    // cast (todo: fix type)
     const userObjectId = new Types.ObjectId(userId)
 
     // Vérifier si l'utilisateur a déjà liké ce contenu

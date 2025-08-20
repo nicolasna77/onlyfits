@@ -21,7 +21,7 @@ export interface Users extends mongoose.Document {
   subscriptions: mongoose.Types.ObjectId[]
   createdAt: Date
   updatedAt: Date
-  //admin section
+  //Admin section
   role: "USER" | "ADMIN"
   banned?: boolean
   banReason?: string
