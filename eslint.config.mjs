@@ -87,6 +87,31 @@ const eslintConfig = [
           ignoreExpressions: true,
         },
       ],
+
+      // 321,
+      quotes: [
+        "error",
+        "double",
+        {
+          avoidEscape: true,
+          allowTemplateLiterals: true,
+        },
+      ],
+      "space-before-blocks": "error",
+      semi: ["error", "never"],
+
+      "@next/next/no-html-link-for-pages": ["error", "./src/app"],
+      "@next/next/no-img-element": "off",
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
+      "react/no-unescaped-entities": [
+        "error",
+        {
+          forbid: [">", "}"],
+        },
+      ],
+      "react/react-in-jsx-scope": "off",
+      "react/prop-types": "off",
     },
   },
 ]

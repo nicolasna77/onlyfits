@@ -1,22 +1,22 @@
 "use server"
 
-import { put } from '@vercel/blob'
+import { put } from "@vercel/blob"
 
-export async function uploadToVercel(file: File, folder: string = 'uploads') {
+export async function uploadToVercel(file: File, folder: string = "uploads") {
   try {
     const blob = await put(`${folder}/${Date.now()}-${file.name}`, file, {
-      access: 'public',
+      access: "public",
     })
-    
+
     return {
       success: true,
       url: blob.url,
     }
   } catch (error) {
-    console.error('Upload error:', error)
+    console.error("Upload error:", error)
     return {
       success: false,
-      error: 'Failed to upload file',
+      error: "Failed to upload file",
     }
   }
 }
