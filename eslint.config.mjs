@@ -88,6 +88,9 @@ const eslintConfig = [
         },
       ],
 
+      "no-throw-literal": "error",
+      "no-undef-init": "error",
+      "no-undefined": "warn", // Todo: error
       "no-underscore-dangle": [
         "error",
         { allow: ["_id"], allowFunctionParams: false },

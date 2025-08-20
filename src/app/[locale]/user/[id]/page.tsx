@@ -110,16 +110,6 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
     hasTrial?: string
     trialDays?: string
   } | null = null
-  let userSubscriptionStatus:
-    | {
-        isSubscribed: boolean
-        subscription?: {
-          _id: string
-          plan: string
-          status: string
-        }
-      }
-    | undefined = undefined
 
   // Todo: make code more simple. Je suis pas convaincu de la logique ici
   if (session?.user?.id !== user.id) {
@@ -150,12 +140,12 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
         }
       }
     }
-
-    // Vérifier si l'utilisateur est abonné à ce créateur
-    if (session?.user?.id) {
-      userSubscriptionStatus = await getUserSubscriptionStatus(user.id)
-    }
   }
+
+  const userSubscriptionStatus =
+    session?.user?.id && session.user.id !== user.id
+      ? await getUserSubscriptionStatus(user.id)
+      : undefined
 
   if (!id) {
     return null
