@@ -88,6 +88,17 @@ const eslintConfig = [
         },
       ],
 
+      "no-new-func": "error",
+      "no-new-wrappers": "error",
+      "no-object-constructor": "error",
+      "no-octal-escape": "error",
+      "no-param-reassign": "error",
+      "no-plusplus": "error",
+      "no-proto": "error",
+      "no-return-assign": ["error", "always"],
+      "no-script-url": "error",
+      "no-sequences": "error",
+      "no-shadow": "warn", // Todo: error
       "no-throw-literal": "error",
       "no-undef-init": "error",
       "no-undefined": "warn", // Todo: error

@@ -167,7 +167,7 @@ export function MultiSelectValue({
       child.style.removeProperty("display")
     })
     let amount = 0
-    for (let i = itemsRef.current.size - 1; i >= 0; i--) {
+    for (let i = itemsRef.current.size - 1; i >= 0; i -= 1) {
       const child = [...itemsRef.current][i]
 
       if (containerElement.scrollWidth <= containerElement.clientWidth) {
