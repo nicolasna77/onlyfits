@@ -21,12 +21,13 @@ export default function FollowButton({
 }: FollowButtonProps) {
   const [isUserFollowing, setIsUserFollowing] = useState(initialIsFollowing)
   const [loading, setLoading] = useState(false)
-
   const handleFollow = async () => {
     setLoading(true)
+
     try {
       if (isUserFollowing) {
         const result = await unfollowUser(userId)
+
         if ("success" in result && result.success) {
           setIsUserFollowing(false)
           toast.success("Vous ne suivez plus cet utilisateur")
@@ -35,6 +36,7 @@ export default function FollowButton({
         }
       } else {
         const result = await followUser(userId)
+
         if ("success" in result && result.success) {
           setIsUserFollowing(true)
           toast.success("Vous suivez maintenant cet utilisateur")

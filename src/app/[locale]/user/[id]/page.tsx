@@ -40,48 +40,48 @@ const getUserSubscriptionStatus = async (userId: string) => {
     const subscriptionResult = await isUserSubscribedToCreator(userId)
 
     if (
-      subscriptionResult &&
-      "success" in subscriptionResult &&
-      subscriptionResult.success
+      !(
+        subscriptionResult &&
+        "success" in subscriptionResult &&
+        subscriptionResult.success
+      )
     ) {
-      return {
-        isSubscribed: subscriptionResult.isSubscribed,
-        subscription: subscriptionResult.subscription
-          ? {
-              _id: String(subscriptionResult.subscription._id),
-              plan: subscriptionResult.subscription.plan,
-              status: subscriptionResult.subscription.status,
-            }
-          : undefined,
-      }
-    } else {
       return {
         isSubscribed: false,
         subscription: undefined,
       }
     }
+
+    
+return {
+      isSubscribed: subscriptionResult.isSubscribed,
+      subscription: subscriptionResult.subscription
+        ? {
+            _id: String(subscriptionResult.subscription._id),
+            plan: subscriptionResult.subscription.plan,
+            status: subscriptionResult.subscription.status,
+          }
+        : undefined,
+    }
   } catch (error) {
     console.error("Erreur lors de la vérification de l'abonnement:", error)
   }
+
   return { isSubscribed: false, subscription: undefined }
 }
-
 const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   params,
   searchParams,
 }) => {
   const { id } = await params
   const { filter } = await searchParamsCache.parse(searchParams)
-
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  const _filter = decodeFilter(filter)
+  const decodedFilter = decodeFilter(filter)
   const user = await User.findById(id)
-
-  const { posts: postsData } = await getContent(_filter, 20, 0, id)
+  const { posts: postsData } = await getContent(decodedFilter, 20, 0, id)
   const posts = JSON.parse(postsData)
-
   const followersResult = await getFollowersCount(user.id)
   const followingResult = await getFollowingCount(user.id)
   const followersCount =
@@ -94,6 +94,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       : 0
 
   let initialIsFollowing = false
+
   if (session?.user?.id && session.user.id !== user.id) {
     const followCheckResult = await import("@/services/Follow").then(
       async (mod) => await mod.isFollowing(user.id),
@@ -112,19 +113,11 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
     hasTrial?: string
     trialDays?: string
   } | null = null
-  let userSubscriptionStatus:
-    | {
-        isSubscribed: boolean
-        subscription?: {
-          _id: string
-          plan: string
-          status: string
-        }
-      }
-    | undefined = undefined
 
+  // Todo: make code more simple. Je suis pas convaincu de la logique ici
   if (session?.user?.id !== user.id) {
     const plansResult = await getPlansByCreator(user.id)
+
     if (
       plansResult &&
       "success" in plansResult &&
@@ -132,7 +125,8 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       plansResult.plans &&
       plansResult.plans.length > 0
     ) {
-      const plan = plansResult.plans[0] // Un seul plan par créateur
+      const [plan] = plansResult.plans // Un seul plan par créateur
+
       if ((plan.isActive as boolean) === true) {
         creatorPlan = {
           id: String(plan._id),
@@ -149,16 +143,17 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
         }
       }
     }
-
-    // Vérifier si l'utilisateur est abonné à ce créateur
-    if (session?.user?.id) {
-      userSubscriptionStatus = await getUserSubscriptionStatus(user.id)
-    }
   }
+
+  const userSubscriptionStatus =
+    session?.user?.id && session.user.id !== user.id
+      ? await getUserSubscriptionStatus(user.id)
+      : undefined
 
   if (!id) {
     return null
   }
+
   if (!user) {
     return <>User not found</>
   }

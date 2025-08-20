@@ -98,8 +98,8 @@ const addComment = async (
           select: "name image",
         })
         .lean()) as PopulatedContentLean | null
-
       const commentsSubset = updatedContent?.commentsSubset
+
       if (
         !updatedContent ||
         !Array.isArray(commentsSubset) ||
@@ -107,8 +107,8 @@ const addComment = async (
       ) {
         return { error: { message: "Failed to add comment", code: 401 } }
       }
-      const lastComment = commentsSubset[commentsSubset.length - 1]
 
+      const lastComment = commentsSubset[commentsSubset.length - 1]
       // Serialize the comment to avoid MongoDB object issues
       const serializedComment: SerializedComment = {
         _id: lastComment._id.toString(),
@@ -124,6 +124,7 @@ const addComment = async (
 
       return { success: true, comment: serializedComment }
     }
+
     // Otherwise, create a Comment document and add its _id to commentsOverflow
     const commentDoc = await Comment.create({
       text,
@@ -172,7 +173,6 @@ const addComment = async (
     return returnError(error)
   }
 }
-
 const deleteComment = async (
   commentId: string,
   contentId: string,
@@ -198,7 +198,6 @@ const deleteComment = async (
       () => Content.findById(contentId),
       HTTP_STATUS.NOT_FOUND,
     )
-
     // Check if comment is in commentsSubset
     const commentIndex = content.commentsSubset.findIndex(
       (comment: { _id: Types.ObjectId }) =>
@@ -246,7 +245,6 @@ const deleteComment = async (
     return returnError(error)
   }
 }
-
 const updateComment = async (
   commentId: string,
   newText: string,
@@ -277,7 +275,6 @@ const updateComment = async (
       () => Content.findById(contentId),
       HTTP_STATUS.NOT_FOUND,
     )
-
     // Check if comment is in commentsSubset
     const commentIndex = content.commentsSubset.findIndex(
       (comment: { _id: Types.ObjectId }) =>
@@ -308,7 +305,6 @@ const updateComment = async (
           select: "name image",
         })
         .lean()) as PopulatedContentLean | null
-
       const updatedComment = updatedContent?.commentsSubset.find(
         (c: { _id: Types.ObjectId }) => c._id.toString() === commentId,
       )
@@ -383,7 +379,6 @@ const updateComment = async (
     return returnError(error)
   }
 }
-
 const likeComment = async (
   commentId: string,
   contentId: string,
@@ -409,7 +404,6 @@ const likeComment = async (
       () => Content.findById(contentId),
       HTTP_STATUS.NOT_FOUND,
     )
-
     // Check if comment is in commentsSubset
     const commentIndex = content.commentsSubset.findIndex(
       (comment: { _id: Types.ObjectId }) =>
@@ -455,7 +449,6 @@ const likeComment = async (
       () => Comment.findById(commentId),
       HTTP_STATUS.NOT_FOUND,
     )
-
     const hasLiked = overflowComment.likes.some(
       (like: Types.ObjectId) => like.toString() === userId,
     )

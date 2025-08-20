@@ -28,7 +28,6 @@ const getContent = async (
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-
   const total = await Content.countDocuments(query)
 
   // Définir le tri en fonction du filtre
@@ -37,23 +36,33 @@ const getContent = async (
   switch (filter) {
     case "recent":
       sortCriteria = { createdAt: -1 }
+
       break
+
     case "oldest":
       sortCriteria = { createdAt: 1 }
+
       break
+
     case "popular":
       sortCriteria = {
         number_of_likes: -1,
         number_of_comments: -1,
         createdAt: -1,
       }
+
       break
+
     case "most_liked":
       sortCriteria = { number_of_likes: -1, createdAt: -1 }
+
       break
+
     case "most_commented":
       sortCriteria = { number_of_comments: -1, createdAt: -1 }
+
       break
+
     default:
       sortCriteria = { createdAt: -1 }
   }
@@ -62,7 +71,6 @@ const getContent = async (
     .sort(sortCriteria)
     .skip(offset)
     .limit(limit)
-
   const posts: Contents[] | (Contents[] & { user: Users }) =
     creator === "null"
       ? await postsQuery
@@ -78,25 +86,22 @@ const getContent = async (
           path: "commentsSubset.author",
           select: "name image",
         })
-
   const isFinite = total < limit
-
   // Always map posts to add userLiked property
   const postsWithUserLiked = posts.map((e) => {
-    if (session) {
-      const creatorId = session?.user.id
-      const isLiked = (likes: Types.ObjectId[]) =>
-        likes.some((like) => like.toString() === creatorId)
-
-      return { ...e.toObject(), userLiked: isLiked(e.likes) }
-    } else {
+    if (!session) {
       return { ...e.toObject(), userLiked: false }
     }
+
+    const creatorId = session?.user.id
+    const isLiked = (likes: Types.ObjectId[]) =>
+      likes.some((like) => like.toString() === creatorId)
+
+    return { ...e.toObject(), userLiked: isLiked(e.likes) }
   })
 
   return { posts: JSON.stringify(postsWithUserLiked), isFinite }
 }
-
 const getLikes: (contentId: string) => Promise<{
   number_of_likes: number
   userLiked: boolean
@@ -106,16 +111,18 @@ const getLikes: (contentId: string) => Promise<{
   const session = await auth.api.getSession({
     headers: await headers(),
   })
+
   if (!session) {
     return { number_of_likes: content.number_of_likes, userLiked: false }
   }
+
   const creatorId = session.user.id
   const userLiked = content.likes.some(
     (like: { _id: Types.ObjectId }) => like._id.toString() === creatorId,
   )
+
   return { number_of_likes: content.number_of_likes, userLiked }
 }
-
 const addLike = async (
   contentId: string,
 ): Promise<
@@ -133,7 +140,6 @@ const addLike = async (
     await dbConnect()
     const content = await getContentApiHelper(contentId)
     const userObjectId = new Types.ObjectId(userId)
-
     // Vérifier si l'utilisateur a déjà liké ce contenu
     const hasLiked = content.likes.some(
       (like: Types.ObjectId) => like.toString() === userId,
@@ -157,12 +163,12 @@ const addLike = async (
               },
               action: "liked" as const,
             }
-
         const updatedContent = await Content.findByIdAndUpdate(
           contentId,
           updateQuery,
           { new: true },
         )
+
         if (!updatedContent) {
           return null
         }
@@ -175,7 +181,6 @@ const addLike = async (
     return returnError(error)
   }
 }
-
 const addContent = async (data: {
   description: string
   isPublic: boolean
@@ -193,13 +198,11 @@ const addContent = async (data: {
       creator: new Types.ObjectId(userId),
       description: data.description?.trim() || undefined,
     })
-
     const savedContent = await errorHandling(
       "internal.create",
       async () => await newContent.save(),
       HTTP_STATUS.BAD_REQUEST,
     )
-
     // Populer le créateur pour retourner les données complètes
     const populatedContent = await errorHandling(
       "internal.create",
@@ -210,7 +213,6 @@ const addContent = async (data: {
         }),
       HTTP_STATUS.BAD_REQUEST,
     )
-
     const res = JSON.parse(JSON.stringify(populatedContent))
 
     return {
@@ -222,13 +224,13 @@ const addContent = async (data: {
     return returnError(error)
   }
 }
-
 const updateContent = async (contentId: string, description: string) => {
   try {
     const userId = await getUserIdFromSession()
     await dbConnect()
 
     const content = await Content.findById(contentId)
+
     if (!content) {
       return returnError(new Error("Contenu non trouvé"))
     }
@@ -261,13 +263,13 @@ const updateContent = async (contentId: string, description: string) => {
     return returnError(error)
   }
 }
-
 const deleteContent = async (contentId: string) => {
   try {
     const userId = await getUserIdFromSession()
     await dbConnect()
 
     const content = await Content.findById(contentId)
+
     if (!content) {
       return returnError(new Error("Contenu non trouvé"))
     }

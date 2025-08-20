@@ -7,7 +7,6 @@ const getSubscriptionApiHelper = async (subscriptionId: string) => {
   const mongoSubscriptionId = new (await import("mongoose")).Types.ObjectId(
     subscriptionId,
   )
-
   const subscription = await errorHandling(
     "notFound.content",
     async () => await Subscription.findById(mongoSubscriptionId),
@@ -16,4 +15,5 @@ const getSubscriptionApiHelper = async (subscriptionId: string) => {
 
   return subscription
 }
+
 export { getSubscriptionApiHelper }

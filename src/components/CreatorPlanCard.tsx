@@ -49,7 +49,6 @@ export default function CreatorPlanCard({
 }: CreatorPlanCardProps) {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
   const handleSubscribe = async () => {
     try {
       setLoading(true)
@@ -65,6 +64,7 @@ export default function CreatorPlanCard({
             ? result.error.message[0]
             : result.error.message) || "Erreur lors de l'abonnement",
         )
+
         return
       }
 
@@ -72,6 +72,7 @@ export default function CreatorPlanCard({
       if (result && "checkoutUrl" in result && result.checkoutUrl) {
         console.log("🔗 Redirection vers Stripe checkout:", result.checkoutUrl)
         window.location.href = result.checkoutUrl as string
+
         return
       }
 
@@ -91,7 +92,6 @@ export default function CreatorPlanCard({
       setLoading(false)
     }
   }
-
   const handleUnsubscribe = async () => {
     if (!subscriptionStatus?.subscription?._id) {
       return
@@ -109,6 +109,7 @@ export default function CreatorPlanCard({
             ? result.error.message[0]
             : result.error.message) || "Erreur lors de l'annulation",
         )
+
         return
       }
 

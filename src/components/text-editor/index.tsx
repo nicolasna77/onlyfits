@@ -1,17 +1,17 @@
 "use client"
 
-import { Editor, EditorContent, useEditor } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
-import React, { useCallback, useState } from "react"
-import MenuBar from "./menu-bar"
-import TextAlign from "@tiptap/extension-text-align"
-import Highlight from "@tiptap/extension-highlight"
-import Image from "@tiptap/extension-image"
-import Youtube from "@tiptap/extension-youtube"
+import { uploadContentImage } from "@/services/ImageUpload"
 import { Vimeo } from "@fourwaves/tiptap-extension-video"
 import Dropcursor from "@tiptap/extension-dropcursor"
-import { uploadContentImage } from "@/services/ImageUpload"
+import Highlight from "@tiptap/extension-highlight"
+import Image from "@tiptap/extension-image"
+import TextAlign from "@tiptap/extension-text-align"
+import Youtube from "@tiptap/extension-youtube"
+import { Editor, EditorContent, useEditor } from "@tiptap/react"
+import StarterKit from "@tiptap/starter-kit"
+import { useCallback, useState } from "react"
 import { toast } from "sonner"
+import MenuBar from "./menu-bar"
 
 interface RichTextEditorProps {
   content: string
@@ -23,45 +23,37 @@ export default function RichTextEditor({
   onChange,
 }: RichTextEditorProps) {
   const [isUploadingImage, setIsUploadingImage] = useState(false)
+  const handleImageUpload = useCallback((editorInstance: Editor | null) => {
+    const input = document.createElement("input")
+    input.type = "file"
+    input.accept = "image/*"
+    input.onchange = async (event) => {
+      const file = (event.target as HTMLInputElement).files?.[0]
 
-  const handleImageUpload = useCallback(
-    async (editorInstance: Editor | null) => {
-      const input = document.createElement("input")
-      input.type = "file"
-      input.accept = "image/*"
-      input.onchange = async (event) => {
-        const file = (event.target as HTMLInputElement).files?.[0]
-        if (file) {
-          setIsUploadingImage(true)
-          toast.loading("Upload de l'image en cours...")
+      if (file) {
+        setIsUploadingImage(true)
+        toast.loading("Upload de l'image en cours...")
 
-          try {
-            const result = await uploadContentImage(file)
+        try {
+          const result = await uploadContentImage(file)
 
-            if ("error" in result) {
-              toast.error(result.error.message)
-            } else {
-              editorInstance
-                ?.chain()
-                .focus()
-                .setImage({ src: result.url })
-                .run()
-              toast.success("Image uploadée avec succès")
-            }
-          } catch (error) {
-            console.error("Erreur upload:", error)
-            toast.error("Erreur lors de l'upload de l'image")
-          } finally {
-            setIsUploadingImage(false)
-            toast.dismiss()
+          if ("error" in result) {
+            toast.error(result.error.message)
+          } else {
+            editorInstance?.chain().focus().setImage({ src: result.url }).run()
+            toast.success("Image uploadée avec succès")
           }
+        } catch (error) {
+          console.error("Erreur upload:", error)
+          toast.error("Erreur lors de l'upload de l'image")
+        } finally {
+          setIsUploadingImage(false)
+          toast.dismiss()
         }
       }
-      input.click()
-    },
-    [],
-  )
-
+    }
+    input.click()
+  }, [])
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -106,11 +98,12 @@ export default function RichTextEditor({
         width: 2,
       }),
     ],
-    content: content,
+    content,
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "min-h-[156px] border border-border rounded-md bg-background text-foreground py-2 px-3 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring",
+        class:
+          "min-h-[156px] border border-border rounded-md bg-background text-foreground py-2 px-3 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring",
       },
       handleDrop: (view, event, slice, moved) => {
         if (
@@ -119,7 +112,8 @@ export default function RichTextEditor({
           event.dataTransfer.files &&
           event.dataTransfer.files[0]
         ) {
-          const file = event.dataTransfer.files[0]
+          const [file] = event.dataTransfer.files
+
           if (file.type.includes("image/")) {
             // Empêcher le comportement par défaut et traiter l'upload de façon asynchrone
             setIsUploadingImage(true)
@@ -157,6 +151,7 @@ export default function RichTextEditor({
             return true // Retourner true pour indiquer que l'événement est géré
           }
         }
+
         return false
       },
     },

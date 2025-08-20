@@ -17,6 +17,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   const session = await auth.api.getSession({
     headers: await headers(),
   })
+
   if (!session?.user?.id) {
     return <div>Unauthorized</div>
   }
@@ -27,6 +28,7 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
 
   if ("error" in chatRoomsResult) {
     console.error("Error fetching chat history:", chatRoomsResult.error)
+
     return (
       <div className="flex bg-background h-screen overflow-hidden">
         <aside

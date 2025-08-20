@@ -41,6 +41,7 @@ export async function uploadUserImage(
 
     // Limite de taille : 5MB
     const maxSize = 5 * 1024 * 1024
+
     if (file.size > maxSize) {
       return {
         error: {
@@ -57,18 +58,17 @@ export async function uploadUserImage(
 
         // Récupérer l'utilisateur pour obtenir l'ancienne image
         const currentUser = await User.findById(userId)
+
         if (!currentUser) {
           throw new Error("Utilisateur non trouvé")
         }
 
         const updateField = imageType === "avatar" ? "image" : "bannerImage"
-
         // Upload la nouvelle image vers Vercel Blob
         const fileName = `${imageType}-${userId}-${Date.now()}.${file.name.split(".").pop()}`
         const blob = await put(fileName, file, {
           access: "public",
         })
-
         // Mettre à jour l'URL dans la base de données
         const updatedUser = await User.findByIdAndUpdate(
           userId,
@@ -96,6 +96,7 @@ export async function uploadUserImage(
     return res
   } catch (error) {
     console.error("Error in uploadUserImage:", error)
+
     return returnError(error)
   }
 }
@@ -135,6 +136,7 @@ export async function deleteUserImage(
     return res
   } catch (error) {
     console.error("Error in deleteUserImage:", error)
+
     return returnError(error)
   }
 }
@@ -169,6 +171,7 @@ export async function uploadContentImage(
 
     // Limite de taille : 10MB pour les images de contenu
     const maxSize = 10 * 1024 * 1024
+
     if (file.size > maxSize) {
       return {
         error: {
@@ -199,6 +202,7 @@ export async function uploadContentImage(
     return res
   } catch (error) {
     console.error("Error in uploadContentImage:", error)
+
     return returnError(error)
   }
 }

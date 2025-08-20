@@ -12,7 +12,6 @@ type EditProfileDialogProps = {
 
 export default function UserAdminDialog({ user }: EditProfileDialogProps) {
   const [open, setOpen] = useState(false)
-
   const handleClose = () => {
     setOpen(false)
   }

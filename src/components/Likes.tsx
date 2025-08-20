@@ -18,8 +18,7 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
   const [isLiked, setIsLiked] = useState(userLiked)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
-
-  const handleLike = async () => {
+  const handleLike = () => {
     if (isPending) {
       return
     } // Éviter les clics multiples
@@ -43,10 +42,12 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
           if (result && "error" in result && result.error.code === 401) {
             toast.error("Vous devez être connecté pour liker")
             router.push("/auth/sign-in")
+
             return
           }
 
           toast.error("Erreur lors du like")
+
           return
         }
 

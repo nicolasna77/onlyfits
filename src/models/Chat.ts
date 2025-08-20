@@ -33,7 +33,6 @@ const ChatMessageSchema = new Schema<ChatMessage>(
   },
   { _id: false },
 )
-
 const ChatSchema = new Schema<Chats>(
   {
     conversation_id: {

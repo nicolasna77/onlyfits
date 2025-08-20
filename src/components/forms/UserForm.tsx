@@ -44,7 +44,6 @@ const formFieldList = [
   // { name: "banReason", type: "text" },
   // { name: "banExpires", type: "date" },
 ]
-
 const formSchema = z.object({
   email: z.string().email("Email invalide").optional(),
   name: z
@@ -78,7 +77,6 @@ export default function UserForm({
 
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {

@@ -53,7 +53,6 @@ const SingleSubscriptionPlanSchema = new mongoose.Schema(
   },
   { _id: false },
 )
-
 const UserSchema = new mongoose.Schema<Users>({
   email: {
     type: String,

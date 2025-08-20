@@ -1,15 +1,19 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
-import { useState, useTransition } from "react"
-
 import { authClient } from "@/lib/auth-client"
 import { addComment } from "@/services/Comment"
-import { LogIn, Send } from "lucide-react"
-import { Textarea } from "../ui/textarea"
-import AvatarUser from "../AvatarUser"
 import type { User } from "better-auth"
+import { LogIn, Send } from "lucide-react"
+import { useRouter } from "next/navigation"
+import {
+  useState,
+  useTransition,
+  type ChangeEvent,
+  type FormEvent,
+} from "react"
+import AvatarUser from "../AvatarUser"
+import { Textarea } from "../ui/textarea"
 type CommentData = {
   _id: string
   text: string
@@ -42,17 +46,18 @@ const CommentFrom = ({
   const [error, setError] = useState<string>("")
   const router = useRouter()
   const { data: session } = authClient.useSession()
-
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
 
     if (!commentText.trim()) {
       setError("Le commentaire ne peut pas être vide")
+
       return
     }
 
     if (!userSession) {
       router.push("/auth/sign-in")
+
       return
     }
 
@@ -86,7 +91,6 @@ const CommentFrom = ({
       }
     })
   }
-
   const redirectToSignIn = () => {
     router.push("/auth/sign-in")
   }
@@ -114,7 +118,7 @@ const CommentFrom = ({
           <div className="flex-1 space-y-2">
             <Textarea
               value={commentText}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+              onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
                 setCommentText(e.target.value)
               }
               placeholder="Écrivez votre commentaire..."

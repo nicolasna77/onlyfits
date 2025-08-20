@@ -44,11 +44,11 @@ export default function MenuBar({
       } else if (videoUrl.includes("vimeo.com")) {
         editor.chain().focus().setVimeoVideo({ src: videoUrl }).run()
       }
+
       setVideoUrl("")
       setShowVideoInput(false)
     }
   }
-
   const formatOptions = [
     {
       icon: <Bold className="size-4" />,
@@ -71,7 +71,6 @@ export default function MenuBar({
       pressed: editor.isActive("highlight"),
     },
   ]
-
   const headingOptions = [
     {
       icon: <Heading1 className="size-4" />,
@@ -89,7 +88,6 @@ export default function MenuBar({
       pressed: editor.isActive("heading", { level: 3 }),
     },
   ]
-
   const alignOptions = [
     {
       icon: <AlignLeft className="size-4" />,
@@ -107,7 +105,6 @@ export default function MenuBar({
       pressed: editor.isActive({ textAlign: "right" }),
     },
   ]
-
   const listOptions = [
     {
       icon: <List className="size-4" />,

@@ -1,13 +1,13 @@
 "use client"
 import ContentCard from "@/components/ContentCard"
+import { decodeFilter } from "@/lib/encodeFilter"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
 import { getContent } from "@/services/Content"
 import { Loader2 } from "lucide-react"
+import { useSearchParams } from "next/navigation"
 import React, { useEffect, useState } from "react"
 import { useInView } from "react-intersection-observer"
-import { useSearchParams } from "next/navigation"
-import { decodeFilter } from "@/lib/encodeFilter"
 
 type Props = {
   offset?: number
@@ -30,9 +30,9 @@ const InfiniteScroll: React.FC<Props> = ({ offset = 0 }) => {
   useEffect(() => {
     const fetchScroll = async () => {
       setIsPending(true)
-      const _filter = decodeFilter(filter)
+      const decodedFilter = decodeFilter(filter)
       const { posts: content, isFinite } = await getContent(
-        _filter,
+        decodedFilter,
         limit,
         offset,
       )
@@ -43,6 +43,7 @@ const InfiniteScroll: React.FC<Props> = ({ offset = 0 }) => {
       setIsPending(false)
     }
     const shouldFetchScroll = inView && !isFinite && !isPending
+
     if (shouldFetchScroll) {
       fetchScroll()
     }

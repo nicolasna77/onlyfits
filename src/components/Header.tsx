@@ -28,6 +28,7 @@ export default function Header() {
 
     if (!value.trim()) {
       setItems([])
+
       return
     }
 

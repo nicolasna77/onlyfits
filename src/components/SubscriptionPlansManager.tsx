@@ -42,7 +42,6 @@ export default function SubscriptionPlansManager({
 }: SubscriptionPlansManagerProps) {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([])
   const [loading, setLoading] = useState(true)
-
   const fetchPlans = useCallback(async () => {
     try {
       const result = await getPlansByCreator(userId)
@@ -86,9 +85,7 @@ export default function SubscriptionPlansManager({
   }, [fetchPlans])
 
   const getPlanIcon = () => <Crown className="size-5 text-primary" />
-
   const getPlanLabel = (plan: string) => plan
-
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
@@ -97,23 +94,24 @@ export default function SubscriptionPlansManager({
             Actif
           </Badge>
         )
+
       case "canceled":
         return <Badge variant="secondary">Annulé</Badge>
+
       case "trialing":
         return (
           <Badge variant="outline" className="border-blue-500 text-blue-500">
             En essai
           </Badge>
         )
+
       default:
         return <Badge variant="outline">{status}</Badge>
     }
   }
-
   const handleToggleStatus = async (planId: string, currentStatus: string) => {
     try {
-      const newStatus = currentStatus === "active" ? false : true
-
+      const newStatus = currentStatus !== "active"
       const { updatePlan } = await import("@/services/Plan")
       const result = await updatePlan(planId, { isActive: newStatus })
 
@@ -134,7 +132,6 @@ export default function SubscriptionPlansManager({
       toast.error("Erreur lors de la mise à jour")
     }
   }
-
   const handleDeletePlan = async (planId: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer ce plan ?")) {
       return

@@ -10,6 +10,7 @@ import dbConnect from "./dbConnect"
 import { resend } from "./resend"
 
 const client = await dbConnect()
+
 if (!client.connection.db) {
   throw new Error("Database connection not established")
 }
@@ -47,7 +48,7 @@ export const auth = betterAuth({
         to: user.email,
         headers: {
           "X-Mailgun-Variables": JSON.stringify({
-            url: url,
+            url,
           }),
         },
         subject: "Réinitialiser votre mot de passe",
@@ -82,6 +83,7 @@ export const auth = betterAuth({
             ?.collection("plans")
             .find({ isActive: true })
             .toArray()
+
           if (!plans) {
             return []
           }

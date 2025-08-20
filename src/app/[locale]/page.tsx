@@ -21,12 +21,11 @@ type Props = {
 
 const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
-  const _filter = decodeFilter(filter)
-  const { posts } = await getContent(_filter, 5)
+  const decodedFilter = decodeFilter(filter)
+  const { posts } = await getContent(decodedFilter, 5)
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-
   const parsedPosts: Contents[] = JSON.parse(posts)
 
   return (

@@ -51,9 +51,8 @@ const ChatRoomList: FunctionComponent<ChatRoomListProps> = ({
             const otherParticipant = participants.find(
               (participant) => participant._id?.toString() !== userId,
             ) || { name: "Unknown", _id: "" }
-
             const isCurrent =
-              !!current && otherParticipant._id?.toString() === current
+              Boolean(current) && otherParticipant._id?.toString() === current
 
             return (
               <div

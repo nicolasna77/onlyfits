@@ -90,7 +90,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   )
   const [showAllComments, setShowAllComments] = useState(false)
   const router = useRouter()
-
   // Memoize computed values for stability
   const isAuthor = useMemo(
     () =>
@@ -102,7 +101,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
         : false,
     [userSession?.id, content.creator],
   )
-
   const isUserPage = useMemo(
     () => content.creator.name === undefined,
     [content.creator.name],
@@ -119,9 +117,9 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   const filteredComments = content.commentsSubset.filter((comment) => {
     const commentId =
       typeof comment._id === "string" ? comment._id : comment._id.toString()
+
     return !deletedComments.has(commentId)
   })
-
   const [optimisticComments, setOptimisticComments] = useOptimistic(
     filteredComments as OptimisticCommentState[],
     (
@@ -137,40 +135,39 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
             author: action.comment.author,
             likes: [],
           }
+
           return [optimisticComment, ...state]
         }
+
         case "delete": {
           return state.filter((comment) => {
             const commentId =
               typeof comment._id === "string"
                 ? comment._id
                 : comment._id.toString()
+
             return commentId !== action.commentId
           })
         }
+
         default:
           return state
       }
     },
   )
-
   const addOptimisticComment = (comment: CommentData) => {
     setOptimisticComments({ type: "add", comment })
   }
-
   const deleteOptimisticComment = (commentId: string) => {
     setDeletedComments((prev) => new Set([...prev, commentId]))
     setOptimisticComments({ type: "delete", commentId })
   }
-
   const handleEditContent = () => {
     setShowEditModal(true)
   }
-
   const handleContentUpdate = (newContent: string) => {
     setCurrentContent(newContent)
   }
-
   const handleDeleteContent = () => {
     if (confirm("Êtes-vous sûr de vouloir supprimer ce contenu ?")) {
       startTransition(async () => {
@@ -198,12 +195,12 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
       })
     }
   }
-
   const transformCommentForComponent = (comment: OptimisticCommentState) => {
     const isOptimisticComment = typeof comment._id === "string"
 
     if (isOptimisticComment) {
       const optimisticComment = comment as CommentData
+
       return {
         _id: optimisticComment._id,
         text: optimisticComment.text,
@@ -215,8 +212,10 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
         },
         likes: optimisticComment.likes,
       }
-    } else {
+    }
+ 
       const dbComment = comment as CommentSubsetItem
+
       return {
         _id: dbComment._id.toString(),
         text: dbComment.text,
@@ -251,7 +250,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
           ? dbComment.likes.map((like) => like.toString())
           : [],
       }
-    }
   }
 
   if (isDeleted) {
@@ -374,6 +372,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
               : optimisticComments.slice(0, 2)
             ).map((comment) => {
               const transformedComment = transformCommentForComponent(comment)
+
               return (
                 <Comment
                   key={transformedComment._id}

@@ -14,6 +14,7 @@ export default function ClientSubscriptionStatus({
 
   if (isSubscribed) {
     console.log("✅ Affichage du badge Abonné")
+
     return (
       <Badge variant="default" className="bg-green-500">
         <Crown className="size-3 mr-1" />

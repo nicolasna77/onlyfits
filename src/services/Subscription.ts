@@ -37,7 +37,7 @@ export const upgradeSubscription = async (
       returnUrl,
       disableRedirect, // Required
     },
-    headers: headers,
+    headers,
   })
 
 export async function getActiveSubscription(referenceId: string) {
@@ -103,6 +103,7 @@ export async function createSubscription(subscriptionData: {
           trialStart: subscriptionData.trialStart,
           trialEnd: subscriptionData.trialEnd,
         })
+
         return await newSubscription.save()
       },
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -131,6 +132,7 @@ export async function cancelSubscription(subscriptionId: string) {
 
     if (!subscription) {
       console.log("❌ Abonnement non trouvé:", subscriptionId)
+
       return {
         error: {
           message: "Abonnement non trouvé",
@@ -157,7 +159,6 @@ export async function cancelSubscription(subscriptionId: string) {
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
           apiVersion: "2025-06-30.basil",
         })
-
         const stripeSubscription = await stripe.subscriptions.cancel(
           subscription.stripeSubscriptionId,
         )
@@ -202,6 +203,7 @@ export async function cancelSubscription(subscriptionId: string) {
     }
   } catch (error) {
     console.error("❌ Erreur lors de l'annulation:", error)
+
     return returnError(error)
   }
 }
@@ -221,6 +223,7 @@ export async function getSubscriptionsByUser(referenceId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des abonnements:", error)
+
     return {
       error: {
         message: ["Erreur lors de la récupération des abonnements"],
@@ -244,6 +247,7 @@ export async function getSubscriptionsByPlan(planName: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la récupération des abonnements:", error)
+
     return {
       error: {
         message: ["Erreur lors de la récupération des abonnements"],
@@ -282,6 +286,7 @@ export async function updateSubscription(
     }
   } catch (error) {
     console.error("Erreur lors de la mise à jour:", error)
+
     return {
       error: {
         message: ["Erreur lors de la mise à jour"],
@@ -303,6 +308,7 @@ export async function deleteSubscription(subscriptionId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la suppression:", error)
+
     return {
       error: {
         message: ["Erreur lors de la suppression"],
@@ -320,13 +326,14 @@ export async function getUserActiveSubscriptions() {
     return await getActiveSubscription(userId)
   } catch (error) {
     console.error("Erreur:", error)
+
     return { error: "Erreur lors de la récupération" }
   }
 }
+
 export async function createUserSubscription(plan: string) {
   try {
     const userId = await getUserIdFromSession()
-
     // Générer un timestamp unique pour éviter les conflits
     const uniqueRef = `${userId}_${Date.now()}`
 
@@ -356,6 +363,7 @@ export async function cancelUserSubscription(subscriptionId: string) {
     )
   } catch (error) {
     console.error("Erreur:", error)
+
     return returnError(error)
   }
 }
@@ -408,6 +416,7 @@ export async function isUserSubscribedToCreator(creatorId: string) {
             targetCreator: creatorId,
             matchesCreator,
           })
+
           return isActive && matchesCreator
         })
 
@@ -460,6 +469,7 @@ export async function isUserSubscribedToCreator(creatorId: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la vérification de l'abonnement:", error)
+
     return {
       success: false,
       isSubscribed: false,
@@ -521,14 +531,12 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
       }
     }
 
-    const plan = plansResult.plans[0]
+    const [plan] = plansResult.plans
     const priceInCents = Math.round((Number(plan.metadata?.price) || 0) * 100)
-
     // Créer une session de paiement Stripe
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
       apiVersion: "2025-06-30.basil",
     })
-
     const checkoutSession = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: [
@@ -564,6 +572,7 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
     }
   } catch (error) {
     console.error("Erreur lors de la création de l'abonnement:", error)
+
     return {
       error: {
         message: "Erreur lors de la création de l'abonnement",

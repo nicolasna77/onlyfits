@@ -27,17 +27,14 @@ const exerciseSchema = new Schema({
   reps: { type: Number, required: true },
   rest_time: { type: Number, required: true }, // In seconds
 })
-
 const workoutMuscleSchema = new Schema({
   muscle_group: { type: String, required: true },
   exercises: [exerciseSchema],
 })
-
 const equipmentSchema = new Schema({
   name: { type: String, required: true },
   quantity: { type: Number, required: true },
 })
-
 const programSchema = new Schema({
   type: { type: String, default: "program" },
   title: { type: String, required: true },

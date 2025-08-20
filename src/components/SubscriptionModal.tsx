@@ -1,7 +1,9 @@
 "use client"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -11,11 +13,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { subscribeToCreator } from "@/services/Subscription"
-import { Crown, Euro, UserPlus, Star } from "lucide-react"
-import { useState } from "react"
+import { Crown, Euro, Star, UserPlus } from "lucide-react"
+import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 interface CreatorPlan {
@@ -39,7 +39,7 @@ interface Creator {
 interface SubscriptionModalProps {
   creator: Creator
   plan: CreatorPlan
-  children?: React.ReactNode
+  children?: ReactNode
 }
 
 export default function SubscriptionModal({
@@ -49,14 +49,15 @@ export default function SubscriptionModal({
 }: SubscriptionModalProps) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
-
   const handleSubscribe = async () => {
     setLoading(true)
+
     try {
       const result = await subscribeToCreator(creator.id, plan.name)
 
       if ("error" in result && result.error) {
         toast.error(result.error.message || "Erreur lors de l'abonnement")
+
         return
       }
 

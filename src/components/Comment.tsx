@@ -55,16 +55,17 @@ const Comment: FunctionComponent<CommentProps> = ({
 
   useEffect(() => {
     setIsMounted(true)
+
     if (session?.user?.id) {
       setIsLiked(comment.likes.includes(session.user.id))
     }
   }, [session?.user?.id, comment.likes])
 
   const shouldShowDropdown = isMounted && !isEditing && !sessionPending
-
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!session?.user?.id) {
       router.push("/auth/sign-in")
+
       return
     }
 
@@ -84,40 +85,40 @@ const Comment: FunctionComponent<CommentProps> = ({
       }
     })
   }
-
   const handleEdit = () => {
     setIsEditing(true)
   }
-
   const handleSaveEdit = async () => {
     if (!editText.trim()) {
       return
     }
 
     const update = await updateComment(comment._id, editText, contentId)
+
     if (update && "success" in update) {
       setIsEditing(false)
       onCommentUpdate?.()
     }
   }
-
   const handleCancelEdit = () => {
     setEditText(comment.text)
     setIsEditing(false)
   }
-
   const handleLike = async () => {
     if (!session) {
       router.push("/auth/sign-in")
+
       return
     }
 
     const like = await likeComment(comment._id, contentId)
+
     if (like && "success" in like) {
       setIsLiked(like.liked)
       setLikesCount(like.likesCount)
     }
   }
+
   return (
     <article className="text-base  border-t border-border first:border-t-0">
       <div className="p-4">
