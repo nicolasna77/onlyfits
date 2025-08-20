@@ -62,7 +62,7 @@ const Comment: FunctionComponent<CommentProps> = ({
   }, [session?.user?.id, comment.likes])
 
   const shouldShowDropdown = isMounted && !isEditing && !sessionPending
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!session?.user?.id) {
       router.push("/auth/sign-in")
 

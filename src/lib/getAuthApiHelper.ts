@@ -28,7 +28,7 @@ const checkId = (userId: string) =>
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-const checkBanned = async (userId: string) =>
+const checkBanned = (userId: string) =>
   errorHandling(
     "badRequest.userBanned",
     async () => {
@@ -42,7 +42,7 @@ const checkBanned = async (userId: string) =>
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-const castId = async (userId: string) =>
+const castId = (userId: string) =>
   errorHandling(
     "badRequest.invalidUserID",
     async () => {

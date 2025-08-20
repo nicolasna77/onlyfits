@@ -46,7 +46,7 @@ const CommentFrom = ({
   const [error, setError] = useState<string>("")
   const router = useRouter()
   const { data: session } = authClient.useSession()
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
 
     if (!commentText.trim()) {

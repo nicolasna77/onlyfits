@@ -88,8 +88,12 @@ const eslintConfig = [
         },
       ],
 
-      // 321,
-
+      // 251,
+      "require-await": "error",
+      "require-unicode-regexp": "warn", // to change to error
+      "symbol-description": "error",
+      yoda: "error",
+      //  line-comment-position
       indent: "off",
       "linebreak-style": ["error", "unix"],
       "newline-before-return": "error",

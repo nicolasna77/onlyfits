@@ -103,7 +103,7 @@ const updateChatRoom = async (
     chatRoom.lastMessageAt = new Date()
     await errorHandling(
       "internal.update",
-      async () => chatRoom.save(),
+      () => chatRoom.save(),
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
 

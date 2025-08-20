@@ -18,7 +18,7 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
   const [isLiked, setIsLiked] = useState(userLiked)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
-  const handleLike = async () => {
+  const handleLike = () => {
     if (isPending) {
       return
     } // Éviter les clics multiples
