@@ -13,8 +13,8 @@ import {
   cancelUserSubscription,
   createUserSubscription,
 } from "@/services/Subscription"
-import { useRouter } from "next/navigation"
 import { Check, Crown, Euro, Zap } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 
@@ -78,7 +78,7 @@ export default function CreatorPlanCard({
       console.log("✅ Abonnement créé avec succès!")
       toast.success("Abonnement créé avec succès!")
       onSubscriptionChange?.()
-      
+
       // Rafraîchir la page pour mettre à jour le statut
       setTimeout(() => {
         console.log("🔄 Refresh de la page...")
@@ -93,7 +93,9 @@ export default function CreatorPlanCard({
   }
 
   const handleUnsubscribe = async () => {
-    if (!subscriptionStatus?.subscription?._id) return
+    if (!subscriptionStatus?.subscription?._id) {
+      return
+    }
 
     try {
       setLoading(true)
@@ -112,7 +114,7 @@ export default function CreatorPlanCard({
 
       toast.success("Abonnement annulé avec succès")
       onSubscriptionChange?.()
-      
+
       // Rafraîchir la page pour mettre à jour le statut
       setTimeout(() => {
         router.refresh()

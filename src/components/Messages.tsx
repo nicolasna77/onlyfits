@@ -94,7 +94,9 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   }
 
   const handleSend = async () => {
-    if (!message.trim()) return
+    if (!message.trim()) {
+      return
+    }
 
     try {
       await sendMessageAbly({ text: message })

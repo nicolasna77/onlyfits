@@ -57,6 +57,7 @@ const eslintConfig = [
           enforceForClassFields: true,
         },
       ],
+      curly: ["error", "all"],
       "default-param-last": "error",
       "dot-notation": "error",
       eqeqeq: ["error", "always"],

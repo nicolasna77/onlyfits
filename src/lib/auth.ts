@@ -1,13 +1,13 @@
+import { ResetPasswordEmail } from "@/emails/reset-password"
+import { ac, ADMIN, CREATOR, USER } from "@/lib/permissions"
+import { stripe } from "@better-auth/stripe"
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "better-auth/adapters/mongodb"
-import dbConnect from "./dbConnect"
 import { nextCookies } from "better-auth/next-js"
-import { resend } from "./resend"
-import { ResetPasswordEmail } from "@/emails/reset-password"
-import Stripe from "stripe"
-import { stripe } from "@better-auth/stripe"
 import { admin as adminPlugin } from "better-auth/plugins"
-import { ac, ADMIN, USER, CREATOR } from "@/lib/permissions"
+import Stripe from "stripe"
+import dbConnect from "./dbConnect"
+import { resend } from "./resend"
 
 const client = await dbConnect()
 if (!client.connection.db) {
@@ -82,7 +82,9 @@ export const auth = betterAuth({
             ?.collection("plans")
             .find({ isActive: true })
             .toArray()
-          if (!plans) return []
+          if (!plans) {
+            return []
+          }
 
           return plans.map((plan) => ({
             name: plan.name,

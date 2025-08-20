@@ -94,8 +94,12 @@ export default function EditProfileForm({
 
       const formData = new FormData()
 
-      if (data.username) formData.append("name", data.username)
-      if (data.bio) formData.append("bio", data.bio)
+      if (data.username) {
+        formData.append("name", data.username)
+      }
+      if (data.bio) {
+        formData.append("bio", data.bio)
+      }
 
       const result = await updateProfile(formData)
 

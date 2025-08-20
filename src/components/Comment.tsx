@@ -90,7 +90,9 @@ const Comment: FunctionComponent<CommentProps> = ({
   }
 
   const handleSaveEdit = async () => {
-    if (!editText.trim()) return
+    if (!editText.trim()) {
+      return
+    }
 
     const update = await updateComment(comment._id, editText, contentId)
     if (update && "success" in update) {

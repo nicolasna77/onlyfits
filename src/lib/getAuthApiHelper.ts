@@ -21,7 +21,9 @@ const checkId = (userId: string) =>
   errorHandling(
     "badRequest.userID",
     () => {
-      if (!userId) return null
+      if (!userId) {
+        return null
+      }
       return true
     },
     HTTP_STATUS.BAD_REQUEST,
@@ -32,7 +34,9 @@ const checkBanned = async (userId: string) =>
     "badRequest.userBanned",
     async () => {
       const user = await findUserById(userId)
-      if (user.banned) return null
+      if (user.banned) {
+        return null
+      }
 
       return true
     },
@@ -43,7 +47,9 @@ const castId = async (userId: string) =>
   errorHandling(
     "badRequest.invalidUserID",
     async () => {
-      if (!userId) return null
+      if (!userId) {
+        return null
+      }
       try {
         // Dynamically import mongoose to avoid dependency issues if not always needed
         const mongoose = await import("mongoose")

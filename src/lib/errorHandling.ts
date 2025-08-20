@@ -37,7 +37,9 @@ const executeWithErrorHandling = async <T>(
 ) => {
   try {
     const res = await func()
-    if (!res) throw error
+    if (!res) {
+      throw error
+    }
 
     return res
   } catch (error) {

@@ -173,7 +173,9 @@ export default function CreatorPlansDisplay({
   }
 
   const parseFeatures = (featuresString?: string) => {
-    if (!featuresString) return []
+    if (!featuresString) {
+      return []
+    }
     return featuresString.split(", ").filter((f) => f.trim().length > 0)
   }
 

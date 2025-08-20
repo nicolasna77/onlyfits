@@ -108,8 +108,9 @@ const getLikes: (contentId: string) => Promise<{
   const session = await auth.api.getSession({
     headers: await headers(),
   })
-  if (!session)
+  if (!session) {
     return { number_of_likes: content.number_of_likes, userLiked: false }
+  }
   const creatorId = session.user.id
   const userLiked = content.likes.some(
     (like: { _id: Types.ObjectId }) => like._id.toString() === creatorId,
@@ -169,7 +170,9 @@ const addLike = async (
           )
           action = "liked"
         }
-        if (!updatedContent) return null
+        if (!updatedContent) {
+          return null
+        }
 
         return { likes: updatedContent.number_of_likes, action }
       },
