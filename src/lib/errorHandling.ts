@@ -29,7 +29,8 @@ const processAndThrowError = (error: unknown) => {
   throw new Error(message, {
     cause: { code: HTTP_STATUS.INTERNAL_SERVER_ERROR },
   })
-}// More descriptive name - safely executes a function with error handling
+}
+// More descriptive name - safely executes a function with error handling
 const executeWithErrorHandling = async <T>(
   func: () => Promise<T> | T,
   error: IntentionalError,
@@ -48,7 +49,8 @@ const executeWithErrorHandling = async <T>(
     // bruh
     throw new Error("Unreachable")
   }
-}const errorHandling = async <T>(
+}
+const errorHandling = async <T>(
   translation: string,
   func: () => Promise<T> | T,
   code: number,
@@ -59,7 +61,8 @@ const executeWithErrorHandling = async <T>(
   })
 
   return executeWithErrorHandling(func, error)
-}const returnError = (error: unknown) => {
+}
+const returnError = (error: unknown) => {
   if (!(error instanceof IntentionalError)) {
     throw new Error(
       "Error in getUserIdFromSession (cause is probably missing from error object)",

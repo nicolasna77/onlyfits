@@ -89,6 +89,11 @@ const eslintConfig = [
       ],
 
       // 321,
+
+      indent: "off",
+      "linebreak-style": ["error", "unix"],
+      "newline-before-return": "error",
+      "padded-blocks": ["error", "never"],
       "padding-line-between-statements": [
         "error",
         {
