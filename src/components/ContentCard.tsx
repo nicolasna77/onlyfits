@@ -93,18 +93,19 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
 
   // Memoize computed values for stability
   const isAuthor = useMemo(
-    () => userSession?.id && content.creator
-      ? userSession.id ===
-        (content.creator._id?.toString() ||
-          content.creator.id?.toString() ||
-          content.creator.toString())
-      : false,
-    [userSession?.id, content.creator]
+    () =>
+      userSession?.id && content.creator
+        ? userSession.id ===
+          (content.creator._id?.toString() ||
+            content.creator.id?.toString() ||
+            content.creator.toString())
+        : false,
+    [userSession?.id, content.creator],
   )
-  
+
   const isUserPage = useMemo(
     () => content.creator.name === undefined,
-    [content.creator.name]
+    [content.creator.name],
   )
 
   // Debug pour voir la structure des données
@@ -304,6 +305,7 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
                   <DropdownMenuItem
                     onClick={handleDeleteContent}
                     disabled={isPending}
+                    className="text-destructive focus:text-destructive"
                   >
                     <Trash2 className="w-4 h-4 mr-2" />
                     {isPending ? "Suppression..." : "Supprimer"}
