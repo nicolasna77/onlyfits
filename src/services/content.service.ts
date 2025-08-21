@@ -111,15 +111,7 @@ const getLikes = async (
 const addLike = async (
   userId: Types.ObjectId,
   contentId: Types.ObjectId,
-): Promise<
-  | { likes: number; action: "liked" | "unliked" }
-  | {
-      error: {
-        message: string
-        code: (typeof HTTP_STATUS)[keyof typeof HTTP_STATUS]
-      }
-    }
-> => {
+): Promise<{ likes: number; action: "liked" | "unliked" }> => {
   await dbConnect()
   const content = await getContentApiHelper(contentId)
   const hasLiked = content.likes.some((like: Types.ObjectId) =>

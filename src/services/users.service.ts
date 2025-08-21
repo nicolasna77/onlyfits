@@ -10,6 +10,13 @@ import { errorHandling } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
 import { checkBanned } from "@/lib/getAuthApiHelper"
 import { ADMIN } from "@/lib/permissions"
+import {
+  addCreatorScoreStage,
+  limitStage,
+  lookupPostsStage,
+  projectStage,
+  sortStage,
+} from "@/lib/utils/helpers/getTopUsersHelper"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
 import type { Types } from "mongoose"
@@ -36,14 +43,7 @@ export const signUp = async (email: string, password: string, name: string) => {
 export const getTopUsers = async (date: Date) => {
   // Version diagnostique pour voir tous les utilisateurs avec leurs stats
   const allUsersWithStats = await User.aggregate([
-    {
-      $lookup: {
-        from: "contents",
-        localField: "_id",
-        foreignField: "creator",
-        as: "recentPosts",
-      },
-    },
+    lookupPostsStage,
     {
       $addFields: {
         recentPostsCount: {
@@ -58,39 +58,10 @@ export const getTopUsers = async (date: Date) => {
         subscribersCount: { $size: { $ifNull: ["$subscribers", []] } },
       },
     },
-    {
-      $addFields: {
-        creatorScore: {
-          $add: [
-            { $multiply: ["$recentPostsCount", 10] },
-            { $multiply: ["$subscribersCount", 5] },
-            { $multiply: ["$totalPostsCount", 2] },
-          ],
-        },
-      },
-    },
-    {
-      $sort: { creatorScore: -1 },
-    },
-    {
-      $limit: 5,
-    },
-    {
-      $project: {
-        _id: 1,
-        name: 1,
-        email: 1,
-        image: 1,
-        bio: 1,
-        bannerImage: 1,
-        subscribersCount: 1,
-        recentPostsCount: 1,
-        totalPostsCount: 1,
-        creatorScore: 1,
-        subscriptionPlan: 1,
-        createdAt: 1,
-      },
-    },
+    addCreatorScoreStage,
+    sortStage,
+    limitStage,
+    projectStage,
   ])
 
   return allUsersWithStats
@@ -229,16 +200,16 @@ export const updateUserById: UpdateUserByIdType = async (id, data) => {
     async () => {
       console.log("Updating user:", id, data)
       // Todo: ?????????? pourquoi ca retourne un array
-      const users: Users[] | null = await User.findByIdAndUpdate(id, data, {
+      const usrs: Users[] | null = await User.findByIdAndUpdate(id, data, {
         new: true,
         runValidators: true,
       })
 
-      if (!users) {
+      if (!usrs) {
         throw new Error("User not found")
       }
 
-      return JSON.stringify(users)
+      return JSON.stringify(usrs)
     },
     HTTP_STATUS.BAD_REQUEST,
   )
