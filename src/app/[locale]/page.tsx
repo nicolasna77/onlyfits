@@ -1,3 +1,4 @@
+import AsideWrapper from "@/components/AsideWrapper"
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
@@ -34,9 +35,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="container mx-auto px-4 py-8 flex gap-8">
-        <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
-          {/* Sidebar content can be added here */}
-        </aside>
+        <AsideWrapper position="left"></AsideWrapper>
 
         <main className="w-full lg:w-2/3 pb-16 space-y-6 lg:pb-0">
           {session && <CreatePostForm session={session} />}
@@ -78,11 +77,9 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
           </div>
         </main>
 
-        <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
-          <div className="space-y-6">
-            <SuggestionCreator />
-          </div>
-        </aside>
+        <AsideWrapper position="right">
+          <SuggestionCreator />
+        </AsideWrapper>
       </div>
     </div>
   )
