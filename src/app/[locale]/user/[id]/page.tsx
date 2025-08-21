@@ -12,12 +12,12 @@ import TopCreator from "@/components/TopCreator"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import * as ContentController from "@/controller/content.controller"
 import { auth } from "@/lib/auth"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import { type Contents } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import { getContent } from "@/services/Content"
 import { getFollowersCount, getFollowingCount } from "@/services/Follow"
 import { getPlansByCreator } from "@/services/Plan"
 import { isUserSubscribedToCreator } from "@/services/Subscription"
@@ -52,8 +52,7 @@ const getUserSubscriptionStatus = async (userId: string) => {
       }
     }
 
-    
-return {
+    return {
       isSubscribed: subscriptionResult.isSubscribed,
       subscription: subscriptionResult.subscription
         ? {
@@ -80,7 +79,12 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
   })
   const decodedFilter = decodeFilter(filter)
   const user = await User.findById(id)
-  const { posts: postsData } = await getContent(decodedFilter, 20, 0, id)
+  const { posts: postsData } = await ContentController.getContent({
+    filter: decodedFilter,
+    limit: 20,
+    offset: 0,
+    creator: id,
+  })
   const posts = JSON.parse(postsData)
   const followersResult = await getFollowersCount(user.id)
   const followingResult = await getFollowingCount(user.id)

@@ -1,15 +1,15 @@
-import { getTopUsers } from "@/services/Users"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import * as UserController from "@/controller/user.controller"
+import { auth } from "@/lib/auth"
+import { getFollowersCount, isFollowing } from "@/services/Follow"
 import { FileText, Heart } from "lucide-react"
+import { headers } from "next/headers"
 import Link from "next/link"
 import AvatarUser from "./AvatarUser"
 import FollowButton from "./FollowButton"
-import { getFollowersCount, isFollowing } from "@/services/Follow"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
 
 const TopCreator = async () => {
-  const topUsers = await getTopUsers()
+  const topUsers = await UserController.getTopUsers()
   const session = await auth.api.getSession({
     headers: await headers(),
   })
@@ -53,7 +53,10 @@ const TopCreator = async () => {
         ) : (
           <ul className="space-y-4">
             {topUsersWithFollowers.map((user) => (
-              <li key={user._id} className="flex items-center justify-between">
+              <li
+                key={user._id.toString()}
+                className="flex items-center justify-between"
+              >
                 <div className="flex items-center space-x-3">
                   <div className="relative">
                     <AvatarUser user={user} />

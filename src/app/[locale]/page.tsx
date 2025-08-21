@@ -3,12 +3,12 @@ import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
 import InfiniteScroll from "@/components/InfiniteScroll"
 import TopCreator from "@/components/TopCreator"
+import * as ContentController from "@/controller/content.controller"
 import { auth } from "@/lib/auth"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
-import { getContent } from "@/services/Content"
 import { Bug } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
@@ -22,7 +22,10 @@ type Props = {
 const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
   const decodedFilter = decodeFilter(filter)
-  const { posts } = await getContent(decodedFilter, 5)
+  const { posts } = await ContentController.getContent({
+    filter: decodedFilter,
+    limit: 5,
+  })
   const session = await auth.api.getSession({
     headers: await headers(),
   })

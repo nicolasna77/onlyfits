@@ -114,7 +114,8 @@
     "internal": {
       "update": "500 error during update",
       "create": "500 error during create",
-      "read": "500 error during read"
+      "read": "500 error during read",
+      "subscription": "Error retrieving subscriptions"
     }
   }
 }
