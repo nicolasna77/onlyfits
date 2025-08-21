@@ -28,7 +28,7 @@ const getContentController: GetContentType = async ({
     ? new mongoose.Types.ObjectId(session.user.id)
     : null
   const castedCreatorId =
-    creator == null ? null : new mongoose.Types.ObjectId(creator)
+    creator === null ? null : new mongoose.Types.ObjectId(creator)
   const content = await ContentService.getContent({
     userId,
     filter,
