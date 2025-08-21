@@ -9,8 +9,8 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form"
-
-import { addContent } from "@/services/Content"
+import * as ContentController from "@/controller/content.controller"
+import type { Session } from "@/lib/auth"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
@@ -18,7 +18,6 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import type { Session } from "@/lib/auth"
 import AvatarUser from "../AvatarUser"
 import RichTextEditor from "../text-editor"
 
@@ -62,7 +61,7 @@ function CreatePostForm({ session, onSuccess }: CreatePostFormProps) {
         return
       }
 
-      const result = await addContent(data)
+      const result = await ContentController.addContent(data)
 
       if (!result || ("error" in result && result.error)) {
         const errorMsg =

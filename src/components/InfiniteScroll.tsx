@@ -1,9 +1,9 @@
 "use client"
 import ContentCard from "@/components/ContentCard"
+import * as ContentController from "@/controller/content.controller"
 import { decodeFilter } from "@/lib/encodeFilter"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
-import { getContent } from "@/services/Content"
 import { Loader2 } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import React, { useEffect, useState } from "react"
@@ -31,11 +31,10 @@ const InfiniteScroll: React.FC<Props> = ({ offset = 0 }) => {
     const fetchScroll = async () => {
       setIsPending(true)
       const decodedFilter = decodeFilter(filter)
-      const { posts: content, isFinite } = await getContent(
-        decodedFilter,
-        limit,
-        offset,
-      )
+      const { posts: content, isFinite } = await ContentController.getContent({
+        filter: decodedFilter,
+        limit: 5,
+      })
       setIsFinite(isFinite)
       const parsedPosts = JSON.parse(content)
       setLimit(limit + 5)

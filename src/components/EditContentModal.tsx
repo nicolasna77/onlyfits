@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { updateContent } from "@/services/Content"
+import * as ContentController from "@/controller/content.controller"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
@@ -46,7 +46,10 @@ const EditContentModal = ({
         // Show loading state
         toast.loading("Mise à jour du contenu...")
 
-        const result = await updateContent(contentId, content)
+        const result = await ContentController.updateContent({
+          contentId,
+          description: content,
+        })
 
         console.log("📊 Update result:", result)
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { addLike } from "@/services/Content"
+import * as ContentController from "@/controller/content.controller"
 import { Heart } from "lucide-react"
 import { useRouter } from "next/navigation"
 import React, { useState, useTransition } from "react"
@@ -32,7 +32,7 @@ const Likes: React.FC<Props> = ({ id, number_of_likes, userLiked }) => {
       setLikesCount(newLikesCount)
 
       try {
-        const result = await addLike(id)
+        const result = await ContentController.addLike({ contentId: id })
 
         if (!result || "error" in result) {
           // Annuler l'optimistic update en cas d'erreur

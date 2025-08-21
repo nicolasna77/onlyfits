@@ -1,5 +1,6 @@
 "use client"
 import Comment from "@/components/Comment"
+import EditContentModal from "@/components/EditContentModal"
 import Likes from "@/components/Likes"
 import { Button } from "@/components/ui/button"
 import {
@@ -10,40 +11,40 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Separator } from "@/components/ui/separator"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
+import type { User } from "better-auth"
 import {
   Bookmark,
   Calendar,
-  MessageCircle,
-  Share2,
   Edit,
-  Trash2,
+  MessageCircle,
   MoreVertical,
+  Share2,
+  Trash2,
 } from "lucide-react"
+import { Types } from "mongoose"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   type FunctionComponent,
-  useState,
-  useOptimistic,
-  useTransition,
   useMemo,
+  useOptimistic,
+  useState,
+  useTransition,
 } from "react"
-import CommentFrom from "./forms/CommentFrom"
-import { useTranslations } from "next-intl"
 import AvatarUser from "./AvatarUser"
-import { Types } from "mongoose"
-import type { User } from "better-auth"
-import { deleteContent } from "@/services/Content"
-import { useRouter } from "next/navigation"
-import EditContentModal from "@/components/EditContentModal"
+import CommentFrom from "./forms/CommentFrom"
+
+import * as ContentController from "@/controller/content.controller"
 
 type CommentData = {
   _id: string
@@ -175,7 +176,9 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
         setIsDeleted(true)
 
         try {
-          const result = await deleteContent(content._id)
+          const result = await ContentController.deleteContent({
+            contentId: content._id,
+          })
 
           if (result && "error" in result) {
             console.error("Delete failed:", result.error.message)
@@ -213,43 +216,43 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
         likes: optimisticComment.likes,
       }
     }
- 
-      const dbComment = comment as CommentSubsetItem
 
-      return {
-        _id: dbComment._id.toString(),
-        text: dbComment.text,
-        createdAt:
-          typeof dbComment.createdAt === "string"
-            ? dbComment.createdAt
-            : dbComment.createdAt.toISOString(),
-        author:
-          typeof dbComment.author === "string"
+    const dbComment = comment as CommentSubsetItem
+
+    return {
+      _id: dbComment._id.toString(),
+      text: dbComment.text,
+      createdAt:
+        typeof dbComment.createdAt === "string"
+          ? dbComment.createdAt
+          : dbComment.createdAt.toISOString(),
+      author:
+        typeof dbComment.author === "string"
+          ? {
+              _id: dbComment.author,
+              name: "Utilisateur",
+              image: "",
+            }
+          : typeof dbComment.author === "object" &&
+              dbComment.author !== null &&
+              "name" in dbComment.author
             ? {
-                _id: dbComment.author,
+                _id:
+                  (dbComment.author as PopulatedAuthor)._id?.toString() ||
+                  dbComment.author.toString(),
+                name:
+                  (dbComment.author as PopulatedAuthor).name || "Utilisateur",
+                image: (dbComment.author as PopulatedAuthor).image || "",
+              }
+            : {
+                _id: dbComment.author.toString(),
                 name: "Utilisateur",
                 image: "",
-              }
-            : typeof dbComment.author === "object" &&
-                dbComment.author !== null &&
-                "name" in dbComment.author
-              ? {
-                  _id:
-                    (dbComment.author as PopulatedAuthor)._id?.toString() ||
-                    dbComment.author.toString(),
-                  name:
-                    (dbComment.author as PopulatedAuthor).name || "Utilisateur",
-                  image: (dbComment.author as PopulatedAuthor).image || "",
-                }
-              : {
-                  _id: dbComment.author.toString(),
-                  name: "Utilisateur",
-                  image: "",
-                },
-        likes: Array.isArray(dbComment.likes)
-          ? dbComment.likes.map((like) => like.toString())
-          : [],
-      }
+              },
+      likes: Array.isArray(dbComment.likes)
+        ? dbComment.likes.map((like) => like.toString())
+        : [],
+    }
   }
 
   if (isDeleted) {
