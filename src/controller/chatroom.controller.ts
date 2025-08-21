@@ -1,26 +1,12 @@
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { checkId } from "@/lib/getAuthApiHelper"
-import ChatRoom from "@/models/ChatRoom"
 import { getChatHistory, updateChatRoom } from "@/services/chatroom.service"
+import type {
+  GetChatHistoryType,
+  UpdateChatRoomType,
+} from "@/types/controllers/chatroom"
 import mongoose from "mongoose"
-
-type ErrorResultType = {
-  error: {
-    message: string
-    code: (typeof HTTP_STATUS)[keyof typeof HTTP_STATUS]
-  }
-}
-
-export type PopulatedChatRoom = Omit<typeof ChatRoom, "participants"> & {
-  _id: string
-  participants: { _id: string; name: string }[]
-  lastMessageAt: string
-}
-
-type GetChatHistoryType = (args: {
-  userId: string
-}) => Promise<PopulatedChatRoom[] | ErrorResultType>
 
 const getChatHistoryController: GetChatHistoryType = async ({ userId }) => {
   try {
@@ -34,11 +20,6 @@ const getChatHistoryController: GetChatHistoryType = async ({ userId }) => {
     return returnError(error)
   }
 }
-
-export type UpdateChatRoomType = (args: {
-  chatRoomId: string
-}) => Promise<{ success: true; message: string } | ErrorResultType>
-
 const updateChatRoomController: UpdateChatRoomType = async ({ chatRoomId }) => {
   try {
     const participants = await errorHandling(
