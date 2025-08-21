@@ -1,10 +1,7 @@
 "use server"
 
 import { auth } from "@/lib/auth"
-import {
-  HTTP_STATUS,
-  type HttpStatusCode,
-} from "@/lib/constants/errors/httpStatus"
+import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
@@ -107,7 +104,7 @@ export const getDatabaseStats = async () => {
   }
 }
 
-export const findUserById = async (userId: Types.ObjectId) =>
+export const findUserById = async (userId: Types.ObjectId): Promise<Users> =>
   await errorHandling(
     "badRequest.userID",
     async () => {
@@ -120,15 +117,7 @@ export const findUserById = async (userId: Types.ObjectId) =>
 
 export const getUsers = async (
   search: string | null = null,
-): Promise<
-  | { users: string }
-  | {
-      error: {
-        message: string
-        code: HttpStatusCode
-      }
-    }
-> => {
+): Promise<{ users: string }> => {
   await getAccessHelper({
     translation: "unauthorized.admin",
     role: "ADMIN",
