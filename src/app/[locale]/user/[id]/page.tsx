@@ -8,7 +8,7 @@ import CreatePostForm from "@/components/forms/CreatePostForm"
 import ShareProfilePopup from "@/components/ShareProfilePopup"
 import SubscriptionModal from "@/components/SubscriptionModal"
 import SubscriptionPlansManager from "@/components/SubscriptionPlansManager"
-import TopCreator from "@/components/TopCreator"
+import SuggestionCreator from "@/components/SuggestionCreator"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -332,7 +332,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
         <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
           <div className="space-y-6">
-            <TopCreator />
+            <SuggestionCreator />
           </div>
         </aside>
       </div>

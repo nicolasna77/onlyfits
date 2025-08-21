@@ -2,7 +2,7 @@ import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
 import InfiniteScroll from "@/components/InfiniteScroll"
-import TopCreator from "@/components/TopCreator"
+import SuggestionCreator from "@/components/SuggestionCreator"
 import * as ContentController from "@/controller/content.controller"
 import { auth } from "@/lib/auth"
 import { decodeFilter } from "@/lib/encodeFilter"
@@ -80,7 +80,7 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
 
         <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
           <div className="space-y-6">
-            <TopCreator />
+            <SuggestionCreator />
           </div>
         </aside>
       </div>
