@@ -3,7 +3,7 @@
 import clsx from "clsx"
 import { type ReactNode, useTransition } from "react"
 import { usePathname, useRouter } from "@/i18n/navigation"
-import { Select } from "./ui/select"
+import { Select } from "@/components/ui/select"
 import type { Locale } from "next-intl"
 
 type Props = {

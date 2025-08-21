@@ -1,4 +1,4 @@
-import Header from "@/components/Header"
+import Header from "@/components/header/Header"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { routing } from "@/i18n/routing"

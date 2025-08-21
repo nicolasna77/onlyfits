@@ -1,10 +1,10 @@
 "use client"
 import { MessageSquareText } from "lucide-react"
 import { authClient } from "@/lib/auth-client"
-import { Button } from "./ui/button"
+import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useSearch, DesktopSearch, MobileSearch } from "./SearchBar"
-import DropDownNav from "@/components/DropDownNav"
+import DropDownNav from "@/components/header/DropDownNav"
 import LocaleSwitcher from "./LocalSwitcher"
 
 export default function HeaderClient() {

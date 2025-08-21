@@ -20,7 +20,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 import type { Session } from "@/lib/auth"
 import AvatarUser from "../AvatarUser"
-import RichTextEditor from "../text-editor"
+import RichTextEditor from "../editor"
 
 const formSchema = z.object({
   description: z

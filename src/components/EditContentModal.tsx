@@ -11,7 +11,7 @@ import { updateContent } from "@/services/Content"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
-import RichTextEditor from "./text-editor"
+import RichTextEditor from "./editor"
 
 type EditContentModalProps = {
   isOpen: boolean

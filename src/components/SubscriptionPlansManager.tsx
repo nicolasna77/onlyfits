@@ -51,7 +51,7 @@ export default function SubscriptionPlansManager({
           (plan: Record<string, unknown>) => ({
             id: String(plan._id),
             plan: String(plan.name),
-            status: "active", // Les plans affichés sont toujours actifs
+            status: "active",
             seats: Number((plan.limits as Record<string, unknown>)?.seats) || 1,
             metadata: {
               price: (plan.metadata as Record<string, unknown>)

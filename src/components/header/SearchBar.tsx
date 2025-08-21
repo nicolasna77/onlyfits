@@ -3,8 +3,8 @@ import { SearchIcon } from "lucide-react"
 import { useState, useCallback } from "react"
 import { AutoComplete } from "@/components/SearchAutoComplete"
 import { getSearchResults } from "@/services/search"
-import { Button } from "./ui/button"
-import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover"
+import { Button } from "../ui/button"
+import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover"
 
 type SearchItem = {
   value: string

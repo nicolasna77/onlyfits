@@ -1,7 +1,5 @@
 "use client"
-import SignOutButton from "@/components/SignOutButton"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { buttonVariants } from "@/components/ui/button"
+import SignOutButton from "@/components/auth/SignOutButton"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,67 +12,23 @@ import { authClient } from "@/lib/auth-client"
 import { Mail, User } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { useEffect, useState, type FunctionComponent } from "react"
-import ThemeSwitcher from "./SwitchTheme"
+import { type FunctionComponent } from "react"
+import ThemeSwitcher from "../SwitchTheme"
+import AvatarUser from "../AvatarUserClient"
+import SignInButton from "./SignInButton"
 
 const DropDownNav: FunctionComponent = () => {
-  const t = useTranslations("auth")
-  const tCommon = useTranslations("common")
   const tProfile = useTranslations("profile")
-  const { data: session, isPending } = authClient.useSession()
-  const [isMounted, setIsMounted] = useState(false)
-
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
-
-  // Ne pas rendre le contenu jusqu'à ce que le composant soit monté côté client
-  if (!isMounted) {
-    return (
-      <div className="flex gap-2">
-        <div className={buttonVariants({ variant: "default" })}>
-          {t("signIn")}
-        </div>
-      </div>
-    )
-  }
-
-  // Afficher un état de chargement pendant que la session se charge
-  if (isPending) {
-    return (
-      <div className="flex gap-2">
-        <div className={buttonVariants({ variant: "default" })}>
-          {tCommon("loading")}
-        </div>
-      </div>
-    )
-  }
+  const { data: session } = authClient.useSession()
 
   if (!session) {
-    return (
-      <div className="flex gap-2">
-        <Link
-          href="/auth/sign-in"
-          className={buttonVariants({ variant: "default" })}
-        >
-          {t("signIn")}
-        </Link>
-      </div>
-    )
+    return <SignInButton />
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-full hover:opacity-80 transition-opacity">
-        <Avatar className="size-10 border-2 border-primary/10">
-          <AvatarImage src={session.user.image || undefined} />
-          <AvatarFallback className="bg-primary/5">
-            {session.user.name
-              ?.split(" ")
-              .map((name: string) => name[0])
-              .join("")}
-          </AvatarFallback>
-        </Avatar>
+        <AvatarUser user={session.user} />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">
         <DropdownMenuLabel className="flex flex-col space-y-1">
@@ -106,7 +60,6 @@ const DropDownNav: FunctionComponent = () => {
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-
         <SignOutButton />
       </DropdownMenuContent>
     </DropdownMenu>

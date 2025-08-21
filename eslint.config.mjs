@@ -216,7 +216,7 @@ const eslintConfig = [
       yoda: "error",
       //  line-comment-position
       indent: "off",
-      "linebreak-style": ["error", "unix"],
+      "linebreak-style": ["off", "unix"],
       "newline-before-return": "error",
       "no-undef": "error",
       "padded-blocks": ["error", "never"],
