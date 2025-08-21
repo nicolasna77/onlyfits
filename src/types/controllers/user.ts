@@ -30,7 +30,7 @@ export type GetDatabaseStatsType = () => Promise<{
 
 export type FindUserByIdType = (
   userId: string,
-) => Promise<Users | null | ErrorResultType>
+) => Promise<Users | ErrorResultType>
 
 export type GetUsersType = (
   search?: string | null,
