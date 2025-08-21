@@ -42,13 +42,13 @@ const getContent: GetContentType = async ({
   filter = "recent",
   limit = 50,
   offset = 0,
-  creator = "null",
+  creator = null,
 }) => {
   await dbConnect()
 
   const query: Record<string, unknown> = {}
 
-  if (creator !== "null") {
+  if (creator !== null) {
     query.creator = creator
   }
 
@@ -59,7 +59,7 @@ const getContent: GetContentType = async ({
     .skip(offset)
     .limit(limit)
   const posts: Contents[] | (Contents[] & { user: Users }) =
-    creator === "null"
+    creator === null
       ? await postsQuery
           .populate({
             path: "creator",
