@@ -1,3 +1,5 @@
+import type { PipelineStage } from "mongoose"
+
 // Stage 1: Lookup user's posts
 const lookupPostsStage = {
   $lookup: {
@@ -20,8 +22,8 @@ const addCreatorScoreStage = {
   },
 }
 // Stage 4: Sort by score
-const sortStage = {
-  $sort: { creatorScore: -1 },
+const sortStage: PipelineStage = {
+  $sort: { creatorScore: -1 } as Record<string, 1 | -1>,
 }
 // Stage 5: Limit to top 5
 const limitStage = { $limit: 5 }
