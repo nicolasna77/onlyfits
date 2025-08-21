@@ -53,7 +53,10 @@ const TopCreator = async () => {
         ) : (
           <ul className="space-y-4">
             {topUsersWithFollowers.map((user) => (
-              <li key={user._id} className="flex items-center justify-between">
+              <li
+                key={user._id.toString()}
+                className="flex items-center justify-between"
+              >
                 <div className="flex items-center space-x-3">
                   <div className="relative">
                     <AvatarUser user={user} />

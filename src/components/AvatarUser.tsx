@@ -1,4 +1,4 @@
-import type { User } from "better-auth"
+import type { Users } from "@/models/User"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 
 type AvatarUserProps = {
@@ -12,7 +12,7 @@ const AvatarUser = ({
   user,
   className,
 }: {
-  user: (User | AvatarUserProps) | undefined
+  user: (Partial<Users> | AvatarUserProps) | undefined
   className?: string
 }) => {
   if (!user) {
