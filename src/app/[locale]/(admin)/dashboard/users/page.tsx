@@ -1,6 +1,6 @@
 import UsersTable from "@/components/UsersTable"
 import type { Users } from "@/models/User"
-import { getUsers } from "@/services/Users"
+import { getUsers } from "@/server/controller/user.controller"
 
 const Page = async () => {
   const users = await getUsers()

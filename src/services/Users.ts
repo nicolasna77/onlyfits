@@ -191,35 +191,35 @@ export const findUserById = async (userId: string) => {
   }
 }
 
-export const getUsers = async (
-  search: string | null = null,
-): Promise<
-  | { users: string }
-  | {
-      error: {
-        message: string
-        code: HttpStatusCode
-      }
-    }
-> => {
-  await getAccessHelper({
-    translation: "unauthorized.admin",
-    role: "ADMIN",
-    permissions: { user: ADMIN.statements.user },
-  })
+// export const getUsers = async (
+//   search: string | null = null,
+// ): Promise<
+//   | { users: string }
+//   | {
+//       error: {
+//         message: string
+//         code: HttpStatusCode
+//       }
+//     }
+// > => {
+//   await getAccessHelper({
+//     translation: "unauthorized.admin",
+//     role: "ADMIN",
+//     permissions: { user: ADMIN.statements.user },
+//   })
 
-  await dbConnect()
-  const query: { name?: RegExp } = {}
+//   await dbConnect()
+//   const query: { name?: RegExp } = {}
 
-  if (search) {
-    query.name = new RegExp(search, "i")
-  }
+//   if (search) {
+//     query.name = new RegExp(search, "i")
+//   }
 
-  const usersQuery = User.find(query)
-  const users: Users[] | (Users[] & { user: Users }) = await usersQuery
+//   const usersQuery = User.find(query)
+//   const users: Users[] | (Users[] & { user: Users }) = await usersQuery
 
-  return { users: JSON.stringify(users) }
-}
+//   return { users: JSON.stringify(users) }
+// }
 
 // export const deleteUserById = async (
 //   userId: string,
