@@ -2,7 +2,7 @@ import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
 import { ADMIN } from "@/lib/permissions"
-import { findUserById } from "@/services/Users"
+import { findUserById } from "@/server/controller/user.controller"
 
 const checkIsAdmin = async () => {
   await getAccessHelper({
@@ -28,6 +28,8 @@ const checkIsBanned = (userId: string) =>
     "badRequest.userBanned",
     async () => {
       const user = await findUserById(userId)
+
+      if ("error" in user) return
 
       if (user.banned) {
         return null
