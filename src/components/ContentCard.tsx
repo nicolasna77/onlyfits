@@ -44,7 +44,7 @@ import {
 import AvatarUser from "./AvatarUser"
 import CommentFrom from "./forms/CommentFrom"
 
-import * as ContentController from "@/controller/content.controller"
+import * as ContentController from "@/server/controller/content.controller"
 
 type CommentData = {
   _id: string
