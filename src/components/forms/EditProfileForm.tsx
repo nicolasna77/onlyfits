@@ -11,22 +11,9 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { updateProfile } from "@/services/Users"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { forwardRef, useImperativeHandle, useState } from "react"
-import { useForm, type UseFormReturn } from "react-hook-form"
-import { toast } from "sonner"
-import { z } from "zod"
-
-const formSchema = z.object({
-  username: z
-    .string()
-    .min(2, "Minimum 2 caractères")
-    .max(50, "Maximum 50 caractères"),
-  bio: z.string().max(180, "Maximum 180 caractères").optional(),
-})
-
-type FormValues = z.infer<typeof formSchema>
+import { forwardRef, useImperativeHandle } from "react"
+import { type UseFormReturn } from "react-hook-form"
+import { useEditProfileForm, type FormValues } from "@/hooks/useEditProfileForm"
 
 type EditProfileFormProps = {
   currentUsername: string
@@ -41,56 +28,6 @@ export type EditProfileFormRef = {
   loading: boolean
 }
 
-const useEditProfileForm = (props: EditProfileFormProps) => {
-  const [loading, setLoading] = useState(false)
-  const [profileImageUrl, setProfileImageUrl] = useState(
-    props.currentProfileImage,
-  )
-  const [bannerImageUrl, setBannerImageUrl] = useState(props.currentBannerImage)
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      username: props.currentUsername,
-      bio: props.currentBio,
-    },
-  })
-  const onSubmit = async (data: FormValues) => {
-    try {
-      setLoading(true)
-      const formData = new FormData()
-      formData.append("name", data.username)
-
-      if (data.bio) {
-        formData.append("bio", data.bio)
-      }
-
-      const result = await updateProfile(formData)
-
-      if ("error" in result) {
-        toast.error(result.error.message || "Erreur lors de la mise à jour")
-
-        return
-      }
-
-      toast.success("Profil mis à jour !")
-      props.onClose?.()
-    } catch {
-      toast.error("Une erreur est survenue")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  return {
-    loading,
-    form,
-    onSubmit,
-    profileImageUrl,
-    bannerImageUrl,
-    setProfileImageUrl,
-    setBannerImageUrl,
-  }
-}
 const EditProfileForm = forwardRef<EditProfileFormRef, EditProfileFormProps>(
   (props, ref) => {
     const {

@@ -10,7 +10,6 @@ import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
-import { Bug } from "lucide-react"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
 
@@ -19,7 +18,17 @@ type Props = {
     filter: string
   }>
 }
-
+const NotContent = () => (
+  <div className="mt-12">
+    <div className="m-auto flex h-full w-full flex-col items-center justify-center gap-2">
+      <h1 className="text-4xl font-bold leading-tight">Rien à voir 👀</h1>
+      <p className="text-center text-muted-foreground mb-6">
+        Les publications apparaîtront ici <br /> quand vous suivrez un
+        utilisateur actif ou que quelqu&apos;un publiera.
+      </p>
+    </div>
+  </div>
+)
 const Home: NextPage<Props> = async ({ searchParams }) => {
   const { filter } = await searchParamsCache.parse(searchParams)
   const decodedFilter = decodeFilter(filter)
@@ -33,30 +42,15 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
   const parsedPosts: Contents[] = JSON.parse(posts)
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="bg-background text-foreground">
       <div className="container mx-auto px-4 py-8 flex gap-8">
         <AsideWrapper position="left"></AsideWrapper>
-
         <main className="w-full lg:w-2/3 pb-16 space-y-6 lg:pb-0">
           {session && <CreatePostForm session={session} />}
-
           <FilterDropDown />
-
           <div className="space-y-6">
             {parsedPosts.length === 0 ? (
-              <div className="mt-12">
-                <div className="m-auto flex h-full w-full flex-col items-center justify-center gap-2">
-                  <Bug className="w-24 h-24" />
-                  <br />
-                  <h1 className="text-4xl font-bold leading-tight">
-                    Rien à voir 👀
-                  </h1>
-                  <p className="text-center text-muted-foreground mb-6">
-                    Les publications apparaîtront ici <br /> quand vous suivrez
-                    un utilisateur actif ou que quelqu&apos;un publiera.
-                  </p>
-                </div>
-              </div>
+              <NotContent />
             ) : (
               parsedPosts.map((post) => (
                 <article key={post._id?.toString()}>
@@ -76,7 +70,6 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
             <InfiniteScroll offset={parsedPosts.length} />
           </div>
         </main>
-
         <AsideWrapper position="right">
           <SuggestionCreator />
         </AsideWrapper>
