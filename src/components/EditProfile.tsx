@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
+import DialogForm from "@/components/ui/dialog-form"
 import { Pencil } from "lucide-react"
-import EditProfileForm from "@/components/forms/EditProfileForm"
+import EditProfileForm, {
+  type EditProfileFormRef,
+} from "@/components/forms/EditProfileForm"
 
 type EditProfileDialogProps = {
   currentUsername: string
@@ -13,34 +14,40 @@ type EditProfileDialogProps = {
   currentBannerImage?: string
 }
 
-export default function EditProfileDialog({
+import { useRef } from "react"
+
+export default function EditProfile({
   currentUsername,
   currentBio,
   currentProfileImage,
   currentBannerImage,
 }: EditProfileDialogProps) {
-  const [open, setOpen] = useState(false)
-  const handleClose = () => {
-    setOpen(false)
-  }
+  const formRef = useRef<EditProfileFormRef>(null)
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <DialogForm
+      trigger={
         <Button variant="outline">
           <Pencil className="size-4" />
           <span>Modifier</span>
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      }
+      title="Modifier le profil"
+      description="Modifiez votre profil ici. Vous pouvez changer votre photo et définir un nom d'utilisateur."
+      maxWidth="md"
+      onSubmit={() => formRef.current?.handleSubmit()}
+      loading={formRef.current?.loading || false}
+    >
+      {({ onClose }) => (
         <EditProfileForm
           currentUsername={currentUsername}
           currentBio={currentBio}
           currentProfileImage={currentProfileImage}
           currentBannerImage={currentBannerImage}
-          onClose={handleClose}
+          onClose={onClose}
+          ref={formRef}
         />
-      </DialogContent>
-    </Dialog>
+      )}
+    </DialogForm>
   )
 }

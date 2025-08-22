@@ -11,7 +11,6 @@ type SubscribeButtonProps = {
   handleUnsubscribe: () => void
   handleSubscribe: () => void
 }
-// Todo: handle all the logic of the callbacks here
 const SubscribeButton: FunctionComponent<SubscribeButtonProps> = ({
   isLoading,
   isSubscribed,

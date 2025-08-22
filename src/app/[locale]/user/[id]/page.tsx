@@ -2,7 +2,7 @@ import AvatarUser from "@/components/AvatarUser"
 import AsideWrapper from "@/components/AsideWrapper"
 import ClientSubscriptionStatus from "@/components/ClientSubscriptionStatus"
 import ContentCard from "@/components/ContentCard"
-import EditProfileDialog from "@/components/EditProfileDialog"
+import EditProfile from "@/components/EditProfile"
 import FilterDropDown from "@/components/FilterDropDown"
 import FollowButton from "@/components/FollowButton"
 import CreatePostForm from "@/components/forms/CreatePostForm"
@@ -198,7 +198,7 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
 
           <div className="flex items-end gap-2">
             {session?.user?.id === user.id ? (
-              <EditProfileDialog
+              <EditProfile
                 currentUsername={user.name || ""}
                 currentBio={user.bio || ""}
                 currentProfileImage={user.image || ""}
