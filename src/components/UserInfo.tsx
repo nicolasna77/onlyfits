@@ -124,7 +124,7 @@ export default function UserInfo({
 
       <p className="ml-2 mb-2">{user.bio}</p>
 
-      <UserInfoStats 
+      <UserInfoStats
         followersCount={followersCount}
         followingCount={followingCount}
         postsCount={postsCount}

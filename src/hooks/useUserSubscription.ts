@@ -30,12 +30,13 @@ interface CreatorPlan {
 export const useUserSubscription = (
   userId: string,
   sessionUserId?: string,
-  isOwnProfile: boolean = false
+  isOwnProfile: boolean = false,
 ) => {
-  const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatus>({
-    isSubscribed: false,
-    subscription: undefined,
-  })
+  const [subscriptionStatus, setSubscriptionStatus] =
+    useState<SubscriptionStatus>({
+      isSubscribed: false,
+      subscription: undefined,
+    })
   const [creatorPlan, setCreatorPlan] = useState<CreatorPlan | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
@@ -47,10 +48,16 @@ export const useUserSubscription = (
         return
       }
 
+      setLoading(true)
+
       try {
-        // Récupérer le statut d'abonnement
-        const subscriptionResult = await isUserSubscribedToCreator(userId)
-        
+        // Récupérer les données en parallèle
+        const [subscriptionResult, plansResult] = await Promise.all([
+          isUserSubscribedToCreator(userId),
+          getPlansByCreator(userId)
+        ])
+
+        // Traiter le statut d'abonnement
         if (
           subscriptionResult &&
           "success" in subscriptionResult &&
@@ -66,11 +73,14 @@ export const useUserSubscription = (
                 }
               : undefined,
           })
+        } else {
+          setSubscriptionStatus({
+            isSubscribed: false,
+            subscription: undefined,
+          })
         }
 
-        // Récupérer les plans du créateur
-        const plansResult = await getPlansByCreator(userId)
-
+        // Traiter les plans du créateur
         if (
           plansResult &&
           "success" in plansResult &&
@@ -80,7 +90,7 @@ export const useUserSubscription = (
         ) {
           const [plan] = plansResult.plans
 
-          if ((plan.isActive as boolean) === true) {
+          if (plan.isActive === true) {
             setCreatorPlan({
               id: String(plan._id),
               plan: String(plan.name),
@@ -88,16 +98,29 @@ export const useUserSubscription = (
               status: "active",
               seats: 1,
               metadata: {
-                price: (plan.metadata as Record<string, unknown>)?.price as string,
-                description: (plan.metadata as Record<string, unknown>)?.description as string,
-                hasTrial: (plan.freeTrial as Record<string, unknown>)?.enabled?.toString(),
-                trialDays: (plan.freeTrial as Record<string, unknown>)?.days?.toString(),
-              }
+                price: plan.metadata?.price || undefined,
+                description: plan.metadata?.description || undefined,
+                hasTrial: plan.freeTrial?.enabled?.toString() || undefined,
+                trialDays: plan.freeTrial?.days?.toString() || undefined,
+              },
             })
+          } else {
+            setCreatorPlan(null)
           }
+        } else {
+          setCreatorPlan(null)
         }
       } catch (error) {
-        console.error("Erreur lors de la récupération des données d'abonnement:", error)
+        console.error(
+          "Erreur lors de la récupération des données d'abonnement:",
+          error,
+        )
+        // Reset states en cas d'erreur
+        setSubscriptionStatus({
+          isSubscribed: false,
+          subscription: undefined,
+        })
+        setCreatorPlan(null)
       } finally {
         setLoading(false)
       }
@@ -107,7 +130,7 @@ export const useUserSubscription = (
   }, [userId, sessionUserId, isOwnProfile, refreshTrigger])
 
   const refresh = () => {
-    setRefreshTrigger(prev => prev + 1)
+    setRefreshTrigger((prev) => prev + 1)
   }
 
   return {
