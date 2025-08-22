@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Check, Heart, HeartIcon, Loader2 } from "lucide-react"
+import { Loader2, UserCheck, UserPlus } from "lucide-react"
 import { followUser, unfollowUser } from "@/services/Follow"
 import { toast } from "sonner"
 
@@ -54,7 +54,7 @@ export default function FollowButton({
 
   return (
     <Button
-      variant={isUserFollowing ? "default" : "secondary"}
+      variant={isUserFollowing ? "outline" : "secondary"}
       size={size}
       onClick={handleFollow}
       disabled={loading}
@@ -62,13 +62,12 @@ export default function FollowButton({
       {loading ? (
         <Loader2 className="size-4 animate-spin" />
       ) : isUserFollowing ? (
-        <HeartIcon className="size-4 fill-current" />
+        <UserCheck className="size-4  " />
       ) : (
-        <Heart className="size-4" />
+        <UserPlus className="size-4" />
       )}
 
       {loading ? "..." : isUserFollowing ? "Suivi" : "Suivre"}
-      {isUserFollowing && <Check />}
     </Button>
   )
 }
