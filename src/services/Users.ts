@@ -8,15 +8,10 @@ import {
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
-import {
-  castId,
-  checkBanned,
-  checkId,
-  getUserIdFromSession,
-} from "@/lib/getAuthApiHelper"
+import { castId, checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { ADMIN } from "@/lib/permissions"
-import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
+import { checkIsBanned } from "@/server/helpers/check"
 import type {
   ApiResponseType,
   BanUserByIdType,
@@ -71,111 +66,111 @@ export const signUp = async (email: string, password: string, name: string) => {
   }
 }
 
-export const getTopUsers = async () => {
-  const thirtyDaysAgo = new Date()
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+// export const getTopUsers = async () => {
+//   const thirtyDaysAgo = new Date()
+//   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
-  // Version diagnostique pour voir tous les utilisateurs avec leurs stats
-  const allUsersWithStats = await User.aggregate([
-    {
-      $lookup: {
-        from: "contents",
-        localField: "_id",
-        foreignField: "creator",
-        as: "recentPosts",
-      },
-    },
-    {
-      $addFields: {
-        recentPostsCount: {
-          $size: {
-            $filter: {
-              input: "$recentPosts",
-              cond: { $gte: ["$$this.createdAt", thirtyDaysAgo] },
-            },
-          },
-        },
-        totalPostsCount: { $size: "$recentPosts" },
-        subscribersCount: { $size: { $ifNull: ["$subscribers", []] } },
-      },
-    },
-    {
-      $addFields: {
-        creatorScore: {
-          $add: [
-            { $multiply: ["$recentPostsCount", 10] },
-            { $multiply: ["$subscribersCount", 5] },
-            { $multiply: ["$totalPostsCount", 2] },
-          ],
-        },
-      },
-    },
-    {
-      $sort: { creatorScore: -1 },
-    },
-    {
-      $limit: 5,
-    },
-    {
-      $project: {
-        _id: 1,
-        name: 1,
-        email: 1,
-        image: 1,
-        bio: 1,
-        bannerImage: 1,
-        subscribersCount: 1,
-        recentPostsCount: 1,
-        totalPostsCount: 1,
-        creatorScore: 1,
-        subscriptionPlan: 1,
-        createdAt: 1,
-      },
-    },
-  ])
+//   // Version diagnostique pour voir tous les utilisateurs avec leurs stats
+//   const allUsersWithStats = await User.aggregate([
+//     {
+//       $lookup: {
+//         from: "contents",
+//         localField: "_id",
+//         foreignField: "creator",
+//         as: "recentPosts",
+//       },
+//     },
+//     {
+//       $addFields: {
+//         recentPostsCount: {
+//           $size: {
+//             $filter: {
+//               input: "$recentPosts",
+//               cond: { $gte: ["$$this.createdAt", thirtyDaysAgo] },
+//             },
+//           },
+//         },
+//         totalPostsCount: { $size: "$recentPosts" },
+//         subscribersCount: { $size: { $ifNull: ["$subscribers", []] } },
+//       },
+//     },
+//     {
+//       $addFields: {
+//         creatorScore: {
+//           $add: [
+//             { $multiply: ["$recentPostsCount", 10] },
+//             { $multiply: ["$subscribersCount", 5] },
+//             { $multiply: ["$totalPostsCount", 2] },
+//           ],
+//         },
+//       },
+//     },
+//     {
+//       $sort: { creatorScore: -1 },
+//     },
+//     {
+//       $limit: 5,
+//     },
+//     {
+//       $project: {
+//         _id: 1,
+//         name: 1,
+//         email: 1,
+//         image: 1,
+//         bio: 1,
+//         bannerImage: 1,
+//         subscribersCount: 1,
+//         recentPostsCount: 1,
+//         totalPostsCount: 1,
+//         creatorScore: 1,
+//         subscriptionPlan: 1,
+//         createdAt: 1,
+//       },
+//     },
+//   ])
 
-  return allUsersWithStats
-}
+//   return allUsersWithStats
+// }
 
-export const getDatabaseStats = async () => {
-  const totalUsers = await User.countDocuments()
-  const totalContents = await Content.countDocuments()
-  const usersWithPosts = await User.aggregate([
-    {
-      $lookup: {
-        from: "contents",
-        localField: "_id",
-        foreignField: "creator",
-        as: "posts",
-      },
-    },
-    {
-      $match: {
-        "posts.0": { $exists: true },
-      },
-    },
-    {
-      $count: "count",
-    },
-  ])
-  const usersWithSubscribers = await User.aggregate([
-    {
-      $match: {
-        $expr: { $gt: [{ $size: { $ifNull: ["$subscribers", []] } }, 0] },
-      },
-    },
-    {
-      $count: "count",
-    },
-  ])
+// export const getDatabaseStats = async () => {
+//   const totalUsers = await User.countDocuments()
+//   const totalContents = await Content.countDocuments()
+//   const usersWithPosts = await User.aggregate([
+//     {
+//       $lookup: {
+//         from: "contents",
+//         localField: "_id",
+//         foreignField: "creator",
+//         as: "posts",
+//       },
+//     },
+//     {
+//       $match: {
+//         "posts.0": { $exists: true },
+//       },
+//     },
+//     {
+//       $count: "count",
+//     },
+//   ])
+//   const usersWithSubscribers = await User.aggregate([
+//     {
+//       $match: {
+//         $expr: { $gt: [{ $size: { $ifNull: ["$subscribers", []] } }, 0] },
+//       },
+//     },
+//     {
+//       $count: "count",
+//     },
+//   ])
 
-  return {
-    totalUsers,
-    totalContents,
-    usersWithPosts: usersWithPosts[0]?.count || 0,
-    usersWithSubscribers: usersWithSubscribers[0]?.count || 0,
-  }
-}
+//   return {
+//     totalUsers,
+//     totalContents,
+//     usersWithPosts: usersWithPosts[0]?.count || 0,
+//     usersWithSubscribers: usersWithSubscribers[0]?.count || 0,
+//   }
+// }
 
 export const findUserById = async (userId: string) => {
   try {
@@ -286,7 +281,7 @@ export const updateUserById: UpdateUserByIdType = async (id, data) => {
     }
 
     await checkId(id.toString())
-    await checkBanned(id.toString())
+    await checkIsBanned(id.toString())
 
     const res = await errorHandling(
       "badRequest.userID",
@@ -415,7 +410,7 @@ export const banUserById: BanUserByIdType = async (
       permissions: { user: ADMIN.statements.user },
     })
     await checkId(userId.toString())
-    await checkBanned(userId.toString())
+    await checkIsBanned(userId.toString())
 
     await errorHandling(
       "badRequest.userID",
