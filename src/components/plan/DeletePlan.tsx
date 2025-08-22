@@ -1,15 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import DialogForm from "@/components/ui/dialog-form"
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
@@ -24,14 +16,12 @@ export default function DeletePlan({
   planName,
   onDelete,
 }: DeletePlanProps) {
-  const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
-
   const handleDelete = async () => {
     setLoading(true)
+
     try {
       await onDelete?.(planId)
-      setOpen(false)
     } catch (error) {
       console.error("Erreur lors de la suppression:", error)
     } finally {
@@ -40,42 +30,28 @@ export default function DeletePlan({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full sm:w-auto"
-        >
+    <DialogForm
+      trigger={
+        <Button variant="outline" size="sm" className="w-full sm:w-auto">
           <Trash2 className="size-4" />
           <span className="ml-2 sm:hidden">Supprimer</span>
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Supprimer le plan</DialogTitle>
-          <DialogDescription>
-            Êtes-vous sûr de vouloir supprimer le plan "{planName}" ?
-            Cette action est irréversible et tous les abonnements associés seront annulés.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2">
-          <Button
-            variant="outline"
-            onClick={() => setOpen(false)}
-            disabled={loading}
-          >
-            Annuler
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={handleDelete}
-            disabled={loading}
-          >
-            {loading ? "Suppression..." : "Supprimer"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      }
+      title="Supprimer le plan"
+      description={`Êtes-vous sûr de vouloir supprimer le plan "${planName}" ? Cette action est irréversible.`}
+      maxWidth="sm"
+      onSubmit={handleDelete}
+      loading={loading}
+      submitText="Supprimer"
+      cancelText="Annuler"
+    >
+      {() => (
+        <div className="px-6 pt-4 pb-6">
+          <p className="text-sm text-muted-foreground">
+            Tous les abonnements associés à ce plan seront également annulés.
+          </p>
+        </div>
+      )}
+    </DialogForm>
   )
 }
