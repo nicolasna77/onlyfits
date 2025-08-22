@@ -4,6 +4,7 @@ import AvatarUser from "@/components/AvatarUser"
 import EditProfile from "@/components/EditProfile"
 import ShareProfilePopup from "@/components/ShareProfilePopup"
 import UserActions from "@/components/UserActions"
+import UserInfoStats from "@/components/UserInfoStats"
 import { getFollowersCount, getFollowingCount } from "@/services/Follow"
 import Image from "next/image"
 import { useEffect, useState } from "react"
@@ -64,7 +65,6 @@ export default function UserInfo({
 
     fetchFollowCounts()
   }, [user.id])
-
   return (
     <div className="container mx-auto px-4 py-2">
       <div className="relative mb-12">
@@ -124,38 +124,12 @@ export default function UserInfo({
 
       <p className="ml-2 mb-2">{user.bio}</p>
 
-      <div className="md:w-1/3 flex items-start mb-2">
-        <div className="flex gap-4 ml-2">
-          {loading ? (
-            <>
-              <div className="animate-pulse">
-                <div className="h-4 bg-muted rounded w-20"></div>
-              </div>
-              <div className="animate-pulse">
-                <div className="h-4 bg-muted rounded w-20"></div>
-              </div>
-              <div className="animate-pulse">
-                <div className="h-4 bg-muted rounded w-20"></div>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="cursor-pointer hover:opacity-80">
-                <span className="font-bold">{followersCount}</span>{" "}
-                <span className="text-muted-foreground">Followers</span>
-              </div>
-              <div className="cursor-pointer hover:opacity-80">
-                <span className="font-bold">{followingCount}</span>{" "}
-                <span className="text-muted-foreground">Following</span>
-              </div>
-              <div className="cursor-pointer hover:opacity-80">
-                <span className="font-bold">{postsCount}</span>{" "}
-                <span className="text-muted-foreground">Publications</span>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+      <UserInfoStats 
+        followersCount={followersCount}
+        followingCount={followingCount}
+        postsCount={postsCount}
+        loading={loading}
+      />
     </div>
   )
 }

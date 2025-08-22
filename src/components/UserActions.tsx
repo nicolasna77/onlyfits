@@ -41,13 +41,15 @@ export default function UserActions({
       </Button>
       {sessionUserId && (
         <>
-          {!loading && subscriptionStatus.isSubscribed && subscriptionStatus.subscription && (
-            <Unsubscription
-              subscriptionId={subscriptionStatus.subscription._id}
-              creatorName={user.name}
-              onSuccess={refresh}
-            />
-          )}
+          {!loading &&
+            subscriptionStatus.isSubscribed &&
+            subscriptionStatus.subscription && (
+              <Unsubscription
+                subscriptionId={subscriptionStatus.subscription._id}
+                creatorName={user.name}
+                onSuccess={refresh}
+              />
+            )}
           {!loading && !subscriptionStatus.isSubscribed && creatorPlan && (
             <Subscription
               creator={{
