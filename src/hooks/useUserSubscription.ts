@@ -54,7 +54,7 @@ export const useUserSubscription = (
         // Récupérer les données en parallèle
         const [subscriptionResult, plansResult] = await Promise.all([
           isUserSubscribedToCreator(userId),
-          getPlansByCreator(userId)
+          getPlansByCreator(userId),
         ])
 
         // Traiter le statut d'abonnement
