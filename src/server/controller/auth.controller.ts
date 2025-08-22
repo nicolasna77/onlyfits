@@ -1,4 +1,4 @@
-import { signIn, signUp } from "@/server/dto/services/auth.service"
+import { signIn, signUp } from "@/server/services/auth.service"
 import type { SignInType, SignUpType } from "@/types/controllers/user"
 
 const signInController: SignInType = async (email, password) => {
