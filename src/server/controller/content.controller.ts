@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { getUserIdFromSession } from "@/lib/getAuthApiHelper"
-import * as ContentService from "@/services/content.service"
+import * as ContentService from "@/server/services/content.service"
 import type {
   AddContentType,
   AddLikesType,

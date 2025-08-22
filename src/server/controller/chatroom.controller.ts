@@ -1,7 +1,10 @@
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { checkId } from "@/lib/getAuthApiHelper"
-import { getChatHistory, updateChatRoom } from "@/services/chatroom.service"
+import {
+  getChatHistory,
+  updateChatRoom,
+} from "@/server/services/chatroom.service"
 import type {
   GetChatHistoryType,
   UpdateChatRoomType,

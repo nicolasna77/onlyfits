@@ -16,6 +16,7 @@ const getUserIdFromSession = async () => {
 
   return session!.user.id
 }
+// Todo: delete (migrate to /server/helpers/check)
 const checkId = (userId: string) =>
   errorHandling(
     "badRequest.userID",
@@ -28,6 +29,7 @@ const checkId = (userId: string) =>
     },
     HTTP_STATUS.BAD_REQUEST,
   )
+// Todo: delete (migrate to /server/helpers/check)
 const checkBanned = (userId: string) =>
   errorHandling(
     "badRequest.userBanned",

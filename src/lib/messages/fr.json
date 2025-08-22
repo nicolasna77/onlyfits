@@ -87,6 +87,14 @@
     "noMessages": "Aucun message pour le moment",
     "messagePlaceholder": "Tapez votre message..."
   },
+  "success": {
+    "deleted": {
+      "user": "Utilisateur supprimé avec succès"
+    },
+    "updated": {
+      "user": "Utilisateur mis à jour avec succès"
+    }
+  },
   "errors": {
     "unauthorized": {
       "session": "Session invalide",

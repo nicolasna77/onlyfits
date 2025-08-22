@@ -1,20 +1,20 @@
+import AsideWrapper from "@/components/AsideWrapper"
 import ContentCard from "@/components/ContentCard"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
 import PlansManager from "@/components/plan/PlansManager"
 import SuggestionCreator from "@/components/SuggestionCreator"
-import UserInfo from "@/components/UserInfo"
 import { Separator } from "@/components/ui/separator"
-import * as ContentController from "@/controller/content.controller"
+import UserInfo from "@/components/UserInfo"
 import { auth } from "@/lib/auth"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import { type Contents } from "@/models/Content"
 import User, { type Users } from "@/models/User"
+import * as ContentController from "@/server/controller/content.controller"
 import type { Lang } from "@/types/i18n"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
-import AsideWrapper from "@/components/AsideWrapper"
 
 type UserProfilePageProps = {
   params: Promise<{ id: string; locale: Lang }>

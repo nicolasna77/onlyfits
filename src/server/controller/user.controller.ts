@@ -1,78 +1,28 @@
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { returnError } from "@/lib/errorHandling"
 import { checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
+import type { UserDto } from "@/server/dto/UserDto"
 import {
   deleteUserById,
   findUserById,
   getDatabaseStats,
   getTopUsers,
   getUsers,
-  signIn,
-  signUp,
   updateProfile,
   updateUserById,
-} from "@/services/users.service"
+} from "@/server/services/users.service"
 import type {
   DeleteUserByIdType,
   FindUserByIdType,
   GetDatabaseStatsType,
   GetTopUsersType,
   GetUsersType,
-  SignInType,
-  SignUpType,
   UpdateProfileType,
   UpdateUserByIdType,
 } from "@/types/controllers/user"
 import mongoose from "mongoose"
+import { getTranslations } from "next-intl/server"
 
-const signInController: SignInType = async (email, password) => {
-  try {
-    if (!email || !password) {
-      throw new Error("Email and password are required")
-    }
-
-    await signIn(email, password)
-
-    return {
-      success: true,
-      message: "Signed in successfully",
-    }
-  } catch (error) {
-    //  Todo: fix so its returnError
-    // return returnError(error)
-
-    const e = error as Error
-
-    return {
-      success: false,
-      message: e.message || "An unknown error has occurred.",
-    }
-  }
-}
-const signUpController: SignUpType = async (email, password, name) => {
-  try {
-    if (!email || !password) {
-      throw new Error("Email and password are required")
-    }
-
-    await signUp(email, password, name)
-
-    return {
-      success: true,
-      message: "Signed in successfully",
-    }
-  } catch (error) {
-    //  Todo: fix so its returnError
-    // return returnError(error)
-
-    const e = error as Error
-
-    return {
-      success: false,
-      message: e.message || "An unknown error has occurred.",
-    }
-  }
-}
 const getTopUsersController: GetTopUsersType = () => {
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
@@ -95,26 +45,35 @@ const getUsersController: GetUsersType = async (
   search: string | null = null,
 ) => {
   try {
-    const res = await getUsers(search)
+    const query: { name?: RegExp } = {}
 
-    
-return res
+    if (search) {
+      query.name = new RegExp(search, "i")
+    }
+
+    const res = await getUsers(query)
+
+    return res
   } catch (error) {
     return returnError(error)
   }
 }
 const deleteUserByIdController: DeleteUserByIdType = async (userId) => {
+  const t = await getTranslations("success")
+
   try {
     await checkId(userId)
     const id = new mongoose.Types.ObjectId(userId)
     const { success } = await deleteUserById(id)
 
-    return { success, message: "User deleted successfully" }
+    return { success, message: t("deleted.user") }
   } catch (error) {
     return returnError(error)
   }
 }
 const updateUserByIdController: UpdateUserByIdType = async (userId, data) => {
+  const t = await getTranslations("success")
+
   try {
     await checkId(userId)
     const id = new mongoose.Types.ObjectId(userId)
@@ -132,23 +91,31 @@ const updateUserByIdController: UpdateUserByIdType = async (userId, data) => {
 
     return {
       success: true,
-      message: "User updated successfully",
+      message: t("user.updated"),
       users: updatedUser,
     }
   } catch (error) {
     return returnError(error)
   }
 }
-// Todo: pas compris la fonction, jvais juste faire le try catch ici. Il faut eventuellement traiter tous les donnes ici
-const updateProfileController: UpdateProfileType = async (formdata) => {
+const updateProfileController: UpdateProfileType = async (formData) => {
+  const t = await getTranslations("success")
+
   try {
     const userId = await getUserIdFromSession()
     const id = new mongoose.Types.ObjectId(userId)
-    const { user } = await updateProfile(formdata, id)
+    const updateData: Partial<UserDto> = {
+      userId: id,
+      name: formData.get("name") as string,
+      bio: formData.get("bio") as string,
+      profileImage: formData.get("profileImage") as File,
+      bannerImage: formData.get("profileImage") as File,
+    }
+    const { user } = await updateProfile(updateData)
 
     return {
       success: true,
-      message: "Profil mis à jour avec succès",
+      message: t("user.updated"),
       user,
     }
   } catch (error) {
@@ -164,8 +131,6 @@ export {
   getDatabaseStatsController as getDatabaseStats,
   getTopUsersController as getTopUsers,
   getUsersController as getUsers,
-  signInController as signIn,
-  signUpController as signUp,
   updateProfileController as updateProfile,
   updateUserByIdController as updateUserById,
 }
