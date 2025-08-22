@@ -381,45 +381,49 @@ export async function isUserSubscribedToCreator(creatorId: string) {
       },
       headers: await headers(),
     })
-    
-    const activeSubscriptions = subscriptions?.filter(
-      (sub) => sub.status === "active" || sub.status === "trialing",
-    ) || []
+
+    const activeSubscriptions =
+      subscriptions?.filter(
+        (sub) => sub.status === "active" || sub.status === "trialing",
+      ) || []
     console.log("📊 Abonnements BetterAuth:", activeSubscriptions.length)
-    console.log("📄 Détails des abonnements BetterAuth:", activeSubscriptions.map(sub => ({
-      referenceId: sub.referenceId,
-      plan: sub.plan,
-      status: sub.status,
-      metadata: sub.metadata
-    })))
+    console.log(
+      "📄 Détails des abonnements BetterAuth:",
+      activeSubscriptions.map((sub) => ({
+        referenceId: sub.referenceId,
+        plan: sub.plan,
+        status: sub.status,
+        metadata: sub.metadata,
+      })),
+    )
 
     // Si pas d'abonnements BetterAuth, vérifier directement dans Stripe
     if (activeSubscriptions.length === 0) {
       console.log("🔄 Vérification directe dans Stripe...")
-      
+
       await dbConnect()
       const user = await User.findOne({ _id: userId })
-      
+
       if (user?.stripeCustomerId) {
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
           apiVersion: "2025-06-30.basil",
         })
-        
+
         const stripeSubscriptions = await stripe.subscriptions.list({
           customer: user.stripeCustomerId,
-          status: 'active',
+          status: "active",
         })
-        
+
         console.log("📊 Abonnements Stripe:", stripeSubscriptions.data.length)
-        
+
         if (stripeSubscriptions.data.length > 0) {
           const stripeSubscription = stripeSubscriptions.data[0]
           console.log("✅ Abonnement Stripe trouvé!", {
             id: stripeSubscription.id,
             status: stripeSubscription.status,
-            metadata: stripeSubscription.metadata
+            metadata: stripeSubscription.metadata,
           })
-          
+
           // Récupérer le plan du créateur pour faire le lien
           const { getPlansByCreator } = await import("@/services/Plan")
           const creatorPlansResult = await getPlansByCreator(creatorId)
@@ -433,9 +437,10 @@ export async function isUserSubscribedToCreator(creatorId: string) {
 
           // Vérifier si l'abonnement correspond au créateur
           // Si les metadata sont vides, on assume que c'est pour ce créateur (temporaire)
-          const isForThisCreator = stripeSubscription.metadata?.creatorId === creatorId || 
-                                  Object.keys(stripeSubscription.metadata || {}).length === 0
-          
+          const isForThisCreator =
+            stripeSubscription.metadata?.creatorId === creatorId ||
+            Object.keys(stripeSubscription.metadata || {}).length === 0
+
           if (isForThisCreator && creatorPlan) {
             console.log("✅ Abonnement validé pour le créateur")
             return {
@@ -466,10 +471,11 @@ export async function isUserSubscribedToCreator(creatorId: string) {
 
     if (creatorPlan && activeSubscriptions.length > 0) {
       // Chercher un abonnement qui correspond au plan du créateur
-      const matchingSubscription = activeSubscriptions.find(sub => 
-        sub.plan === creatorPlan.name || 
-        sub.metadata?.creatorId === creatorId ||
-        sub.metadata?.planId === String(creatorPlan._id)
+      const matchingSubscription = activeSubscriptions.find(
+        (sub) =>
+          sub.plan === creatorPlan.name ||
+          sub.metadata?.creatorId === creatorId ||
+          sub.metadata?.planId === String(creatorPlan._id),
       )
 
       if (matchingSubscription) {
@@ -509,23 +515,119 @@ export async function isUserSubscribedToCreator(creatorId: string) {
   }
 }
 
+export async function unsubscribeFromCreator(subscriptionId: string) {
+  try {
+    console.log("🚫 Démarrage du désabonnement:", subscriptionId)
+
+    const userId = await getUserIdFromSession()
+
+    // D'abord, essayer d'annuler via BetterAuth
+    try {
+      console.log("🔄 Tentative d'annulation via BetterAuth...")
+
+      const cancelResult = await auth.api.cancelSubscription({
+        body: {
+          subscriptionId: subscriptionId,
+        },
+        headers: await headers(),
+      })
+
+      if (cancelResult.data) {
+        console.log("✅ Abonnement annulé via BetterAuth:", cancelResult.data)
+        return {
+          success: true,
+          subscription: cancelResult.data,
+          message: "Abonnement annulé avec succès",
+        }
+      }
+    } catch (betterAuthError) {
+      console.log(
+        "⚠️ BetterAuth annulation échouée, tentative Stripe directe:",
+        betterAuthError,
+      )
+    }
+
+    // Si BetterAuth échoue, annuler directement dans Stripe
+    console.log("🔄 Annulation directe dans Stripe...")
+
+    await dbConnect()
+    const user = await User.findOne({ _id: userId })
+
+    if (!user?.stripeCustomerId) {
+      console.log("❌ Customer Stripe non trouvé pour l'utilisateur:", userId)
+      return {
+        error: {
+          message: "Informations de facturation introuvables",
+          code: HTTP_STATUS.NOT_FOUND,
+        },
+      }
+    }
+
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+      apiVersion: "2025-06-30.basil",
+    })
+
+    try {
+      console.log("🔄 Annulation de l'abonnement Stripe:", subscriptionId)
+
+      // Annuler l'abonnement dans Stripe
+      const canceledSubscription =
+        await stripe.subscriptions.cancel(subscriptionId)
+
+      console.log("✅ Abonnement annulé avec succès:", {
+        id: canceledSubscription.id,
+        status: canceledSubscription.status,
+        canceled_at: canceledSubscription.canceled_at,
+      })
+
+      return {
+        success: true,
+        subscription: {
+          id: canceledSubscription.id,
+          status: canceledSubscription.status,
+          canceled_at: canceledSubscription.canceled_at,
+        },
+        message: "Abonnement annulé avec succès",
+      }
+    } catch (stripeError) {
+      console.error("❌ Erreur lors de l'annulation Stripe:", stripeError)
+      return {
+        error: {
+          message: "Erreur lors de l'annulation de l'abonnement",
+          code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        },
+      }
+    }
+  } catch (error) {
+    console.error("❌ Erreur lors du désabonnement:", error)
+    return {
+      error: {
+        message: "Erreur lors du désabonnement",
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      },
+    }
+  }
+}
+
 export async function subscribeToCreator(creatorId: string, planName: string) {
   try {
     console.log("🚀 Démarrage de l'abonnement:", { creatorId, planName })
 
     const userId = await getUserIdFromSession()
-    
-    // Vérifier si l'utilisateur est déjà abonné via BetterAuth
-    const { data: existingSubscriptions } = await auth.api.listActiveSubscriptions({
-      query: {
-        referenceId: userId,
-      },
-      headers: await headers(),
-    })
 
-    const activeSubscriptions = existingSubscriptions?.filter(
-      (sub) => sub.status === "active" || sub.status === "trialing",
-    ) || []
+    // Vérifier si l'utilisateur est déjà abonné via BetterAuth
+    const { data: existingSubscriptions } =
+      await auth.api.listActiveSubscriptions({
+        query: {
+          referenceId: userId,
+        },
+        headers: await headers(),
+      })
+
+    const activeSubscriptions =
+      existingSubscriptions?.filter(
+        (sub) => sub.status === "active" || sub.status === "trialing",
+      ) || []
 
     // Récupérer le plan du créateur pour vérifier
     const { getPlansByCreator } = await import("@/services/Plan")
@@ -547,10 +649,11 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
     const [plan] = plansResult.plans
 
     // Vérifier si déjà abonné à ce créateur
-    const existingSubscription = activeSubscriptions.find(sub => 
-      sub.plan === plan.name || 
-      sub.metadata?.creatorId === creatorId ||
-      sub.metadata?.planId === String(plan._id)
+    const existingSubscription = activeSubscriptions.find(
+      (sub) =>
+        sub.plan === plan.name ||
+        sub.metadata?.creatorId === creatorId ||
+        sub.metadata?.planId === String(plan._id),
     )
 
     if (existingSubscription) {
@@ -568,11 +671,11 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
 
     try {
       console.log("🔄 Recherche de l'utilisateur:", userId)
-      
+
       // Récupérer l'utilisateur actuel via BetterAuth
       await dbConnect()
       let user = await User.findOne({ _id: userId })
-      
+
       if (!user) {
         console.log("❌ Utilisateur non trouvé:", userId)
         return {
@@ -583,7 +686,11 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
         }
       }
 
-      console.log("👤 Utilisateur trouvé:", { id: user.id, email: user.email, stripeCustomerId: user.stripeCustomerId })
+      console.log("👤 Utilisateur trouvé:", {
+        id: user.id,
+        email: user.email,
+        stripeCustomerId: user.stripeCustomerId,
+      })
 
       let customerId = user.stripeCustomerId
 
@@ -599,7 +706,7 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
         })
         customerId = customer.id
         console.log("✅ Customer créé:", customerId)
-        
+
         // Sauvegarder le customer ID
         user.stripeCustomerId = customerId
         await user.save()
@@ -609,19 +716,22 @@ export async function subscribeToCreator(creatorId: string, planName: string) {
       }
 
       console.log("🔄 Création de la session Stripe...")
-      console.log("📊 Plan sélectionné:", { name: plan.name, priceId: plan.priceId })
+      console.log("📊 Plan sélectionné:", {
+        name: plan.name,
+        priceId: plan.priceId,
+      })
 
       // Créer la session de checkout Stripe
       const session = await stripe.checkout.sessions.create({
         customer: customerId,
-        payment_method_types: ['card'],
+        payment_method_types: ["card"],
         line_items: [
           {
             price: plan.priceId,
             quantity: 1,
           },
         ],
-        mode: 'subscription',
+        mode: "subscription",
         metadata: {
           creatorId,
           planName: plan.name,

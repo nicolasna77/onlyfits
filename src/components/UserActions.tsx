@@ -1,8 +1,8 @@
 "use client"
 
-import ClientSubscriptionStatus from "@/components/ClientSubscriptionStatus"
 import FollowButton from "@/components/FollowButton"
 import Subscription from "@/components/subscription/Subscription"
+import Unsubscription from "@/components/subscription/Unsubscription"
 import { Button } from "@/components/ui/button"
 import { useUserSubscription } from "@/hooks/useUserSubscription"
 import { MessageSquareTextIcon } from "lucide-react"
@@ -41,8 +41,12 @@ export default function UserActions({
       </Button>
       {sessionUserId && (
         <>
-          {!loading && subscriptionStatus.isSubscribed && (
-            <ClientSubscriptionStatus isSubscribed={true} />
+          {!loading && subscriptionStatus.isSubscribed && subscriptionStatus.subscription && (
+            <Unsubscription
+              subscriptionId={subscriptionStatus.subscription._id}
+              creatorName={user.name}
+              onSuccess={refresh}
+            />
           )}
           {!loading && !subscriptionStatus.isSubscribed && creatorPlan && (
             <Subscription
