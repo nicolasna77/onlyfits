@@ -12,11 +12,7 @@ import { castId, checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { ADMIN } from "@/lib/permissions"
 import User, { type Users } from "@/models/User"
 import { checkIsBanned } from "@/server/helpers/check"
-import type {
-  ApiResponseType,
-  BanUserByIdType,
-  UpdateUserByIdType,
-} from "@/types/api"
+import type { ApiResponseType, BanUserByIdType } from "@/types/api"
 import { headers } from "next/headers"
 
 export const signIn = async (email: string, password: string) => {
@@ -263,53 +259,53 @@ export const findUserById = async (userId: string) => {
 //   }
 // }
 
-export const updateUserById: UpdateUserByIdType = async (id, data) => {
-  try {
-    await getAccessHelper({
-      translation: "unauthorized.admin",
-      role: "ADMIN",
-      permissions: { user: ADMIN.statements.user },
-    })
+// export const updateUserById: UpdateUserByIdType = async (id, data) => {
+//   try {
+//     await getAccessHelper({
+//       translation: "unauthorized.admin",
+//       role: "ADMIN",
+//       permissions: { user: ADMIN.statements.user },
+//     })
 
-    if (!id) {
-      return {
-        error: {
-          message: "User ID is required",
-          code: HTTP_STATUS.BAD_REQUEST,
-        },
-      }
-    }
+//     if (!id) {
+//       return {
+//         error: {
+//           message: "User ID is required",
+//           code: HTTP_STATUS.BAD_REQUEST,
+//         },
+//       }
+//     }
 
-    await checkId(id.toString())
-    await checkIsBanned(id.toString())
+//     await checkId(id.toString())
+//     await checkIsBanned(id.toString())
 
-    const res = await errorHandling(
-      "badRequest.userID",
-      async () => {
-        const users: Users[] | null = await User.findByIdAndUpdate(id, data, {
-          new: true,
-          runValidators: true,
-        })
+//     const res = await errorHandling(
+//       "badRequest.userID",
+//       async () => {
+//         const users: Users[] | null = await User.findByIdAndUpdate(id, data, {
+//           new: true,
+//           runValidators: true,
+//         })
 
-        if (!users) {
-          throw new Error("User not found")
-        }
+//         if (!users) {
+//           throw new Error("User not found")
+//         }
 
-        const stringifyUsers = JSON.stringify(users)
+//         const stringifyUsers = JSON.stringify(users)
 
-        return {
-          success: true,
-          message: "User updated successfully",
-        }
-      },
-      HTTP_STATUS.BAD_REQUEST,
-    )
+//         return {
+//           success: true,
+//           message: "User updated successfully",
+//         }
+//       },
+//       HTTP_STATUS.BAD_REQUEST,
+//     )
 
-    return res
-  } catch (error) {
-    return returnError(error)
-  }
-}
+//     return res
+//   } catch (error) {
+//     return returnError(error)
+//   }
+// }
 
 export const updateProfile = async (
   formData: FormData,

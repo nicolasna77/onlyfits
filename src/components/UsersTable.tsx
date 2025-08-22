@@ -10,10 +10,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import UserAdminDialog from "@/components/UserAdminDialog"
 import type { Users } from "@/models/User"
-import { banUserById, updateUserById } from "@/services/Users"
+import { updateUserById } from "@/server/controller/user.controller"
+import { banUserById } from "@/services/Users"
 import { IconDotsVertical } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
-import React, { type FC } from "react"
+import { type FC } from "react"
 import { z } from "zod"
 
 const roleOption = ["USER", "ADMIN"] as const
@@ -151,7 +152,7 @@ const UsersTable: FC<Props> = ({ data }) => {
               user={user.row.original as Users}
               label="Edit"
               formSubmit={(formValues) =>
-                updateUserById(user.row.original._id, formValues)
+                updateUserById(user.row.original._id.toString(), formValues)
               }
             />
             <DropdownMenuSeparator />
