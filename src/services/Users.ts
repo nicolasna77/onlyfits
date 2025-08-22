@@ -17,7 +17,12 @@ import {
 import { ADMIN } from "@/lib/permissions"
 import { Content } from "@/models/Content"
 import User, { type Users } from "@/models/User"
-import type { UpdateUserByIdType } from "@/types/api"
+import type {
+  ApiResponseType,
+  BanUserByIdType,
+  UpdateUserByIdType,
+} from "@/types/api"
+import { headers } from "next/headers"
 
 export const signIn = async (email: string, password: string) => {
   try {
@@ -221,47 +226,47 @@ export const getUsers = async (
   return { users: JSON.stringify(users) }
 }
 
-export const deleteUserById = async (
-  userId: string,
-): Promise<
-  | { success: boolean; message: string }
-  | {
-      error: {
-        message: string
-        code: HttpStatusCode
-      }
-    }
-> => {
-  try {
-    await getAccessHelper({
-      translation: "unauthorized.admin",
-      role: "ADMIN",
-      permissions: { user: ADMIN.statements.user },
-    })
-    await checkId(userId)
-    await checkBanned(userId)
+// export const deleteUserById = async (
+//   userId: string,
+// ): Promise<
+//   | { success: boolean; message: string }
+//   | {
+//       error: {
+//         message: string
+//         code: HttpStatusCode
+//       }
+//     }
+// > => {
+//   try {
+//     await getAccessHelper({
+//       translation: "unauthorized.admin",
+//       role: "ADMIN",
+//       permissions: { user: ADMIN.statements.user },
+//     })
+//     await checkId(userId)
+//     await checkBanned(userId)
 
-    const res = await errorHandling(
-      "badRequest.userID",
-      async () => {
-        await auth.api.banUser({
-          body: {
-            userId, // Required
-            banReason: "Spamming",
-            banExpiresIn: 60 * 60 * 24 * 7,
-          },
-        })
+//     const res = await errorHandling(
+//       "badRequest.userID",
+//       async () => {
+//         await auth.api.banUser({
+//           body: {
+//             userId: userId, // required
+//             banReason: "Spamming",
+//             banExpiresIn: 60 * 60 * 24 * 7,
+//           },
+//         })
 
-        return { success: true, message: "User deleted successfully" }
-      },
-      HTTP_STATUS.BAD_REQUEST,
-    )
+//         return { success: true, message: "User deleted successfully" }
+//       },
+//       HTTP_STATUS.BAD_REQUEST,
+//     )
 
-    return res
-  } catch (error) {
-    return returnError(error)
-  }
-}
+//     return res
+//   } catch (error) {
+//     return returnError(error)
+//   }
+// }
 
 export const updateUserById: UpdateUserByIdType = async (id, data) => {
   try {
@@ -280,18 +285,12 @@ export const updateUserById: UpdateUserByIdType = async (id, data) => {
       }
     }
 
-    console.log("Updating user:", id, data)
-
     await checkId(id.toString())
     await checkBanned(id.toString())
-
-    console.log("Updating user:", id, data)
 
     const res = await errorHandling(
       "badRequest.userID",
       async () => {
-        console.log("Updating user:", id, data)
-
         const users: Users[] | null = await User.findByIdAndUpdate(id, data, {
           new: true,
           runValidators: true,
@@ -306,7 +305,6 @@ export const updateUserById: UpdateUserByIdType = async (id, data) => {
         return {
           success: true,
           message: "User updated successfully",
-          users: stringifyUsers,
         }
       },
       HTTP_STATUS.BAD_REQUEST,
@@ -314,8 +312,6 @@ export const updateUserById: UpdateUserByIdType = async (id, data) => {
 
     return res
   } catch (error) {
-    console.error("Error in updateUserById:", error)
-
     return returnError(error)
   }
 }
@@ -398,3 +394,84 @@ export const updateProfile = async (
     return returnError(error)
   }
 }
+
+enum DateEnum {
+  "oneDay" = 60 * 60 * 24,
+  "threeDay" = DateEnum.oneDay * 3,
+  "week" = DateEnum.oneDay * 7,
+  "month" = DateEnum.threeDay * 10,
+  "year" = DateEnum.oneDay * 365,
+  "forever" = -1,
+}
+
+export const banUserById: BanUserByIdType = async (
+  userId,
+  data,
+): ApiResponseType => {
+  try {
+    await getAccessHelper({
+      translation: "unauthorized.admin",
+      role: "ADMIN",
+      permissions: { user: ADMIN.statements.user },
+    })
+    await checkId(userId.toString())
+    await checkBanned(userId.toString())
+
+    await errorHandling(
+      "badRequest.userID",
+      async () => {
+        await auth.api.banUser({
+          body: {
+            userId: userId,
+            banReason: "Spamming",
+            banExpiresIn: DateEnum[data.duration],
+          },
+          headers: await headers(),
+        })
+
+        return { success: true, message: "User deleted successfully" }
+      },
+      HTTP_STATUS.BAD_REQUEST,
+    )
+
+    return { success: true, message: "User deleted successfully" }
+  } catch (error) {
+    return returnError(error)
+  }
+}
+
+// export const banUser = async (
+//   userId: mongoose.Types.ObjectId,
+//   data: "oneDay" | "threeDay" | "week" | "month" | "year" | "forever",
+// ) => {
+//   try {
+//     await getAccessHelper({
+//       translation: "unauthorized.admin",
+//       role: "ADMIN",
+//       permissions: { user: ADMIN.statements.user },
+//     })
+
+//     const res = await errorHandling(
+//       "badRequest.userID",
+//       async () => {
+//         await auth.api.banUser({
+//           body: {
+//             userId: userId,
+//             banReason: "Spamming",
+//             banExpiresIn: DateEnum[data],
+//           },
+//           headers: await headers(),
+//         })
+
+//         return {
+//           success: true,
+//           message: "Profil mis à jour avec succès",
+//           user: user.toObject(),
+//         }
+//       },
+//       HTTP_STATUS.BAD_REQUEST,
+//     )
+//   } catch (error) {
+//     return returnError(error)
+//   }
+// }

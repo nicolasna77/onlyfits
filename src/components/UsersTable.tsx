@@ -10,17 +10,37 @@ import {
 } from "@/components/ui/dropdown-menu"
 import UserAdminDialog from "@/components/UserAdminDialog"
 import type { Users } from "@/models/User"
-import { updateUserById } from "@/services/Users"
+import { banUserById, updateUserById } from "@/services/Users"
 import { IconDotsVertical } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import React, { type FC } from "react"
 import { z } from "zod"
 
+const roleOption = ["USER", "ADMIN"] as const
+
+const banOption = [
+  "oneDay",
+  "threeDay",
+  "week",
+  "month",
+  "year",
+  "forever",
+] as const
+
 const formEditFieldList = [
   { name: "name", type: "text", label: "Name" },
   { name: "email", type: "email", label: "Email" },
-  { name: "role", type: "select", options: ["USER", "ADMIN"] },
+  { name: "role", type: "select", options: roleOption },
 ]
+
+const formBanFieldList = [
+  {
+    name: "duration",
+    type: "select",
+    options: banOption,
+  },
+]
+
 const formEditSchema = z.object({
   email: z.string().email("Email invalide").optional(),
   name: z
@@ -28,7 +48,11 @@ const formEditSchema = z.object({
     .min(1, "Le nom est requis")
     .max(50, "Le nom est trop long")
     .optional(),
-  role: z.enum(["USER", "ADMIN"]).optional(),
+  role: z.enum(roleOption).optional(),
+})
+
+const formBanSchema = z.object({
+  ban: z.enum(banOption).optional(),
 })
 
 type Props = {
@@ -131,14 +155,22 @@ const UsersTable: FC<Props> = ({ data }) => {
               }
             />
             <DropdownMenuSeparator />
+            <UserAdminDialog
+              user={user.row.original as Users}
+              variant="destructive"
+              label="Ban"
+              formFieldList={formBanFieldList}
+              formSchema={formBanSchema}
+              formSubmit={(formValues) =>
+                banUserById(user.row.original._id, formValues)
+              }
+            />
           </DropdownMenuContent>
         </DropdownMenu>
       ),
     },
   ]
-
-  
-return <DataTable data={data} columns={columns} />
+  return <DataTable data={data} columns={columns} />
 }
 
 export default UsersTable

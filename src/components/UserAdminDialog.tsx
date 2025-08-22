@@ -22,12 +22,12 @@ type Props = {
     | {
         name: string
         type: string
-        options: string[]
+        options: readonly string[]
         label?: undefined
       }
   )[]
   formSchema: z.ZodObject<z.ZodRawShape, z.UnknownKeysParam, z.ZodTypeAny>
-  formSubmit: (formValues: { [x: string]: unknown }) => ApiResponseType
+  formSubmit: (formValues: T) => ApiResponseType
 }
 
 export default function UserAdminDialog({
@@ -39,6 +39,7 @@ export default function UserAdminDialog({
   formSubmit,
 }: Props) {
   const [open, setOpen] = useState(false)
+
   const handleClose = () => {
     setOpen(false)
   }
