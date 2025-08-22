@@ -1,5 +1,4 @@
 import AvatarUser from "@/components/AvatarUser"
-import AsideWrapper from "@/components/AsideWrapper"
 import ClientSubscriptionStatus from "@/components/ClientSubscriptionStatus"
 import ContentCard from "@/components/ContentCard"
 import EditProfile from "@/components/EditProfile"
@@ -273,11 +272,11 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       </div>
 
       <div className="container mx-auto  px-4 flex gap-8">
-        <AsideWrapper position="left">
+        <aside className="hidden lg:block space-y-4 w-1/4 sticky top-20 mb-4 self-start">
           {session?.user?.id === user.id && (
             <SubscriptionPlansManager userId={user.id} isOwnProfile={true} />
           )}
-        </AsideWrapper>
+        </aside>
 
         <main className="w-full lg:w-2/3 pb-16 lg:pb-0">
           {session?.user?.id === user.id && (
@@ -331,9 +330,11 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
           </div>
         </main>
 
-        <AsideWrapper position="right">
-          <SuggestionCreator />
-        </AsideWrapper>
+        <aside className="hidden lg:block w-1/4 sticky top-20 self-start">
+          <div className="space-y-6">
+            <SuggestionCreator />
+          </div>
+        </aside>
       </div>
     </div>
   )
