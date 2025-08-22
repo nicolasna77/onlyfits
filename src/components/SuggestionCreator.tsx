@@ -1,8 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import * as UserController from "@/controller/user.controller"
 import { auth } from "@/lib/auth"
-import { getFollowersCount, isFollowing } from "@/services/Follow"
 import type { Users } from "@/models/User"
+import * as UserController from "@/server/controller/user.controller"
+import { getFollowersCount, isFollowing } from "@/services/Follow"
 
 import { headers } from "next/headers"
 import SuggestionCreatorItem from "./SuggestionCreatorItem"
