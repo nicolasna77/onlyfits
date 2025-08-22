@@ -8,7 +8,7 @@ import {
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
-import { castId, checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
+import { checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { ADMIN } from "@/lib/permissions"
 import User, { type Users } from "@/models/User"
 import { checkIsBanned } from "@/server/helpers/check"
@@ -168,24 +168,24 @@ export const signUp = async (email: string, password: string, name: string) => {
 //   }
 // }
 
-export const findUserById = async (userId: string) => {
-  try {
-    await checkId(userId)
-    const id = await castId(userId)
+// export const findUserById = async (userId: string) => {
+//   try {
+//     await checkId(userId)
+//     const id = await castId(userId)
 
-    return await errorHandling(
-      "badRequest.userID",
-      async () => {
-        const user = await User.findById(id)
+//     return await errorHandling(
+//       "badRequest.userID",
+//       async () => {
+//         const user = await User.findById(id)
 
-        return user
-      },
-      HTTP_STATUS.BAD_REQUEST,
-    )
-  } catch (error) {
-    return returnError(error)
-  }
-}
+//         return user
+//       },
+//       HTTP_STATUS.BAD_REQUEST,
+//     )
+//   } catch (error) {
+//     return returnError(error)
+//   }
+// }
 
 // export const getUsers = async (
 //   search: string | null = null,
