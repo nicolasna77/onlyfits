@@ -87,6 +87,14 @@
     "noMessages": "No messages yet",
     "messagePlaceholder": "Type your message..."
   },
+  "success": {
+    "deleted": {
+      "user": "User deleted successfully"
+    },
+    "updated": {
+      "user": "User updated successfully"
+    }
+  },
   "errors": {
     "unauthorized": {
       "session": "Invalid session",

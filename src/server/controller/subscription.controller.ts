@@ -14,7 +14,7 @@ import {
   subscribeToCreator,
   updateSubscription,
   upgradeSubscription,
-} from "@/services/subscription.service"
+} from "@/server/services/subscription.service"
 import type {
   CancelSubscriptionType,
   CancelUserSubscriptionType,
@@ -92,11 +92,11 @@ const createSubscriptionController: CreateSubscriptionType = async (
     return returnError(error)
   }
 }
-const cancelSubscriptionController: CancelSubscriptionType = ({
+const cancelSubscriptionController: CancelSubscriptionType = async ({
   subscriptionId,
 }) => {
   try {
-    const savedSubscription = cancelSubscription(subscriptionId)
+    const savedSubscription = await cancelSubscription(subscriptionId)
 
     return {
       success: true,

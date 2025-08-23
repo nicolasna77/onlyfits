@@ -14,7 +14,7 @@ import { banUserById, updateUserById } from "@/services/Users"
 import type { BanType, UpdateType } from "@/types/user"
 import { IconDotsVertical } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
-import React, { type FC } from "react"
+import { type FC } from "react"
 import { z } from "zod"
 
 const roleOption = ["USER", "ADMIN"] as const

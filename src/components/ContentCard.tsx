@@ -44,7 +44,7 @@ import {
 import AvatarUser from "./AvatarUser"
 import CommentFrom from "./forms/CommentFrom"
 
-import * as ContentController from "@/controller/content.controller"
+import * as ContentController from "@/server/controller/content.controller"
 
 type CommentData = {
   _id: string
@@ -106,15 +106,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
     () => content.creator.name === undefined,
     [content.creator.name],
   )
-
-  // Debug pour voir la structure des données
-  console.log("Debug ContentCard:", {
-    userId: userSession?.id,
-    creator: content.creator,
-    creatorId: content.creator._id,
-    isAuthor,
-  })
-
   const filteredComments = content.commentsSubset.filter((comment) => {
     const commentId =
       typeof comment._id === "string" ? comment._id : comment._id.toString()

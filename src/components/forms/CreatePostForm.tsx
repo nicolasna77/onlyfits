@@ -9,8 +9,8 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form"
-import * as ContentController from "@/controller/content.controller"
 import type { Session } from "@/lib/auth"
+import * as ContentController from "@/server/controller/content.controller"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"

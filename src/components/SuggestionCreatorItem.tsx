@@ -1,5 +1,4 @@
 import type { Users } from "@/models/User"
-import type { Key } from "react"
 import AvatarUser from "./AvatarUser"
 import FollowButton from "./FollowButton"
 import { FileText, Heart } from "lucide-react"
@@ -7,7 +6,6 @@ import Link from "next/link"
 
 const SuggestionCreatorItem = ({
   user,
-  key,
 }: {
   user: Users & {
     totalPostsCount: number
@@ -15,9 +13,8 @@ const SuggestionCreatorItem = ({
     isOwnProfile: boolean
     initialIsFollowing: boolean
   }
-  key: Key
 }) => (
-  <li key={key} className="flex items-center justify-between">
+  <li className="flex items-center justify-between">
     <div className="flex items-center space-x-3">
       <div className="relative">
         <AvatarUser user={user} />

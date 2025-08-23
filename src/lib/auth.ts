@@ -78,24 +78,38 @@ export const auth = betterAuth({
       createCustomerOnSignUp: true,
       subscription: {
         enabled: true,
+        stripeProductName: "OnlyFits Subscription",
         plans: async () => {
-          const plans = await client.connection.db
-            ?.collection("plans")
-            .find({ isActive: true })
-            .toArray()
+          try {
+            const plans = await client.connection.db
+              ?.collection("plans")
+              .find({ isActive: true })
+              .toArray()
 
-          if (!plans) {
+            if (!plans || plans.length === 0) {
+              console.log("⚠️ Aucun plan trouvé dans la base de données")
+
+              return []
+            }
+
+            console.log(
+              `📊 ${plans.length} plans trouvés:`,
+              plans.map((p) => ({ name: p.name, priceId: p.priceId })),
+            )
+
+            return plans.map((plan) => ({
+              name: plan.name,
+              priceId: plan.priceId,
+              lookupKey: plan.lookupKey,
+              limits: plan.limits || {},
+              freeTrial: plan.freeTrial,
+              metadata: plan.metadata,
+            }))
+          } catch (error) {
+            console.error("❌ Erreur lors du chargement des plans:", error)
+
             return []
           }
-
-          return plans.map((plan) => ({
-            name: plan.name,
-            priceId: plan.priceId,
-            lookupKey: plan.lookupKey,
-            limits: plan.limits || {},
-            freeTrial: plan.freeTrial,
-            metadata: plan.metadata,
-          }))
         },
       },
     }),

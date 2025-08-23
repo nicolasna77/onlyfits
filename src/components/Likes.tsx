@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import * as ContentController from "@/controller/content.controller"
+import * as ContentController from "@/server/controller/content.controller"
 import { Heart } from "lucide-react"
 import { useRouter } from "next/navigation"
 import React, { useState, useTransition } from "react"
