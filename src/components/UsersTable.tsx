@@ -11,13 +11,13 @@ import {
 import UserAdminDialog from "@/components/UserAdminDialog"
 import type { Users } from "@/models/User"
 import { banUserById, updateUserById } from "@/services/Users"
+import type { BanType, UpdateType } from "@/types/user"
 import { IconDotsVertical } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import React, { type FC } from "react"
 import { z } from "zod"
 
 const roleOption = ["USER", "ADMIN"] as const
-
 const banOption = [
   "oneDay",
   "threeDay",
@@ -26,13 +26,11 @@ const banOption = [
   "year",
   "forever",
 ] as const
-
 const formEditFieldList = [
   { name: "name", type: "text", label: "Name" },
   { name: "email", type: "email", label: "Email" },
   { name: "role", type: "select", options: roleOption },
 ]
-
 const formBanFieldList = [
   {
     name: "duration",
@@ -40,7 +38,6 @@ const formBanFieldList = [
     options: banOption,
   },
 ]
-
 const formEditSchema = z.object({
   email: z.string().email("Email invalide").optional(),
   name: z
@@ -50,7 +47,6 @@ const formEditSchema = z.object({
     .optional(),
   role: z.enum(roleOption).optional(),
 })
-
 const formBanSchema = z.object({
   ban: z.enum(banOption).optional(),
 })
@@ -59,6 +55,7 @@ type Props = {
   data: Users[]
 }
 
+// eslint-disable-next-line max-lines-per-function
 const UsersTable: FC<Props> = ({ data }) => {
   const columns: ColumnDef<z.infer<typeof schema>>[] = [
     {
@@ -151,7 +148,7 @@ const UsersTable: FC<Props> = ({ data }) => {
               user={user.row.original as Users}
               label="Edit"
               formSubmit={(formValues) =>
-                updateUserById(user.row.original._id, formValues)
+                updateUserById(user.row.original._id, formValues as UpdateType)
               }
             />
             <DropdownMenuSeparator />
@@ -162,7 +159,7 @@ const UsersTable: FC<Props> = ({ data }) => {
               formFieldList={formBanFieldList}
               formSchema={formBanSchema}
               formSubmit={(formValues) =>
-                banUserById(user.row.original._id, formValues)
+                banUserById(user.row.original._id, formValues as BanType)
               }
             />
           </DropdownMenuContent>
@@ -170,6 +167,7 @@ const UsersTable: FC<Props> = ({ data }) => {
       ),
     },
   ]
+
   return <DataTable data={data} columns={columns} />
 }
 

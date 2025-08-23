@@ -7,6 +7,7 @@ import type { Users } from "@/models/User"
 import UserForm from "@/components/forms/UserForm"
 import type { z } from "zod"
 import type { ApiResponseType } from "@/types/api"
+import type { BanType, UpdateType } from "@/types/user"
 
 type Props = {
   user: Users
@@ -27,7 +28,7 @@ type Props = {
       }
   )[]
   formSchema: z.ZodObject<z.ZodRawShape, z.UnknownKeysParam, z.ZodTypeAny>
-  formSubmit: (formValues: T) => ApiResponseType
+  formSubmit: (formValues: UpdateType | BanType) => ApiResponseType
 }
 
 export default function UserAdminDialog({
@@ -39,7 +40,6 @@ export default function UserAdminDialog({
   formSubmit,
 }: Props) {
   const [open, setOpen] = useState(false)
-
   const handleClose = () => {
     setOpen(false)
   }

@@ -422,56 +422,20 @@ export const banUserById: BanUserByIdType = async (
       async () => {
         await auth.api.banUser({
           body: {
-            userId: userId,
-            banReason: "Spamming",
+            userId,
+            banReason: data.reason,
             banExpiresIn: DateEnum[data.duration],
           },
           headers: await headers(),
         })
 
-        return { success: true, message: "User deleted successfully" }
+        return { success: true, message: "User ban successfully" }
       },
       HTTP_STATUS.BAD_REQUEST,
     )
 
-    return { success: true, message: "User deleted successfully" }
+    return { success: true, message: "User ban successfully" }
   } catch (error) {
     return returnError(error)
   }
 }
-
-// export const banUser = async (
-//   userId: mongoose.Types.ObjectId,
-//   data: "oneDay" | "threeDay" | "week" | "month" | "year" | "forever",
-// ) => {
-//   try {
-//     await getAccessHelper({
-//       translation: "unauthorized.admin",
-//       role: "ADMIN",
-//       permissions: { user: ADMIN.statements.user },
-//     })
-
-//     const res = await errorHandling(
-//       "badRequest.userID",
-//       async () => {
-//         await auth.api.banUser({
-//           body: {
-//             userId: userId,
-//             banReason: "Spamming",
-//             banExpiresIn: DateEnum[data],
-//           },
-//           headers: await headers(),
-//         })
-
-//         return {
-//           success: true,
-//           message: "Profil mis à jour avec succès",
-//           user: user.toObject(),
-//         }
-//       },
-//       HTTP_STATUS.BAD_REQUEST,
-//     )
-//   } catch (error) {
-//     return returnError(error)
-//   }
-// }

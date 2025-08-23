@@ -1,3 +1,6 @@
+/* eslint-disable max-lines-per-function */
+/* eslint-disable capitalized-comments */
+/* eslint-disable max-lines */
 "use client"
 
 import { useState } from "react"
@@ -32,6 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { ApiResponseType } from "@/types/api"
+import type { FormUserType } from "@/types/user"
 
 // const formFieldList = [
 //   { name: "name", type: "text", label: "Name" },
@@ -67,7 +71,7 @@ type Props = {
       }
   )[]
   formSchema: z.ZodObject<z.ZodRawShape, z.UnknownKeysParam, z.ZodTypeAny>
-  formSubmit: (formValues: { [x: string]: unknown }) => ApiResponseType
+  formSubmit: (formValues: FormUserType) => ApiResponseType
 }
 
 export default function UserForm({
@@ -81,7 +85,6 @@ export default function UserForm({
 
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
