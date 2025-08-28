@@ -51,11 +51,16 @@
   },
   "profile": {
     "profile": "Mon profil",
+    "settings": "Paramètres",
     "editProfile": "Modifier le profil",
     "bio": "Bio",
     "followers": "Abonnés",
     "following": "Abonnements",
     "posts": "Publications"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "description": "Gérez vos préférences et paramètres de compte."
   },
   "nav": {
     "home": "Accueil",
@@ -100,8 +105,17 @@
       "session": "Session invalide",
       "admin": "Vous n'avez pas la permission d'effectuer cette action"
     },
+    "not_found": {
+      "user": "Utilisateur introuvable",
+      "creator": "Créateur introuvable",
+      "stripeAccount": "Compte Stripe Connect introuvable",
+      "content": "Contenu introuvable",
+      "subscription": "Subscription introuvable",
+      "plan": "Plan introuvable"
+    },
     "conflict": {
-      "subscription": "Un abonnement actif existe déjà pour cet utilisateur"
+      "subscription": "Un abonnement actif existe déjà pour cet utilisateur",
+      "stripe_account": "Compte Stripe Connect déjà configuré"
     },
     "badRequest": {
       "userID": "L'id de l'utilisateur est requis",
@@ -112,18 +126,21 @@
       "url": "L'URL est requise",
       "type": "Type de contenu invalide",
       "program": "ID de programme invalide",
-      "userBanned": "L'identifiant utilisateur fourni appartient à un utilisateur banni"
-    },
-    "notFound": {
-      "content": "Contenu introuvable",
-      "subscription": "Subscription introuvable",
-      "plan": "Plan introuvable"
+      "userBanned": "L'identifiant utilisateur fourni appartient à un utilisateur banni",
+      "no_stripe_account": "Le créateur n'a pas configuré son compte de paiement",
+      "payouts_disabled": "Les paiements ne sont pas activés pour ce créateur"
     },
     "internal": {
       "update": "Erreur lors de la mise à jour",
       "create": "Erreur lors de la creation",
       "read": "Erreur lors de la lecture",
       "subscription": "Erreur lors de la récupération des abonnement"
+    },
+    "external": {
+      "stripe_retrieve": "Erreur lors de la récupération des données Stripe",
+      "stripe_create": "Erreur lors de la création du compte Stripe",
+      "stripe_update": "Erreur lors de la mise à jour du compte Stripe",
+      "stripe_login": "Erreur lors de la création du lien de connexion Stripe"
     }
   }
 }

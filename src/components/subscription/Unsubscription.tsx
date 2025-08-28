@@ -23,16 +23,19 @@ const Unsubscription = ({
 
     try {
       const { unsubscribeFromCreator } = await import("@/services/Subscription")
-      const result = await unsubscribeFromCreator(subscriptionId)
+      const result = await unsubscribeFromCreator(
+        subscriptionId,
+        window.location.href,
+      )
 
-      if ("error" in result && result.error) {
+      if (result.error) {
         toast.error(result.error.message || "Erreur lors du désabonnement")
-
-        return
-      }
-
-      if ("success" in result && result.success) {
-        toast.success("Désabonnement réussi !")
+      } else if (result.url && result.redirect) {
+        window.location.replace(result.url)
+      } else if (result.success) {
+        toast.success(
+          "Désabonnement réussi ! L'abonnement restera actif jusqu'à la fin de la période.",
+        )
         onSuccess?.()
       }
     } catch (error) {

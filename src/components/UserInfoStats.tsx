@@ -20,7 +20,7 @@ export default function UserInfoStats({
   ]
 
   return (
-    <div className="md:w-1/3 flex items-start mb-2">
+    <div className=" flex items-start mb-2">
       <div className="flex gap-4 ml-2">
         {loading
           ? // Skeleton loading pour chaque stat
@@ -30,7 +30,7 @@ export default function UserInfoStats({
               </div>
             ))
           : stats.map((stat, index) => (
-              <div key={index} className="cursor-pointer hover:opacity-80">
+              <div key={index}>
                 <span className="font-bold">{stat.count}</span>{" "}
                 <span className="text-muted-foreground">{stat.label}</span>
               </div>

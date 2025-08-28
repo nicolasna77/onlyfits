@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { authClient } from "@/lib/auth-client"
-import { Mail, User } from "lucide-react"
+import { Mail, Settings, User } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { type FunctionComponent } from "react"
@@ -24,6 +24,19 @@ const DropDownNav: FunctionComponent = () => {
   if (!session) {
     return <SignInButton />
   }
+
+  const links = [
+    {
+      href: `/user/${session.user.id}`,
+      label: tProfile("profile"),
+      icon: <User className="size-4" />,
+    },
+    {
+      href: `/setting`,
+      label: tProfile("settings"),
+      icon: <Settings className="size-4" />,
+    },
+  ]
 
   return (
     <DropdownMenu>
@@ -42,15 +55,14 @@ const DropDownNav: FunctionComponent = () => {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link
-            href={`/user/${session.user.id}`}
-            className="flex items-center gap-2"
-          >
-            <User className="size-4" />
-            <span>{tProfile("profile")}</span>
-          </Link>
-        </DropdownMenuItem>
+        {links.map((link) => (
+          <DropdownMenuItem key={link.href} asChild>
+            <Link href={link.href} className="flex items-center gap-2">
+              {link.icon}
+              <span>{link.label}</span>
+            </Link>
+          </DropdownMenuItem>
+        ))}
         <ThemeSwitcher />
         {session.user.role === "ADMIN" && (
           <DropdownMenuItem asChild>

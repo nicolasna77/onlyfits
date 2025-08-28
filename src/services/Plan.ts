@@ -7,9 +7,13 @@ import { errorHandling, returnError } from "@/lib/errorHandling"
 import Plan from "@/models/Plan"
 import { headers } from "next/headers"
 import Stripe from "stripe"
+import {
+  getActiveSubscriptions,
+  cancelSubscription,
+} from "@/services/Subscription"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-06-30.basil",
+  apiVersion: "2025-07-30.basil",
 })
 
 export async function createPlan(planData: {
@@ -22,12 +26,11 @@ export async function createPlan(planData: {
   metadata?: Record<string, string>
 }) {
   try {
-    // Vérifier la session d'abord
     const session = await auth.api.getSession({
       headers: await headers(),
     })
 
-    if (!session || !session.user || !session.user.id) {
+    if (!session?.user?.id) {
       return {
         error: {
           message: ["Vous devez être connecté pour créer un plan"],
@@ -37,14 +40,26 @@ export async function createPlan(planData: {
     }
 
     const userId = session.user.id
-
     await dbConnect()
 
-    // Vérifier si l'utilisateur a déjà un plan actif
-    const existingPlan = await Plan.findOne({
-      "metadata.creatorId": userId,
-      isActive: true,
-    })
+    // Check for existing plan - null is a valid result
+    let existingPlan
+
+    try {
+      existingPlan = await Plan.findOne({
+        "metadata.creatorId": userId,
+        isActive: true,
+      })
+    } catch (dbError) {
+      console.error("Erreur lors de la vérification du plan existant:", dbError)
+
+      return {
+        error: {
+          message: ["Erreur lors de la vérification des plans existants"],
+          code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        },
+      }
+    }
 
     if (existingPlan) {
       return {
@@ -57,34 +72,28 @@ export async function createPlan(planData: {
       }
     }
 
-    // Créer le produit Stripe
     const product = await stripe.products.create({
       name: planData.name,
       description: planData.description,
       metadata: {
         creatorId: userId,
+        group: planData.group,
         ...planData.metadata,
       },
     })
-    // Créer le prix Stripe
     const price = await stripe.prices.create({
       product: product.id,
-      unit_amount: Math.round(planData.price * 100), // Convertir en centimes
+      unit_amount: Math.round(planData.price * 100),
       currency: "eur",
-      recurring: {
-        interval: "month",
-      },
-      metadata: {
-        creatorId: userId,
-      },
+      recurring: { interval: "month" },
+      lookup_key: `${userId}_${Date.now()}`,
+      metadata: { creatorId: userId },
     })
-    // Générer une lookupKey unique
-    const lookupKey = `${userId}_${Date.now()}`
-    // Créer le plan dans la base de données
     const newPlan = new Plan({
       name: planData.name,
       priceId: price.id,
-      lookupKey,
+      lookupKey: price.lookup_key,
+      stripeProductId: product.id,
       limits: planData.limits || {},
       group: planData.group,
       freeTrial: {
@@ -99,7 +108,11 @@ export async function createPlan(planData: {
         ...planData.metadata,
       },
     })
-    const savedPlan = await newPlan.save()
+    const savedPlan = await errorHandling(
+      "internal.create",
+      async () => await newPlan.save(),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
 
     return {
       success: true,
@@ -109,12 +122,7 @@ export async function createPlan(planData: {
   } catch (error) {
     console.error("Erreur lors de la création du plan:", error)
 
-    return {
-      error: {
-        message: ["Erreur lors de la création du plan"],
-        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      },
-    }
+    return returnError(error)
   }
 }
 
@@ -214,12 +222,11 @@ export async function updatePlan(
   }>,
 ) {
   try {
-    // Vérifier la session d'abord
     const session = await auth.api.getSession({
       headers: await headers(),
     })
 
-    if (!session || !session.user || !session.user.id) {
+    if (!session?.user?.id) {
       return {
         error: {
           message: ["Vous devez être connecté pour modifier un plan"],
@@ -229,7 +236,6 @@ export async function updatePlan(
     }
 
     const userId = session.user.id
-
     await dbConnect()
 
     const plan = await errorHandling(
@@ -238,12 +244,24 @@ export async function updatePlan(
       HTTP_STATUS.NOT_FOUND,
     )
 
-    // Vérifier que l'utilisateur est le créateur du plan
     await errorHandling(
       "unauthorized.admin",
       () => plan.metadata?.creatorId === userId,
       HTTP_STATUS.FORBIDDEN,
     )
+
+    if (updateData.name && plan.stripeProductId) {
+      try {
+        await stripe.products.update(plan.stripeProductId, {
+          name: updateData.name,
+        })
+      } catch (stripeError) {
+        console.error(
+          "Erreur lors de la mise à jour du produit Stripe:",
+          stripeError,
+        )
+      }
+    }
 
     const updatedPlan = await errorHandling(
       "internal.update",
@@ -261,7 +279,7 @@ export async function updatePlan(
 
     return {
       success: true,
-      plan: updatedPlan,
+      plan: JSON.parse(JSON.stringify(updatedPlan)),
       message: "Plan mis à jour avec succès",
     }
   } catch (error) {
@@ -273,12 +291,11 @@ export async function updatePlan(
 
 export async function deletePlan(planId: string) {
   try {
-    // Vérifier la session d'abord
     const session = await auth.api.getSession({
       headers: await headers(),
     })
 
-    if (!session || !session.user || !session.user.id) {
+    if (!session?.user?.id) {
       return {
         error: {
           message: ["Vous devez être connecté pour supprimer un plan"],
@@ -288,7 +305,6 @@ export async function deletePlan(planId: string) {
     }
 
     const userId = session.user.id
-
     await dbConnect()
 
     const plan = await errorHandling(
@@ -297,30 +313,221 @@ export async function deletePlan(planId: string) {
       HTTP_STATUS.NOT_FOUND,
     )
 
-    // Vérifier que l'utilisateur est le créateur du plan
     await errorHandling(
       "unauthorized.admin",
       () => plan.metadata?.creatorId === userId,
       HTTP_STATUS.FORBIDDEN,
     )
 
-    // Désactiver le plan au lieu de le supprimer
+    console.log(
+      `🗑️ Suppression du plan ${plan.name} et des abonnements associés...`,
+    )
+
+    try {
+      const activeSubscriptions = await getActiveSubscriptions()
+
+      if (activeSubscriptions?.length > 0) {
+        const planSubscriptions = activeSubscriptions.filter(
+          (sub: { plan: string; status: string }) =>
+            sub.plan === plan.name &&
+            (sub.status === "active" || sub.status === "trialing"),
+        )
+
+        console.log(
+          `📊 ${planSubscriptions.length} abonnements actifs trouvés pour le plan ${plan.name}`,
+        )
+
+        const cancelPromises = planSubscriptions.map(
+          async (subscription: { id: string }) => {
+            try {
+              await cancelSubscription({
+                subscriptionId: subscription.id,
+                returnUrl:
+                  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+              })
+              console.log(`❌ Abonnement annulé: ${subscription.id}`)
+            } catch (cancelError) {
+              console.error(
+                `⚠️ Erreur lors de l'annulation de l'abonnement ${subscription.id}:`,
+                cancelError,
+              )
+            }
+          },
+        )
+
+        await Promise.all(cancelPromises)
+      }
+    } catch (subscriptionError) {
+      console.error(
+        "⚠️ Erreur lors de l'annulation des abonnements:",
+        subscriptionError,
+      )
+    }
+
     await errorHandling(
       "internal.update",
       async () => {
         plan.isActive = false
+        plan.deletedAt = new Date()
 
         return await plan.save()
       },
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
 
+    try {
+      if (plan.stripeProductId) {
+        await stripe.products.update(plan.stripeProductId, {
+          active: false,
+        })
+        console.log(`🚫 Produit Stripe désactivé: ${plan.stripeProductId}`)
+      }
+    } catch (stripeError) {
+      console.error(
+        "⚠️ Erreur lors de la désactivation du produit Stripe:",
+        stripeError,
+      )
+    }
+
+    console.log(`✅ Plan ${plan.name} supprimé avec succès`)
+
     return {
       success: true,
-      message: "Plan supprimé avec succès",
+      message: "Plan et abonnements associés supprimés avec succès",
     }
   } catch (error) {
     console.error("Erreur lors de la suppression:", error)
+
+    return returnError(error)
+  }
+}
+
+export async function getPlanWithSubscriptions(planId: string) {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session?.user?.id) {
+      return {
+        error: {
+          message: ["Vous devez être connecté pour consulter ce plan"],
+          code: HTTP_STATUS.UNAUTHORIZED,
+        },
+      }
+    }
+
+    await dbConnect()
+
+    const plan = await errorHandling(
+      "notFound.plan",
+      async () => await Plan.findById(planId),
+      HTTP_STATUS.NOT_FOUND,
+    )
+    const activeSubscriptions = await getActiveSubscriptions()
+    const planSubscriptions =
+      activeSubscriptions?.filter(
+        (sub: { plan: string }) => sub.plan === plan.name,
+      ) || []
+
+    return {
+      success: true,
+      plan: JSON.parse(JSON.stringify(plan)),
+      subscriptions: planSubscriptions,
+      subscribersCount: planSubscriptions.length,
+    }
+  } catch (error) {
+    console.error(
+      "Erreur lors de la récupération du plan avec abonnements:",
+      error,
+    )
+
+    return returnError(error)
+  }
+}
+
+export async function getUserPlans(userId?: string) {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    })
+
+    if (!session?.user?.id) {
+      return {
+        error: {
+          message: ["Vous devez être connecté pour consulter les plans"],
+          code: HTTP_STATUS.UNAUTHORIZED,
+        },
+      }
+    }
+
+    const targetUserId = userId || session.user.id
+    await dbConnect()
+
+    const plans = await errorHandling(
+      "internal.read",
+      async () =>
+        await Plan.find({
+          "metadata.creatorId": targetUserId,
+          isActive: true,
+        }).sort({ createdAt: -1 }),
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    )
+    const activeSubscriptions = await getActiveSubscriptions()
+    const plansWithStats = plans.map((plan: any) => {
+      const planSubscriptions =
+        activeSubscriptions?.filter(
+          (sub: { plan: string }) => sub.plan === plan.name,
+        ) || []
+      const planPrice = parseFloat(plan.metadata?.price || "0") || 0
+      const totalRevenue = planSubscriptions.length * planPrice
+
+      return {
+        ...JSON.parse(JSON.stringify(plan)),
+        subscribersCount: planSubscriptions.length,
+        revenue: totalRevenue,
+      }
+    })
+
+    return {
+      success: true,
+      plans: plansWithStats,
+    }
+  } catch (error) {
+    console.error(
+      "Erreur lors de la récupération des plans utilisateur:",
+      error,
+    )
+
+    return returnError(error)
+  }
+}
+
+export async function createPlanFromBetterAuth(planConfig: {
+  name: string
+  price: number
+  description: string
+  group: string
+  freeTrialDays?: number
+  limits?: Record<string, number>
+  metadata?: Record<string, string>
+  successUrl: string
+  cancelUrl: string
+}) {
+  try {
+    const planResult = await createPlan(planConfig)
+
+    if (!planResult.success) {
+      return planResult
+    }
+
+    return {
+      success: true,
+      plan: planResult.plan,
+      message: "Plan créé et configuré avec Better Auth avec succès",
+    }
+  } catch (error) {
+    console.error("Erreur lors de la création du plan Better Auth:", error)
 
     return returnError(error)
   }

@@ -36,10 +36,12 @@ export default function UserInfo({
 }: UserInfoProps) {
   const [followersCount, setFollowersCount] = useState(0)
   const [followingCount, setFollowingCount] = useState(0)
+  const [subscriptionStatus, setSubscriptionStatus] = useState({ isSubscribed: false })
+  const [creatorPlan, setCreatorPlan] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const fetchFollowCounts = async () => {
+    const fetchData = async () => {
       try {
         const [followersResult, followingResult] = await Promise.all([
           getFollowersCount(user.id),
@@ -56,15 +58,40 @@ export default function UserInfo({
 
         setFollowersCount(followers)
         setFollowingCount(following)
+
+        // Récupérer les données d'abonnement si on regarde le profil de quelqu'un d'autre
+        if (sessionUserId && sessionUserId !== user.id) {
+          try {
+            const { isUserSubscribedToCreator } = await import("@/services/Subscription")
+            const subResult = await isUserSubscribedToCreator(user.id)
+            
+            if (subResult.success) {
+              setSubscriptionStatus({
+                isSubscribed: subResult.isSubscribed,
+                subscription: subResult.subscription
+              })
+            }
+
+            const { getPlansByCreator } = await import("@/services/Plan")
+            const planResult = await getPlansByCreator(user.id)
+            
+            if (planResult.success && planResult.plans?.length > 0) {
+              setCreatorPlan(planResult.plans[0])
+            }
+          } catch (error) {
+            console.error("Erreur lors de la récupération des données d'abonnement:", error)
+          }
+        }
       } catch (error) {
-        console.error("Erreur lors de la récupération des compteurs:", error)
+        console.error("Erreur lors de la récupération des données:", error)
       } finally {
         setLoading(false)
       }
     }
 
-    fetchFollowCounts()
-  }, [user.id])
+    fetchData()
+  }, [user.id, sessionUserId])
+
   return (
     <div className="container mx-auto px-4 py-2">
       <div className="relative mb-12">
@@ -78,6 +105,7 @@ export default function UserInfo({
           width={1200}
           height={400}
           unoptimized={true}
+          priority
         />
         <AvatarUser
           className="absolute bottom-0 left-4 transform translate-y-1/2 w-16 h-16 lg:w-24 lg:h-24 border-background"
@@ -116,6 +144,30 @@ export default function UserInfo({
               }}
               sessionUserId={sessionUserId}
               initialIsFollowing={initialIsFollowing}
+              subscriptionStatus={subscriptionStatus}
+              creatorPlan={creatorPlan}
+              loading={loading}
+              onRefresh={() => {
+                // Recharger les données d'abonnement
+                const fetchSubscriptionData = async () => {
+                  if (sessionUserId && sessionUserId !== user.id) {
+                    try {
+                      const { isUserSubscribedToCreator } = await import("@/services/Subscription")
+                      const subResult = await isUserSubscribedToCreator(user.id)
+                      
+                      if (subResult.success) {
+                        setSubscriptionStatus({
+                          isSubscribed: subResult.isSubscribed,
+                          subscription: subResult.subscription
+                        })
+                      }
+                    } catch (error) {
+                      console.error("Erreur lors du rechargement des données d'abonnement:", error)
+                    }
+                  }
+                }
+                fetchSubscriptionData()
+              }}
             />
           )}
           <ShareProfilePopup userId={user.id} />

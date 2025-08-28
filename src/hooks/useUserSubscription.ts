@@ -1,19 +1,21 @@
 import { useState, useEffect } from "react"
 import { isUserSubscribedToCreator } from "@/services/Subscription"
 import { getPlansByCreator } from "@/services/Plan"
+import type { Plans } from "@/models/Plan"
 
 interface SubscriptionStatus {
   isSubscribed: boolean
   subscription?: {
     _id: string
-    plan: any
+    plan: Plans
     status: string
+    cancelAtPeriodEnd?: boolean
   }
 }
 
 interface CreatorPlan {
   id: string
-  plan: string
+  plan: Plans
   name?: string
   status: string
   seats: number
@@ -45,31 +47,32 @@ export const useUserSubscription = (
     const fetchSubscriptionData = async () => {
       if (isOwnProfile || !sessionUserId) {
         setLoading(false)
+
         return
       }
 
       setLoading(true)
 
       try {
-        // Récupérer les données en parallèle
         const [subscriptionResult, plansResult] = await Promise.all([
           isUserSubscribedToCreator(userId),
           getPlansByCreator(userId),
         ])
 
-        // Traiter le statut d'abonnement
-        if (
-          subscriptionResult &&
-          "success" in subscriptionResult &&
-          subscriptionResult.success
-        ) {
+        if (subscriptionResult?.success) {
+          const sub = subscriptionResult.subscription
+          const subscriptionId = String(
+            sub?.id || sub?.stripeSubscriptionId || sub?._id || "",
+          )
+
           setSubscriptionStatus({
             isSubscribed: subscriptionResult.isSubscribed,
-            subscription: subscriptionResult.subscription
+            subscription: sub
               ? {
-                  _id: String(subscriptionResult.subscription._id),
-                  plan: subscriptionResult.subscription.plan,
-                  status: subscriptionResult.subscription.status,
+                  _id: subscriptionId,
+                  plan: sub.plan,
+                  status: sub.status,
+                  cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
                 }
               : undefined,
           })
@@ -81,32 +84,22 @@ export const useUserSubscription = (
         }
 
         // Traiter les plans du créateur
-        if (
-          plansResult &&
-          "success" in plansResult &&
-          plansResult.success &&
-          plansResult.plans &&
-          plansResult.plans.length > 0
-        ) {
-          const [plan] = plansResult.plans
+        const plan = plansResult?.success && plansResult.plans?.[0]
 
-          if (plan.isActive === true) {
-            setCreatorPlan({
-              id: String(plan._id),
-              plan: String(plan.name),
-              name: String(plan.name),
-              status: "active",
-              seats: 1,
-              metadata: {
-                price: plan.metadata?.price || undefined,
-                description: plan.metadata?.description || undefined,
-                hasTrial: plan.freeTrial?.enabled?.toString() || undefined,
-                trialDays: plan.freeTrial?.days?.toString() || undefined,
-              },
-            })
-          } else {
-            setCreatorPlan(null)
-          }
+        if (plan?.isActive) {
+          setCreatorPlan({
+            id: String(plan._id),
+            plan: String(plan.name),
+            name: String(plan.name),
+            status: "active",
+            seats: 1,
+            metadata: {
+              price: plan.metadata?.price,
+              description: plan.metadata?.description,
+              hasTrial: plan.freeTrial?.enabled?.toString(),
+              trialDays: plan.freeTrial?.days?.toString(),
+            },
+          })
         } else {
           setCreatorPlan(null)
         }
@@ -115,11 +108,7 @@ export const useUserSubscription = (
           "Erreur lors de la récupération des données d'abonnement:",
           error,
         )
-        // Reset states en cas d'erreur
-        setSubscriptionStatus({
-          isSubscribed: false,
-          subscription: undefined,
-        })
+        setSubscriptionStatus({ isSubscribed: false, subscription: undefined })
         setCreatorPlan(null)
       } finally {
         setLoading(false)

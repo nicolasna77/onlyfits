@@ -83,9 +83,10 @@ const UserProfilePage: NextPage<UserProfilePageProps> = async ({
       />
       <div className="container mx-auto  px-4 flex gap-8">
         <AsideWrapper>
-          {session?.user?.id === user.id && (
-            <PlansManager userId={user.id} isOwnProfile={true} />
-          )}
+          <PlansManager 
+            userId={user.id} 
+            isOwnProfile={session?.user?.id === user.id} 
+          />
         </AsideWrapper>
         <main className="w-full lg:w-2/3 pb-16 lg:pb-0">
           {session?.user?.id === user.id && (

@@ -1,10 +1,11 @@
 "use client"
 
 import FollowButton from "@/components/FollowButton"
+import RestoreSubscriptionButton from "@/components/RestoreSubscriptionButton"
 import Subscription from "@/components/subscription/Subscription"
 import Unsubscription from "@/components/subscription/Unsubscription"
 import { Button } from "@/components/ui/button"
-import { useUserSubscription } from "@/hooks/useUserSubscription"
+import type { Plans } from "@/models/Plan"
 import { MessageSquareTextIcon } from "lucide-react"
 import Link from "next/link"
 
@@ -17,20 +18,51 @@ interface Creator {
   subscribersCount?: number
 }
 
+interface SubscriptionStatus {
+  isSubscribed: boolean
+  subscription?: {
+    _id: string
+    plan: Plans
+    status: string
+    cancelAtPeriodEnd?: boolean
+  }
+}
+
+interface CreatorPlan {
+  id: string
+  plan: string
+  name?: string
+  status: string
+  seats: number
+  price?: string
+  description?: string
+  metadata?: {
+    price?: string
+    description?: string
+    hasTrial?: string
+    trialDays?: string
+  }
+}
+
 interface UserActionsProps {
   user: Creator & { _id: string }
   sessionUserId?: string
   initialIsFollowing?: boolean
+  subscriptionStatus?: SubscriptionStatus
+  creatorPlan?: CreatorPlan | null
+  loading?: boolean
+  onRefresh?: () => void
 }
 
 export default function UserActions({
   user,
   sessionUserId,
   initialIsFollowing = false,
+  subscriptionStatus = { isSubscribed: false },
+  creatorPlan = null,
+  loading = false,
+  onRefresh,
 }: UserActionsProps) {
-  const { subscriptionStatus, creatorPlan, loading, refresh } =
-    useUserSubscription(user.id, sessionUserId, false)
-
   return (
     <div className="flex items-center gap-2">
       <Button asChild variant={"outline"}>
@@ -39,29 +71,29 @@ export default function UserActions({
           <span>Contacter</span>
         </Link>
       </Button>
-      {sessionUserId && (
+      {sessionUserId && !loading && (
         <>
-          {!loading &&
-            subscriptionStatus.isSubscribed &&
-            subscriptionStatus.subscription && (
+          {subscriptionStatus.isSubscribed &&
+            subscriptionStatus.subscription &&
+            !subscriptionStatus.subscription.cancelAtPeriodEnd && (
               <Unsubscription
-                subscriptionId={subscriptionStatus.subscription._id}
+                subscriptionId={subscriptionStatus.subscription._id || subscriptionStatus.subscription.id}
                 creatorName={user.name}
-                onSuccess={refresh}
+                onSuccess={onRefresh}
               />
             )}
-          {!loading && !subscriptionStatus.isSubscribed && creatorPlan && (
+          {subscriptionStatus.isSubscribed &&
+            subscriptionStatus.subscription?.cancelAtPeriodEnd && (
+              <RestoreSubscriptionButton
+                subscriptionId={subscriptionStatus.subscription._id || subscriptionStatus.subscription.id}
+                onRefresh={onRefresh}
+              />
+            )}
+          {!subscriptionStatus.isSubscribed && creatorPlan && (
             <Subscription
-              creator={{
-                id: user.id,
-                name: user.name,
-                profileImage: user.profileImage,
-                bio: user.bio,
-                profession: user.profession,
-                subscribersCount: user.subscribersCount,
-              }}
+              creator={user}
               plan={creatorPlan}
-              onSuccess={refresh}
+              onSuccess={onRefresh}
             />
           )}
         </>

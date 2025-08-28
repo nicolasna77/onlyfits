@@ -54,7 +54,10 @@ export const useCreatePlanForm = ({
       const result = await createPlan(planData)
 
       if ("error" in result && result.error) {
-        toast.error(result.error.message.join(", "))
+        const errorMessage = Array.isArray(result.error.message) 
+          ? result.error.message.join(", ")
+          : result.error.message
+        toast.error(errorMessage)
 
         return
       }

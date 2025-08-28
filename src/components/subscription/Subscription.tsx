@@ -49,16 +49,9 @@ export default function Subscription({
 }: SubscriptionProps) {
   const formRef = useRef<SubscriptionFormRef>(null)
   const getSubmitText = () => {
-    if (formRef.current?.loading) {
-      return "Traitement..."
-    }
-
-    if (plan.metadata?.hasTrial === "true") {
-      return "Commencer l'essai gratuit"
-    }
-
+    if (formRef.current?.loading) return "Traitement..."
+    if (plan.metadata?.hasTrial === "true") return "Commencer l'essai gratuit"
     const price = plan.metadata?.price || plan.price
-
     return `S'abonner pour ${price}€/mois`
   }
 

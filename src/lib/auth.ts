@@ -16,19 +16,40 @@ if (!client.connection.db) {
 }
 
 const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-06-30.basil",
+  apiVersion: "2025-07-30.basil",
 })
 
 export const auth = betterAuth({
   database: mongodbAdapter(client.connection.db),
+
+  advanced: {
+    generateId: false,
+  },
+
   account: {
     modelName: "accounts",
-    accountLinking: {
-      enabled: true,
-    },
+    accountLinking: { enabled: true },
   },
   user: {
     modelName: "users",
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+      },
+      profession: {
+        type: "string",
+        required: false,
+      },
+      bio: {
+        type: "string",
+        required: false,
+      },
+      image: {
+        type: "string",
+        required: false,
+      },
+    },
   },
   session: {
     modelName: "sessions",
@@ -36,6 +57,7 @@ export const auth = betterAuth({
   verification: {
     modelName: "verifications",
   },
+
   trustedOrigins: ["http://localhost:3000", "https://onlyfits.vercel.app"],
 
   emailAndPassword: {
@@ -46,12 +68,8 @@ export const auth = betterAuth({
       await resend.emails.send({
         from: "noreply@onlyfits.com",
         to: user.email,
-        headers: {
-          "X-Mailgun-Variables": JSON.stringify({
-            url,
-          }),
-        },
         subject: "Réinitialiser votre mot de passe",
+        // eslint-disable-next-line new-cap
         react: ResetPasswordEmail({
           userFirstname: user.name,
           resetPasswordLink: url,
@@ -65,20 +83,18 @@ export const auth = betterAuth({
       defaultRole: "USER",
       adminRoles: "ADMIN",
       ac,
-      roles: {
-        ADMIN,
-        USER,
-        CREATOR,
-      },
+      roles: { ADMIN, USER, CREATOR },
     }),
 
     stripe({
       stripeClient,
       stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
       createCustomerOnSignUp: true,
+
       subscription: {
         enabled: true,
-        stripeProductName: "OnlyFits Subscription",
+        authorizeReference: async ({ user, referenceId }) =>
+          user.id === referenceId,
         plans: async () => {
           try {
             const plans = await client.connection.db
@@ -86,24 +102,13 @@ export const auth = betterAuth({
               .find({ isActive: true })
               .toArray()
 
-            if (!plans || plans.length === 0) {
-              console.log("⚠️ Aucun plan trouvé dans la base de données")
-
-              return []
-            }
-
-            console.log(
-              `📊 ${plans.length} plans trouvés:`,
-              plans.map((p) => ({ name: p.name, priceId: p.priceId })),
-            )
-
-            return plans.map((plan) => ({
+            return (plans ?? []).map((plan) => ({
               name: plan.name,
               priceId: plan.priceId,
               lookupKey: plan.lookupKey,
               limits: plan.limits || {},
-              freeTrial: plan.freeTrial,
               metadata: plan.metadata,
+              ...(plan.freeTrial?.days >= 1 && { freeTrial: plan.freeTrial }),
             }))
           } catch (error) {
             console.error("❌ Erreur lors du chargement des plans:", error)
