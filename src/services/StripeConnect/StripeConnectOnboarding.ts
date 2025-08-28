@@ -7,7 +7,7 @@ import Stripe from "stripe"
 import { getStripeConnectAccount } from "./StripeConnectAccount"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-07-30.basil",
+  apiVersion: "2025-08-27.basil",
 })
 
 export async function createStripeConnectOnboardingLink() {
@@ -55,8 +55,8 @@ export async function createStripeConnectOnboardingLink() {
 
     const accountLink = await stripe.accountLinks.create({
       account: accountId,
-      refresh_url: `${process.env.NEXT_PUBLIC_APP_URL}/setting/payments?refresh=true`,
-      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/setting/payments?success=true`,
+      refresh_url: `${process.env.NEXT_PUBLIC_APP_URL}/setting/billing?refresh=true`,
+      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/setting/billing?success=true`,
       type: "account_onboarding",
       collect: "eventually_due",
     })

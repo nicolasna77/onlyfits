@@ -5,6 +5,7 @@ import { headers } from "next/headers"
 import dbConnect from "@/lib/dbConnect"
 import { errorHandling, returnError } from "@/lib/errorHandling"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
+import type { Auth } from "better-auth"
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3002"
 
@@ -201,7 +202,7 @@ async function findUserSubscriptionForCreator(
       sub.referenceId === userId &&
       (sub.status === "active" || sub.status === "trialing")
     ) {
-      const plan = await errorHandling(
+      const plan = errorHandling(
         "internal.read",
         async () =>
           Plan.findOne({
@@ -212,7 +213,7 @@ async function findUserSubscriptionForCreator(
         HTTP_STATUS.INTERNAL_SERVER_ERROR,
       )
 
-      if (plan) {
+      if (await plan) {
         return {
           id: sub.id,
           plan: sub.plan,

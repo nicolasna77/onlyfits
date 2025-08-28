@@ -6,7 +6,7 @@ import { headers } from "next/headers"
 import Stripe from "stripe"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-07-30.basil",
+  apiVersion: "2025-08-27.basil",
 })
 
 export async function getStripeConnectAccount(accountId?: string) {
@@ -25,14 +25,15 @@ export async function getStripeConnectAccount(accountId?: string) {
       }
     }
 
-    let userAccount;
-    
+    let userAccount
+
     if (accountId) {
       // Si on a un accountId, on le récupère directement
       try {
         userAccount = await stripe.accounts.retrieve(accountId)
       } catch (error) {
         console.error("Erreur lors de la récupération du compte par ID:", error)
+
         return {
           error: {
             message: "Compte non trouvé",
@@ -41,7 +42,6 @@ export async function getStripeConnectAccount(accountId?: string) {
         }
       }
     } else {
-      // Sinon on cherche par userId dans les métadonnées
       const accounts = await stripe.accounts.list({
         limit: 100,
       })

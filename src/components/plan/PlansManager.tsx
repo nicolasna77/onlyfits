@@ -20,7 +20,7 @@ export default function PlansManager({
     useSubscriptionPlans(userId)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 flex">
       {/* Liste des plans */}
       {plans.length === 0 ? (
         <Card className="border-dashed">

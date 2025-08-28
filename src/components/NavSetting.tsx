@@ -3,8 +3,9 @@ import Link from "next/link"
 const NavSetting = () => {
   const navlink = {
     "/setting": "General",
-    "/setting/payments": "Devenir créateur",
-    "/setting/subscription": "Abonnement",
+    "/setting/billing": "Devenir créateur",
+    "/setting/subscription": "Mes abonnement",
+    "/setting/plans": "Mes Plans d'abonnement",
   }
 
   return (
