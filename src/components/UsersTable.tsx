@@ -10,21 +10,25 @@ import {
 } from "@/components/ui/dropdown-menu"
 import UserAdminDialog from "@/components/UserAdminDialog"
 import type { Users } from "@/models/User"
-import { banUserById, updateUserById } from "@/services/Users"
+import { updateUserById } from "@/server/controller/user.controller"
+import { banUserById } from "@/services/Users"
 import type { BanType, UpdateType } from "@/types/user"
 import { IconDotsVertical } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { type FC } from "react"
 import { z } from "zod"
 
-const roleOption = ["USER", "ADMIN"] as const
+const roleOption = [
+  { value: "USER", label: "User" },
+  { value: "ADMIN", label: "User" },
+] as const
 const banOption = [
-  "oneDay",
-  "threeDay",
-  "week",
-  "month",
-  "year",
-  "forever",
+  { value: "oneDay", label: "1 jour" },
+  { value: "threeDay", label: "3 jours" },
+  { value: "week", label: "1 semaine" },
+  { value: "month", label: "1 mois" },
+  { value: "year", label: "1 ans" },
+  { value: "forever", label: "Toujours" },
 ] as const
 const formEditFieldList = [
   { name: "name", type: "text", label: "Name" },
@@ -45,10 +49,10 @@ const formEditSchema = z.object({
     .min(1, "Le nom est requis")
     .max(50, "Le nom est trop long")
     .optional(),
-  role: z.enum(roleOption).optional(),
+  role: z.string(),
 })
 const formBanSchema = z.object({
-  ban: z.enum(banOption).optional(),
+  ban: z.string(),
 })
 
 type Props = {

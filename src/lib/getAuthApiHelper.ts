@@ -1,3 +1,5 @@
+"use server"
+
 import { auth } from "@/lib/auth"
 import { HTTP_STATUS } from "@/lib/constants/errors/httpStatus"
 import { errorHandling } from "@/lib/errorHandling"
@@ -28,7 +30,6 @@ const checkId = (userId: string) =>
     },
     HTTP_STATUS.BAD_REQUEST,
   )
-
 const castId = (userId: string) =>
   errorHandling(
     "badRequest.invalidUserID",
@@ -50,4 +51,4 @@ const castId = (userId: string) =>
     HTTP_STATUS.BAD_REQUEST,
   )
 
-export { castId, checkBanned, checkId, getUserIdFromSession }
+export { castId, checkId, getUserIdFromSession }

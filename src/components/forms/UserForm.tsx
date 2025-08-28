@@ -66,7 +66,7 @@ type Props = {
     | {
         name: string
         type: string
-        options: readonly string[]
+        options: readonly { readonly value: string; readonly label: string }[]
         label?: undefined
       }
   )[]
@@ -86,7 +86,7 @@ export default function UserForm({
   const [loading, setLoading] = useState(false)
   const router = useRouter()
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    // resolver: zodResolver(formSchema),
     defaultValues: {
       email: defaultValues.email || "",
       name: defaultValues.name || "",
@@ -100,6 +100,7 @@ export default function UserForm({
     //   onClose?.()
     //   return
     // }
+    console.log(data)
 
     try {
       setLoading(true)
@@ -168,9 +169,9 @@ export default function UserForm({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {formField.options?.map((option) => (
-                          <SelectItem key={option} value={option}>
-                            {option}
+                        {formField.options?.map((option, key) => (
+                          <SelectItem key={key} value={option.value}>
+                            {option.label}
                           </SelectItem>
                         ))}
                       </SelectContent>

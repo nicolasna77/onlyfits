@@ -23,7 +23,7 @@ type Props = {
     | {
         name: string
         type: string
-        options: readonly string[]
+        options: readonly { readonly value: string; readonly label: string }[]
         label?: undefined
       }
   )[]

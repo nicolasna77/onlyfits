@@ -427,6 +427,8 @@ export const banUserById: BanUserByIdType = async (
 
     return { success: true, message: "User ban successfully" }
   } catch (error) {
+    console.log("error", error)
+
     return returnError(error)
   }
 }
