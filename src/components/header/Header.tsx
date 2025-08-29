@@ -13,7 +13,6 @@ export default function Header() {
               alt="logo"
               width={40}
               height={40}
-              quality={100}
               priority
             />
           </Link>

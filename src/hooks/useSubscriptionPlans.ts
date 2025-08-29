@@ -21,10 +21,24 @@ export const useSubscriptionPlans = (userId: string) => {
   const [loading, setLoading] = useState(true)
 
   const fetchPlans = useCallback(async () => {
+    console.log("🔄 fetchPlans called for userId:", userId)
+    setLoading(true)
     try {
+      console.log("🔍 Fetching plans for userId:", userId)
       const result = await getPlansByCreator(userId)
+      console.log("📋 Plans result:", result)
 
       if (result && "success" in result && result.success) {
+        console.log("✅ Raw plans:", result.plans)
+        console.log("📋 Plans count from API:", result.plans?.length || 0)
+        
+        // Log each plan's isActive status
+        if (result.plans) {
+          result.plans.forEach((plan: Record<string, unknown>, index: number) => {
+            console.log(`Plan ${index + 1} - Name: ${plan.name}, isActive: ${plan.isActive}, _id: ${plan._id}`)
+          })
+        }
+        
         const formattedPlans = (result.plans || []).map(
           (plan: Record<string, unknown>) => ({
             id: String(plan._id),
@@ -32,6 +46,7 @@ export const useSubscriptionPlans = (userId: string) => {
             status: "active",
             seats: Number((plan.limits as Record<string, unknown>)?.seats) || 1,
             metadata: {
+              ...(plan.metadata as Record<string, unknown>),
               price: (plan.metadata as Record<string, unknown>)?.price as string,
               description: (plan.metadata as Record<string, unknown>)?.description as string,
               hasTrial: (plan.freeTrial as Record<string, unknown>)?.enabled?.toString(),
@@ -40,12 +55,15 @@ export const useSubscriptionPlans = (userId: string) => {
             createdAt: plan.createdAt ? String(plan.createdAt) : undefined,
           }),
         )
+        console.log("📊 Formatted plans:", formattedPlans)
+        console.log("📊 Formatted plans count:", formattedPlans.length)
         setPlans(formattedPlans)
       } else {
+        console.error("❌ Plans fetch failed:", result)
         toast.error("Erreur lors du chargement des plans")
       }
     } catch (error) {
-      console.error("Erreur:", error)
+      console.error("💥 Plans fetch exception:", error)
       toast.error("Erreur lors du chargement des plans")
     } finally {
       setLoading(false)

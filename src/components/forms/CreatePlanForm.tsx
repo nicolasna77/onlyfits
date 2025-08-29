@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
 import { Euro } from "lucide-react"
 import React, { forwardRef, useImperativeHandle } from "react"
 import { type UseFormReturn } from "react-hook-form"
@@ -64,6 +65,42 @@ const fieldInput = [
     min: undefined as number | undefined,
     step: undefined as number | undefined,
   },
+  {
+    name: "isActive" as const,
+    label: "Plan actif",
+    placeholder: "",
+    description: "Active ou désactive ce plan d'abonnement",
+    type: "boolean",
+    component: "switch",
+    className: undefined as string | undefined,
+    icon: undefined as React.ReactNode | undefined,
+    min: undefined as number | undefined,
+    step: undefined as number | undefined,
+  },
+  {
+    name: "hasTrial" as const,
+    label: "Période d'essai gratuite",
+    placeholder: "",
+    description: "Offre une période d'essai gratuite aux nouveaux abonnés",
+    type: "boolean",
+    component: "switch",
+    className: undefined as string | undefined,
+    icon: undefined as React.ReactNode | undefined,
+    min: undefined as number | undefined,
+    step: undefined as number | undefined,
+  },
+  {
+    name: "trialDays" as const,
+    label: "Durée de l'essai (jours)",
+    placeholder: "7",
+    description: "Nombre de jours d'essai gratuit (1-30)",
+    type: "number",
+    component: "input",
+    className: undefined as string | undefined,
+    icon: undefined as React.ReactNode | undefined,
+    min: 1,
+    step: 1,
+  },
 ] as const
 const PlanFormField = ({
   field,
@@ -90,6 +127,12 @@ const PlanFormField = ({
               placeholder={field.placeholder}
               disabled={loading}
               {...formField}
+            />
+          ) : field.component === "switch" ? (
+            <Switch
+              checked={formField.value}
+              onCheckedChange={formField.onChange}
+              disabled={loading}
             />
           ) : (
             <Input
@@ -119,18 +162,29 @@ const PlanFormFields = ({
 }: {
   form: UseFormReturn<PlanFormData>
   loading: boolean
-}) => (
-  <>
-    {fieldInput.map((field) => (
-      <PlanFormField
-        key={field.name}
-        field={field}
-        form={form}
-        loading={loading}
-      />
-    ))}
-  </>
-)
+}) => {
+  const hasTrialValue = form.watch("hasTrial")
+  
+  return (
+    <>
+      {fieldInput.map((field) => {
+        // Ne pas afficher trialDays si hasTrial est false
+        if (field.name === "trialDays" && !hasTrialValue) {
+          return null
+        }
+        
+        return (
+          <PlanFormField
+            key={field.name}
+            field={field}
+            form={form}
+            loading={loading}
+          />
+        )
+      })}
+    </>
+  )
+}
 const CreatePlanForm = forwardRef<CreatePlanFormRef, CreatePlanFormProps>(
   ({ onSuccess, onClose }, ref) => {
     const { form, loading, onSubmit } = useCreatePlanForm({

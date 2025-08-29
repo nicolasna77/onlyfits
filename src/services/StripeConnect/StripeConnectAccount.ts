@@ -28,7 +28,6 @@ export async function getStripeConnectAccount(accountId?: string) {
     let userAccount
 
     if (accountId) {
-      // Si on a un accountId, on le récupère directement
       try {
         userAccount = await stripe.accounts.retrieve(accountId)
       } catch (error) {

@@ -128,17 +128,34 @@ export async function createPlan(planData: {
 
 export async function getPlansByCreator(creatorId: string) {
   try {
+    console.log("🔍 getPlansByCreator called for creatorId:", creatorId)
     await dbConnect()
 
     const plans = await errorHandling(
       "internal.read",
-      async () =>
-        await Plan.find({
+      async () => {
+        const query = {
           "metadata.creatorId": creatorId,
           isActive: true,
-        }).sort({ createdAt: -1 }),
+        }
+        console.log("🔍 MongoDB query:", query)
+        const result = await Plan.find(query).sort({ createdAt: -1 })
+        console.log("🔍 Raw MongoDB result:", result?.length, "plans found")
+        console.log(
+          "🔍 Plans details:",
+          result?.map((p) => ({
+            id: p._id,
+            name: p.name,
+            isActive: p.isActive,
+            creatorId: p.metadata?.creatorId,
+          })),
+        )
+        return result
+      },
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
+
+    console.log("🔍 Final plans to return:", plans?.length, "plans")
 
     return {
       success: true,
@@ -239,7 +256,7 @@ export async function updatePlan(
     await dbConnect()
 
     const plan = await errorHandling(
-      "notFound.plan",
+      "not_found.plan",
       async () => await Plan.findById(planId),
       HTTP_STATUS.NOT_FOUND,
     )
@@ -263,19 +280,24 @@ export async function updatePlan(
       }
     }
 
+    console.log("🔄 updatePlan - Original plan isActive:", plan.isActive)
+    console.log("🔄 updatePlan - updateData:", updateData)
+
+    const updateQuery = {
+      ...updateData,
+      updatedAt: new Date(),
+    }
+
+    console.log("🔄 updatePlan - Final update query:", updateQuery)
+
     const updatedPlan = await errorHandling(
       "internal.update",
       async () =>
-        await Plan.findByIdAndUpdate(
-          planId,
-          {
-            ...updateData,
-            updatedAt: new Date(),
-          },
-          { new: true },
-        ),
+        await Plan.findByIdAndUpdate(planId, updateQuery, { new: true }),
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )
+
+    console.log("🔄 updatePlan - Updated plan isActive:", updatedPlan?.isActive)
 
     return {
       success: true,
@@ -308,7 +330,7 @@ export async function deletePlan(planId: string) {
     await dbConnect()
 
     const plan = await errorHandling(
-      "notFound.plan",
+      "not_found.plan",
       async () => await Plan.findById(planId),
       HTTP_STATUS.NOT_FOUND,
     )
@@ -420,7 +442,7 @@ export async function getPlanWithSubscriptions(planId: string) {
     await dbConnect()
 
     const plan = await errorHandling(
-      "notFound.plan",
+      "not_found.plan",
       async () => await Plan.findById(planId),
       HTTP_STATUS.NOT_FOUND,
     )

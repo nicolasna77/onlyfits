@@ -16,11 +16,11 @@ export default function PlansManager({
   userId,
   isOwnProfile = false,
 }: SubscriptionPlansManagerProps) {
-  const { plans, fetchPlans, togglePlanStatus, deletePlanById } =
+  const { plans, fetchPlans, deletePlanById } =
     useSubscriptionPlans(userId)
 
   return (
-    <div className="space-y-6 flex">
+    <div className="space-y-6">
       {/* Liste des plans */}
       {plans.length === 0 ? (
         <Card className="border-dashed">
@@ -47,8 +47,8 @@ export default function PlansManager({
         <CreatorPlanItem
           plan={plans[0]}
           isOwnProfile={isOwnProfile}
-          onToggleStatus={togglePlanStatus}
           onDelete={deletePlanById}
+          onSuccess={fetchPlans}
         />
       )}
     </div>

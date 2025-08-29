@@ -372,7 +372,7 @@ export const updateProfile = async (
         return {
           success: true,
           message: "Profil mis à jour avec succès",
-          user: user.toObject(),
+          user: JSON.parse(JSON.stringify(user)),
         }
       },
       HTTP_STATUS.BAD_REQUEST,

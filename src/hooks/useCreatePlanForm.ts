@@ -15,6 +15,9 @@ const PlanSchema = z.object({
     .string()
     .min(10, "Description requise (min 10 caractères)")
     .max(200, "Description trop longue (max 200 caractères)"),
+  isActive: z.boolean().default(true),
+  hasTrial: z.boolean().default(false),
+  trialDays: z.number().min(1, "Minimum 1 jour").max(30, "Maximum 30 jours").default(7),
 })
 
 type PlanFormData = z.infer<typeof PlanSchema>
@@ -35,6 +38,9 @@ export const useCreatePlanForm = ({
       title: "",
       price: 5,
       description: "",
+      isActive: true,
+      hasTrial: false,
+      trialDays: 7,
     },
   })
   const onSubmit = async (data: PlanFormData) => {
@@ -46,9 +52,12 @@ export const useCreatePlanForm = ({
         price: data.price,
         description: data.description,
         group: "creator_plans",
+        freeTrialDays: data.hasTrial ? data.trialDays : undefined,
         metadata: {
           price: data.price.toString(),
           description: data.description,
+          hasTrial: data.hasTrial.toString(),
+          trialDays: data.trialDays.toString(),
         },
       }
       const result = await createPlan(planData)

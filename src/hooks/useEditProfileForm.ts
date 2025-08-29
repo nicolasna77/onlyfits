@@ -44,9 +44,7 @@ export const useEditProfileForm = (props: UseEditProfileFormProps) => {
       const formData = new FormData()
       formData.append("name", data.username)
 
-      if (data.bio) {
-        formData.append("bio", data.bio)
-      }
+      formData.append("bio", data.bio || "")
 
       const result = await updateProfile(formData)
 

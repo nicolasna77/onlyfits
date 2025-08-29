@@ -96,9 +96,19 @@ const ProfileFormFields = ({
                 maxLength={180}
                 disabled={loading}
                 {...field}
+                onChange={(e) => {
+                  // Limiter à 180 caractères même lors du collage
+                  const value = e.target.value.slice(0, 180)
+                  field.onChange(value)
+                }}
               />
             </FormControl>
-            <FormMessage />
+            <div className="flex justify-between">
+              <FormMessage />
+              <span className="text-xs text-muted-foreground">
+                {field.value?.length || 0}/180
+              </span>
+            </div>
           </FormItem>
         )}
       />
