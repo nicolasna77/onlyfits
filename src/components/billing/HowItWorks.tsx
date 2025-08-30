@@ -2,34 +2,32 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { CheckCircle, CreditCard, UserCheck, Zap } from "lucide-react"
+const steps = [
+  {
+    id: 1,
+    icon: UserCheck,
+    title: "Vérification complète de votre identité",
+    description:
+      "Pièce d'identité, informations bancaires et justificatifs requis",
+    color: "bg-primary/10 text-primary",
+  },
+  {
+    id: 2,
+    icon: CreditCard,
+    title: "Créez vos plans d'abonnement et définissez vos tarifs",
+    description: "Configuration flexible avec période d'essai optionnelle",
+    color: "bg-accent/10 text-accent-foreground",
+  },
+  {
+    id: 3,
+    icon: Zap,
+    title: "Recevez automatiquement l'argent des abonnements",
+    description: "Virements automatiques directement sur votre compte bancaire",
+    color: "bg-secondary/10 text-secondary-foreground",
+  },
+]
 
 export default function HowItWorks() {
-  const steps = [
-    {
-      id: 1,
-      icon: UserCheck,
-      title: "Vérification complète de votre identité",
-      description:
-        "Pièce d'identité, informations bancaires et justificatifs requis",
-      color: "bg-primary/10 text-primary",
-    },
-    {
-      id: 2,
-      icon: CreditCard,
-      title: "Créez vos plans d'abonnement et définissez vos tarifs",
-      description: "Configuration flexible avec période d'essai optionnelle",
-      color: "bg-accent/10 text-accent-foreground",
-    },
-    {
-      id: 3,
-      icon: Zap,
-      title: "Recevez automatiquement l'argent des abonnements",
-      description:
-        "Virements automatiques directement sur votre compte bancaire",
-      color: "bg-secondary/10 text-secondary-foreground",
-    },
-  ]
-
   return (
     <Card className="overflow-hidden">
       <CardHeader className="pb-4">
@@ -40,7 +38,6 @@ export default function HowItWorks() {
           </CardTitle>
         </div>
       </CardHeader>
-
       <CardContent className="space-y-0">
         {steps.map((step, index) => (
           <div key={step.id}>
