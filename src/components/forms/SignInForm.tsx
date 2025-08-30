@@ -2,14 +2,6 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Form,
@@ -27,7 +19,11 @@ import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
-import { useForm, type ControllerRenderProps, type Resolver } from "react-hook-form"
+import {
+  useForm,
+  type ControllerRenderProps,
+  type Resolver,
+} from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
@@ -87,118 +83,101 @@ export default function SignIn() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="text-lg text-center md:text-xl">
-            Connexion
-          </CardTitle>
-          <CardDescription className="text-xs text-center md:text-sm">
-            Entrez votre email ci-dessous pour vous connecter à votre compte
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <div className=" py-4 ">
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Erreur</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            </div>
-          )}
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<FormValues, "email">
-                }) => (
-                  <FormItem>
-                    <FormLabel>{t("email")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="m@example.com"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+    <div className="space-y-4 pt-4">
+      <div className="text-center space-y-2">
+        <p className="text-xs text-muted-foreground md:text-sm">
+          Entrez votre email ci-dessous pour vous connecter à votre compte
+        </p>
+      </div>
 
-              <FormField
-                control={form.control}
-                name="password"
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<FormValues, "password">
-                }) => (
-                  <FormItem>
-                    <div className="flex items-center justify-between">
-                      <FormLabel>{t("password")}</FormLabel>
-                      <Link
-                        href="/auth/forgot-password"
-                        className="text-sm text-primary hover:underline"
-                      >
-                        {t("forgotPassword")}
-                      </Link>
-                    </div>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="password"
-                        autoComplete="password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Erreur</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
-              <FormField
-                control={form.control}
-                name="rememberMe"
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<FormValues, "rememberMe">
-                }) => (
-                  <FormItem className="flex items-center gap-2">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!mt-0">Se souvenir de moi</FormLabel>
-                  </FormItem>
-                )}
-              />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({
+              field,
+            }: {
+              field: ControllerRenderProps<FormValues, "email">
+            }) => (
+              <FormItem>
+                <FormLabel>{t("email")}</FormLabel>
+                <FormControl>
+                  <Input type="email" placeholder="m@example.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  "Connexion"
-                )}
-              </Button>
-            </form>
-          </Form>
-          <CardFooter className="flex items-center justify-center py-4 gap-2">
-            <p>Vous n&apos;avez pas de compte ?</p>
-            <Link className="hover:underline" href="/auth/sign-up">
-              Inscrivez-vous
-            </Link>
-          </CardFooter>
-        </CardContent>
-      </Card>
+          <FormField
+            control={form.control}
+            name="password"
+            render={({
+              field,
+            }: {
+              field: ControllerRenderProps<FormValues, "password">
+            }) => (
+              <FormItem>
+                <div className="flex items-center justify-between">
+                  <FormLabel>{t("password")}</FormLabel>
+                  <Link
+                    href="/auth/forgot-password"
+                    className="text-sm text-primary hover:underline"
+                  >
+                    {t("forgotPassword")}
+                  </Link>
+                </div>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="password"
+                    autoComplete="password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="rememberMe"
+            render={({
+              field,
+            }: {
+              field: ControllerRenderProps<FormValues, "rememberMe">
+            }) => (
+              <FormItem className="flex items-center gap-2">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <FormLabel className="!mt-0">Se souvenir de moi</FormLabel>
+              </FormItem>
+            )}
+          />
+
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              "Connexion"
+            )}
+          </Button>
+        </form>
+      </Form>
     </div>
   )
 }

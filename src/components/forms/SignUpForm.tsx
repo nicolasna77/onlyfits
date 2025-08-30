@@ -2,14 +2,7 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+
 import {
   Form,
   FormControl,
@@ -22,10 +15,13 @@ import { Input } from "@/components/ui/input"
 import { signUp } from "@/services/Users"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { AlertCircle, Loader2 } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { useForm, type ControllerRenderProps, type Resolver } from "react-hook-form"
+import {
+  useForm,
+  type ControllerRenderProps,
+  type Resolver,
+} from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
@@ -69,112 +65,95 @@ export default function SignUpForm() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="text-lg text-center md:text-xl">
-            Créer votre compte
-          </CardTitle>
-          <CardDescription className="text-xs text-center md:text-sm">
-            Entrez vos informations ci-dessous pour créer votre compte
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <div className="py-4">
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Erreur</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            </div>
-          )}
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<FormValues, "name">
-                }) => (
-                  <FormItem>
-                    <FormLabel>Nom complet</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="text"
-                        placeholder="Votre nom complet"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+    <div className="space-y-4 pt-4">
+      <div className="text-center space-y-2">
+        <p className="text-xs text-muted-foreground md:text-sm">
+          Entrez vos informations ci-dessous pour créer votre compte
+        </p>
+      </div>
 
-              <FormField
-                control={form.control}
-                name="email"
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<FormValues, "email">
-                }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="m@example.com"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Erreur</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
-              <FormField
-                control={form.control}
-                name="password"
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<FormValues, "password">
-                }) => (
-                  <FormItem>
-                    <FormLabel>Mot de passe</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="Entrez un mot de passe fort"
-                        autoComplete="new-password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({
+              field,
+            }: {
+              field: ControllerRenderProps<FormValues, "name">
+            }) => (
+              <FormItem>
+                <FormLabel>Nom complet</FormLabel>
+                <FormControl>
+                  <Input
+                    type="text"
+                    placeholder="Votre nom complet"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  "Créer votre compte"
-                )}
-              </Button>
-            </form>
-          </Form>
-          <CardFooter className="flex items-center justify-center py-4 gap-2">
-            <p>Vous avez déjà un compte ?</p>
-            <Link className="hover:underline" href="/auth/sign-in">
-              Connectez-vous
-            </Link>
-          </CardFooter>
-        </CardContent>
-      </Card>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({
+              field,
+            }: {
+              field: ControllerRenderProps<FormValues, "email">
+            }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input type="email" placeholder="m@example.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({
+              field,
+            }: {
+              field: ControllerRenderProps<FormValues, "password">
+            }) => (
+              <FormItem>
+                <FormLabel>Mot de passe</FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="Entrez un mot de passe fort"
+                    autoComplete="new-password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              "Créer votre compte"
+            )}
+          </Button>
+        </form>
+      </Form>
     </div>
   )
 }
