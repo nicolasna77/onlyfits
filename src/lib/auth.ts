@@ -23,7 +23,9 @@ export const auth = betterAuth({
   database: mongodbAdapter(client.connection.db),
 
   advanced: {
-    generateId: false,
+    database: {
+      generateId: false,
+    },
   },
 
   account: {
