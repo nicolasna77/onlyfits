@@ -18,15 +18,20 @@ export default function AuthTabs() {
   }
 
   return (
-    <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full">
+    <Tabs
+      aria-setsize={2}
+      value={currentTab}
+      onValueChange={handleTabChange}
+      className="w-full max-w-sm min-w-80"
+    >
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="signin">Connexion</TabsTrigger>
         <TabsTrigger value="signup">Inscription</TabsTrigger>
       </TabsList>
-      <TabsContent value="signin">
+      <TabsContent value="signin" className="w-full">
         <SignInForm />
       </TabsContent>
-      <TabsContent value="signup">
+      <TabsContent value="signup" className="w-full">
         <SignUpForm />
       </TabsContent>
     </Tabs>

@@ -65,7 +65,7 @@ export default function SignUpForm() {
   }
 
   return (
-    <div className="space-y-4 pt-4">
+    <div className="space-y-4 pt-4 w-full">
       <div className="text-center space-y-2">
         <p className="text-xs text-muted-foreground md:text-sm">
           Entrez vos informations ci-dessous pour créer votre compte

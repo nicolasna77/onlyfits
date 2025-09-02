@@ -26,7 +26,15 @@
     "email": "Email",
     "password": "Mot de passe",
     "name": "Nom",
-    "forgotPassword": "Mot de passe oublié ?"
+    "forgotPassword": "Mot de passe oublié ?",
+    "forgotPasswordTitle": "Mot de passe oublié ?",
+    "forgotPasswordDescription": "Entrez votre email pour recevoir un lien de réinitialisation",
+    "sendResetLink": "Envoyer le lien",
+    "resetEmailSent": "Email envoyé !",
+    "resetEmailDescription": "Vérifiez votre boîte email pour réinitialiser votre mot de passe",
+    "backToSignIn": "Retour à la connexion",
+    "resetEmailSuccess": "Un email de réinitialisation a été envoyé",
+    "resetEmailError": "Impossible d'envoyer l'email de réinitialisation"
   },
   "subscription": {
     "subscribe": "S'abonner",

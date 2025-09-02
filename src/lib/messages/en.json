@@ -26,7 +26,15 @@
     "email": "Email",
     "password": "Password",
     "name": "Name",
-    "forgotPassword": "Forgot password?"
+    "forgotPassword": "Forgot password?",
+    "forgotPasswordTitle": "Forgot password?",
+    "forgotPasswordDescription": "Enter your email to receive a reset link",
+    "sendResetLink": "Send reset link",
+    "resetEmailSent": "Email sent!",
+    "resetEmailDescription": "Check your email to reset your password",
+    "backToSignIn": "Back to sign in",
+    "resetEmailSuccess": "A reset email has been sent",
+    "resetEmailError": "Unable to send reset email"
   },
   "subscription": {
     "subscribe": "Subscribe",

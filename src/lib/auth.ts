@@ -1,4 +1,5 @@
 import { ResetPasswordEmail } from "@/emails/reset-password"
+import { EmailVerification } from "@/emails/email-verification"
 import { ac, ADMIN, CREATOR, USER } from "@/lib/permissions"
 import { stripe } from "@better-auth/stripe"
 import { betterAuth } from "better-auth"
@@ -62,21 +63,55 @@ export const auth = betterAuth({
 
   trustedOrigins: ["http://localhost:3000", "https://onlyfits.vercel.app"],
 
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url, token }, request) => {
+      try {
+        await resend.emails.send({
+          from: process.env.FROM_EMAIL || "onboarding@resend.dev",
+          to: user.email,
+          subject: "Vérifiez votre adresse email",
+          react: EmailVerification({
+            userFirstname: user.name,
+            verificationLink: url,
+          }),
+        })
+      } catch (error) {
+        throw error
+      }
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
     requireEmailVerification: false,
-    sendResetPassword: async ({ user, url }) => {
-      await resend.emails.send({
-        from: "noreply@onlyfits.com",
-        to: user.email,
-        subject: "Réinitialiser votre mot de passe",
-        // eslint-disable-next-line new-cap
-        react: ResetPasswordEmail({
-          userFirstname: user.name,
-          resetPasswordLink: url,
-        }),
-      })
+    sendResetPassword: async ({ user, url, token }) => {
+      if (!process.env.RESEND_API_KEY) {
+        throw new Error("RESEND_API_KEY non configurée")
+      }
+
+      try {
+        await resend.emails.send({
+          from: process.env.FROM_EMAIL || "onboarding@resend.dev",
+          to: user.email,
+          subject: "Réinitialiser votre mot de passe",
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <h1>Réinitialisation de votre mot de passe</h1>
+              <p>Bonjour ${user.name || "utilisateur"},</p>
+              <p>Vous avez demandé la réinitialisation de votre mot de passe.</p>
+              <a href="${url}" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                Réinitialiser mon mot de passe
+              </a>
+              <p>Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.</p>
+            </div>
+          `,
+        })
+      } catch (error) {
+        throw error
+      }
     },
   },
 

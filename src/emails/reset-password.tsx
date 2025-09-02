@@ -26,7 +26,7 @@ export const ResetPasswordEmail = ({
 }: ResetPasswordEmailProps) => (
   <Html>
     <Head />
-    <Preview>Réinitialisation de votre mot de passe UNIKCANDLE</Preview>
+    <Preview>Réinitialisation de votre mot de passe OnlyFits</Preview>
     <Body className="bg-gray-50 py-4">
       <Container className="bg-white border border-gray-200 rounded-lg p-8 max-w-[600px] mx-auto">
         <div className="flex justify-center mb-8">
@@ -34,7 +34,7 @@ export const ResetPasswordEmail = ({
             src={`${baseUrl}/logo/logo-primary-color.png`}
             width="60"
             height="60"
-            alt="UNIKCANDLE"
+            alt="OnlyFits"
             className="rounded-xl"
           />
         </div>
@@ -46,7 +46,7 @@ export const ResetPasswordEmail = ({
 
           <Text className="text-gray-600 mb-4">
             Vous avez demandé la réinitialisation de votre mot de passe pour
-            votre compte UNIKCANDLE. Si c&apos;est bien vous, vous pouvez
+            votre compte OnlyFits. Si c&apos;est bien vous, vous pouvez
             définir un nouveau mot de passe en cliquant sur le bouton ci-dessous
             :
           </Text>
@@ -72,7 +72,7 @@ export const ResetPasswordEmail = ({
             pour plus de conseils de sécurité.
           </Text>
 
-          <Text className="text-gray-600">À bientôt sur UNIKCANDLE !</Text>
+          <Text className="text-gray-600">À bientôt sur OnlyFits !</Text>
         </Section>
 
         <Section className="mt-8 pt-8 border-t border-gray-200">
@@ -87,7 +87,7 @@ export const ResetPasswordEmail = ({
 
 ResetPasswordEmail.PreviewProps = {
   userFirstname: "Jean",
-  resetPasswordLink: "https://unikcandle.com/auth/reset-password?token=xxx",
+  resetPasswordLink: "https://onlyfits.vercel.app/auth/reset-password?token=xxx",
 } as ResetPasswordEmailProps
 
 export default ResetPasswordEmail

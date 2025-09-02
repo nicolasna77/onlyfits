@@ -2,7 +2,7 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 import {
   Form,
   FormControl,
@@ -83,7 +83,7 @@ export default function SignIn() {
   }
 
   return (
-    <div className="space-y-4 pt-4">
+    <div className="space-y-4 pt-4 w-full">
       <div className="text-center space-y-2">
         <p className="text-xs text-muted-foreground md:text-sm">
           Entrez votre email ci-dessous pour vous connecter à votre compte
@@ -157,14 +157,14 @@ export default function SignIn() {
             }: {
               field: ControllerRenderProps<FormValues, "rememberMe">
             }) => (
-              <FormItem className="flex items-center gap-2">
+              <FormItem className="flex items-center justify-end gap-2">
+                <FormLabel className="!mt-0">Se souvenir de moi</FormLabel>
                 <FormControl>
-                  <Checkbox
+                  <Switch
                     checked={field.value}
                     onCheckedChange={field.onChange}
                   />
                 </FormControl>
-                <FormLabel className="!mt-0">Se souvenir de moi</FormLabel>
               </FormItem>
             )}
           />

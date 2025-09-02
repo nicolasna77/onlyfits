@@ -62,6 +62,75 @@ export const signUp = async (email: string, password: string, name: string) => {
   }
 }
 
+export const forgotPassword = async (email: string) => {
+  try {
+    await auth.api.forgetPassword({
+      body: {
+        email,
+        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/auth/reset-password`,
+      },
+    })
+
+    return {
+      success: true,
+      message: "Email de réinitialisation envoyé",
+    }
+  } catch (error) {
+    const e = error as Error
+
+    return {
+      success: false,
+      message: e.message || "Une erreur est survenue lors de l'envoi de l'email",
+    }
+  }
+}
+
+export const resetPassword = async (token: string, newPassword: string) => {
+  try {
+    await auth.api.resetPassword({
+      body: {
+        token,
+        newPassword,
+      },
+    })
+
+    return {
+      success: true,
+      message: "Mot de passe réinitialisé avec succès",
+    }
+  } catch (error) {
+    const e = error as Error
+
+    return {
+      success: false,
+      message: e.message || "Une erreur est survenue lors de la réinitialisation",
+    }
+  }
+}
+
+export const sendVerificationEmail = async (email: string) => {
+  try {
+    await auth.api.sendVerificationEmail({
+      body: {
+        email,
+        callbackURL: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/auth/verify-email`,
+      },
+    })
+
+    return {
+      success: true,
+      message: "Email de vérification envoyé",
+    }
+  } catch (error) {
+    const e = error as Error
+
+    return {
+      success: false,
+      message: e.message || "Une erreur est survenue lors de l'envoi de l'email",
+    }
+  }
+}
+
 // export const getTopUsers = async () => {
 //   const thirtyDaysAgo = new Date()
 //   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
