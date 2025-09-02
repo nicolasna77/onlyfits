@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { AlertCircle, Loader2 } from "lucide-react"
+import { AlertCircle, Loader2, Eye, EyeOff } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -44,6 +44,7 @@ export default function SignIn() {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const formSchema = createFormSchema(tForms)
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema) as Resolver<FormValues>,
@@ -85,7 +86,7 @@ export default function SignIn() {
   return (
     <div className="space-y-4 pt-4 w-full">
       <div className="text-center space-y-2">
-        <p className="text-xs text-muted-foreground md:text-sm">
+        <p className="text-sm text-muted-foreground ">
           Entrez votre email ci-dessous pour vous connecter à votre compte
         </p>
       </div>
@@ -137,12 +138,27 @@ export default function SignIn() {
                   </Link>
                 </div>
                 <FormControl>
-                  <Input
-                    type="password"
-                    placeholder="password"
-                    autoComplete="password"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <Input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="password"
+                      autoComplete="password"
+                      {...field}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -157,10 +173,11 @@ export default function SignIn() {
             }: {
               field: ControllerRenderProps<FormValues, "rememberMe">
             }) => (
-              <FormItem className="flex items-center justify-end gap-2">
+              <FormItem className="flex items-center justify-between gap-2">
                 <FormLabel className="!mt-0">Se souvenir de moi</FormLabel>
                 <FormControl>
                   <Switch
+                    aria-readonly
                     checked={field.value}
                     onCheckedChange={field.onChange}
                   />
