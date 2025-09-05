@@ -1,7 +1,7 @@
 import ClientChatRoomProvider from "@/components/chat/ClientChatRoomProvider"
 import PresenceStatus from "@/components/chat/PresenceStatus"
 import Messages from "@/components/Messages"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import AvatarUser from "@/components/AvatarUserClient"
 import { auth } from "@/lib/auth"
 import { findUserById } from "@/server/controller/user.controller"
 import { ArrowLeft } from "lucide-react"
@@ -51,10 +51,11 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
             >
               <ArrowLeft className="w-5 h-5 text-muted-foreground" />
             </Link>
-            <Avatar>
-              <AvatarFallback>{userResult.name.charAt(0)}</AvatarFallback>
-              <AvatarImage>{userResult.AvatarImage}</AvatarImage>
-            </Avatar>
+            <AvatarUser user={{
+              _id: userResult._id.toString(),
+              name: userResult.name,
+              image: userResult.image
+            }} />
             <Link
               href={`/user/${id}`}
               className="text-base flex text-center  gap-4 sm:text-lg lg:text-xl font-semibold hover:underline text-card-foreground transition-colors"
@@ -65,7 +66,14 @@ const MessagePage: NextPage<MessagePageProps> = async ({ params }) => {
         </div>
         <div className="flex-1 overflow-y-auto bg-background">
           <div className="h-full">
-            <Messages chatId={chatId} />
+            <Messages 
+              chatId={chatId} 
+              otherUser={{
+                _id: userResult._id.toString(),
+                name: userResult.name,
+                image: userResult.image
+              }}
+            />
           </div>
         </div>
       </div>

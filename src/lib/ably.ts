@@ -1,21 +1,26 @@
 import { ChatClient } from "@ably/chat"
 import * as Ably from "ably"
 
-declare global {
-  // eslint-disable-next-line no-var
-  var ably: Ably.Realtime | null
-  // eslint-disable-next-line no-var
-  var chatClient: ChatClient | null
+interface GlobalWithAbly {
+  ably?: Ably.Realtime
+  chatClient?: ChatClient
 }
 
-let cachedAbly = global.ably
-let cachedChatClient = global.chatClient
+const globalWithAbly = globalThis as GlobalWithAbly
 
-cachedAbly ||= global.ably = new Ably.Realtime({
-  authUrl: `${process.env.BETTER_AUTH_URL || "http://localhost:3000"}/api/AblyToken`,
-})
+let cachedAbly = globalWithAbly.ably
+let cachedChatClient = globalWithAbly.chatClient
 
-cachedChatClient ||= global.chatClient = new ChatClient(cachedAbly)
+if (!cachedAbly) {
+  cachedAbly = globalWithAbly.ably = new Ably.Realtime({
+    authUrl: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/AblyToken`,
+    autoConnect: false, // Ne pas se connecter automatiquement
+  })
+}
+
+if (!cachedChatClient) {
+  cachedChatClient = globalWithAbly.chatClient = new ChatClient(cachedAbly)
+}
 
 const ablyClient = cachedAbly
 const chatClient = cachedChatClient

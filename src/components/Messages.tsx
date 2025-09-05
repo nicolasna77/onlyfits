@@ -11,13 +11,18 @@ import {
   useTransition,
   type FunctionComponent,
 } from "react"
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
+import AvatarUser from "./AvatarUserClient"
 
 type MessagesProps = {
   chatId: string
+  otherUser?: {
+    _id: string
+    name: string
+    image?: string | null
+  }
 }
 
-const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
+const Messages: FunctionComponent<MessagesProps> = ({ chatId, otherUser }) => {
   const [message, setMessage] = useState("")
   const [messages, setMessages] = useState<Message[]>([])
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -31,6 +36,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
       setMessages((prev) => [...prev, event.message])
     },
   })
+  
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
@@ -45,6 +51,7 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
   useEffect(() => {
     scrollToBottom()
   }, [messages])
+
 
   // Fonction pour formater la date
   const formatDate = (date: Date) => {
@@ -142,13 +149,11 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId }) => {
                     key={index}
                     className={`flex gap-2 mb-3 ${isMine ? "justify-end" : "justify-start"}`}
                   >
-                    {!isMine && (
-                      <Avatar className="w-8 h-8 flex-shrink-0">
-                        <AvatarFallback className="bg-muted text-muted-foreground text-xs">
-                          ?
-                        </AvatarFallback>
-                        <AvatarImage></AvatarImage>
-                      </Avatar>
+                    {!isMine && otherUser && (
+                      <AvatarUser 
+                        user={otherUser} 
+                        className="w-8 h-8 flex-shrink-0" 
+                      />
                     )}
                     <div
                       className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm ${

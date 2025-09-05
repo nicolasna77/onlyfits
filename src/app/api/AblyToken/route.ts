@@ -9,16 +9,31 @@ export const revalidate = 0
 
 export const GET = async () => {
   try {
+    console.log('AblyToken API called')
+    
+    if (!process.env.ABLY_API_KEY) {
+      console.error('ABLY_API_KEY not found')
+      return Response.json({ error: 'ABLY_API_KEY not configured' }, { status: 500 })
+    }
+
     const client = new Ably.Rest(process.env.ABLY_API_KEY!)
+    console.log('Ably client created')
+    
     const userId = await getUserIdFromSession()
+    console.log('User ID from session:', userId)
+    
+    if (!userId) {
+      return Response.json({ error: 'User not authenticated' }, { status: 401 })
+    }
+
     const tokenRequestData = await client.auth.createTokenRequest({
       clientId: `${userId}`,
     })
 
-     
-    // Console.log(`Request: ${JSON.stringify(tokenRequestData)}`)
+    console.log('Token request created successfully')
     return Response.json(tokenRequestData)
   } catch (error) {
-    return Response.json(returnError(error))
+    console.error('Error in AblyToken API:', error)
+    return Response.json(returnError(error), { status: 500 })
   }
 }
