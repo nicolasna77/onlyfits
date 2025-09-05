@@ -14,7 +14,7 @@ let cachedChatClient = globalWithAbly.chatClient
 if (!cachedAbly) {
   cachedAbly = globalWithAbly.ably = new Ably.Realtime({
     authUrl: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/AblyToken`,
-    autoConnect: false, // Ne pas se connecter automatiquement
+    autoConnect: false,
   })
 }
 
