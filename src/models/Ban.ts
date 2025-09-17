@@ -1,15 +1,25 @@
-import mongoose, { Schema } from "mongoose"
+import mongoose from "mongoose"
 
-const banSchema = new Schema({
-  dateBan: { type: Date, required: true },
-  raison: { type: String, required: true },
-  jusqua: { type: Date, required: true },
-})
-const bansSchema = new Schema({
-  bans: {
-    type: Map,
-    of: [banSchema],
-  },
+export interface Ban {
+  dateBan: Date
+  raison: string
+  until: Date | null
+}
+
+export interface Bans extends mongoose.Document {
+  _id: mongoose.Types.ObjectId
+  bans: Ban[]
+}
+
+const banSchema = new mongoose.Schema<Bans>({
+  _id: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  bans: [
+    {
+      dateBan: { type: Date, required: true },
+      raison: { type: String, required: true },
+      until: { type: Date, required: true },
+    },
+  ],
 })
 
-export default mongoose.model("Bans", bansSchema)
+export default mongoose.model("Bans", banSchema)

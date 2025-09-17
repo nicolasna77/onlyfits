@@ -10,6 +10,7 @@ import { errorHandling, returnError } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
 import { checkId, getUserIdFromSession } from "@/lib/getAuthApiHelper"
 import { ADMIN } from "@/lib/permissions"
+import Ban from "@/models/Ban"
 import User, { type Users } from "@/models/User"
 import { checkIsBanned } from "@/server/helpers/check"
 import type { ApiResponseType, BanUserByIdType } from "@/types/api"
@@ -80,7 +81,8 @@ export const forgotPassword = async (email: string) => {
 
     return {
       success: false,
-      message: e.message || "Une erreur est survenue lors de l'envoi de l'email",
+      message:
+        e.message || "Une erreur est survenue lors de l'envoi de l'email",
     }
   }
 }
@@ -103,7 +105,8 @@ export const resetPassword = async (token: string, newPassword: string) => {
 
     return {
       success: false,
-      message: e.message || "Une erreur est survenue lors de la réinitialisation",
+      message:
+        e.message || "Une erreur est survenue lors de la réinitialisation",
     }
   }
 }
@@ -126,7 +129,8 @@ export const sendVerificationEmail = async (email: string) => {
 
     return {
       success: false,
-      message: e.message || "Une erreur est survenue lors de l'envoi de l'email",
+      message:
+        e.message || "Une erreur est survenue lors de l'envoi de l'email",
     }
   }
 }
@@ -464,6 +468,7 @@ enum DateEnum {
   "forever" = -1,
 }
 
+// Todo: move this to /server service
 export const banUserById: BanUserByIdType = async (
   userId,
   data,
@@ -477,6 +482,52 @@ export const banUserById: BanUserByIdType = async (
     await checkId(userId.toString())
     await checkIsBanned(userId.toString())
 
+    const newBan = new Ban({
+      _id: userId,
+      bans: [
+        {
+          dateBan: new Date(),
+          raison: data.reason || "none given",
+          until:
+            DateEnum[data.duration] === -1
+              ? null
+              : new Date(Date.now() + DateEnum[data.duration] * 1000),
+        },
+      ],
+    })
+
+    try {
+      const res = await newBan.save()
+      if (!res) {
+        console.log("failed to ban user in OUR database")
+        return {
+          success: false,
+          message: "Failed to ban user in OUR database",
+        }
+      }
+    } catch (err) {
+      console.log(err)
+    }
+    // Local ban
+    const localDatabase = await errorHandling(
+      "badRequest.userID",
+      async () => {
+        const res = await newBan.save()
+        // Todo: move this out (add to dict, pass as args on errorHandling,return res )
+        if (!res) {
+          console.log("failed to ban user in OUR database")
+          return {
+            success: false,
+            message: "Failed to ban user in OUR database",
+          }
+        }
+        return { success: true, message: "User ban successfully" }
+      },
+      HTTP_STATUS.BAD_REQUEST,
+    )
+    if (!localDatabase?.success) {
+      return localDatabase
+    }
     await errorHandling(
       "badRequest.userID",
       async () => {
