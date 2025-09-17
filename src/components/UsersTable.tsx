@@ -59,18 +59,20 @@ type Props = {
   data: Users[]
 }
 
+const getAccountStatus = (banned: boolean, banExpires: Date | null) => {
+  if (banned) {
+    return "Banned"
+  }
+  return "Active"
+}
+
 // eslint-disable-next-line max-lines-per-function
 const UsersTable: FC<Props> = ({ data }) => {
   const columns: ColumnDef<z.infer<typeof schema>>[] = [
     {
-      id: "drag",
-      header: () => null,
-      cell: "test",
-    },
-    {
-      accessorKey: "id",
-      header: "ID",
-      cell: (info) => info.getValue(),
+      accessorKey: "role",
+      header: "Role",
+      cell: (role) => role.getValue(),
     },
     {
       accessorKey: "name",
@@ -83,25 +85,23 @@ const UsersTable: FC<Props> = ({ data }) => {
       cell: (email) => email.getValue(),
     },
     {
-      accessorKey: "role",
-      header: "Role",
-      cell: (role) => role.getValue(),
+      accessorKey: "accountStatus",
+      header: "Status",
+      cell: ({ row }) => {
+        const isCurrentlyBanned = row.original.banned
+        const reason = row.original.banReason
+        const expires = row.original.banExpires
+
+        if (isCurrentlyBanned && reason && expires) {
+          return `Banned until ${new Date(expires).toLocaleDateString()}, reason: ${reason}`
+        }
+        if (row.original.numberOfBans && row.original.numberOfBans > 0) {
+          return `Banned a total of ${row.original.numberOfBans} times`
+        }
+        return "Account active"
+      },
     },
-    {
-      accessorKey: "banned",
-      header: "Ban",
-      cell: (ban) => (ban.getValue() ? "Yes" : "No"),
-    },
-    {
-      accessorKey: "banReason",
-      header: "BanReason",
-      cell: (banReason) => banReason.getValue(),
-    },
-    {
-      accessorKey: "banExpires",
-      header: "BanExpires",
-      cell: (banExpires) => banExpires.getValue(),
-    },
+
     // {
     //   accessorKey: "profileImage",
     //   header: "Profile Image",

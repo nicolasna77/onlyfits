@@ -159,6 +159,7 @@ export const schema = z.object({
   banned: z.boolean().optional(),
   banReason: z.string().max(200).optional(),
   banExpires: z.date().optional(),
+  numberOfBans: z.number().optional(),
 })
 
 // Create a separate component for the drag handle

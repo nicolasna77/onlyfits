@@ -482,37 +482,24 @@ export const banUserById: BanUserByIdType = async (
     await checkId(userId.toString())
     await checkIsBanned(userId.toString())
 
-    const newBan = new Ban({
-      _id: userId,
-      bans: [
-        {
-          dateBan: new Date(),
-          raison: data.reason || "none given",
-          until:
-            DateEnum[data.duration] === -1
-              ? null
-              : new Date(Date.now() + DateEnum[data.duration] * 1000),
-        },
-      ],
-    })
-
-    try {
-      const res = await newBan.save()
-      if (!res) {
-        console.log("failed to ban user in OUR database")
-        return {
-          success: false,
-          message: "Failed to ban user in OUR database",
-        }
-      }
-    } catch (err) {
-      console.log(err)
+    const banEntry = {
+      dateBan: new Date(),
+      raison: data.reason || "none given",
+      until:
+        DateEnum[data.duration] === -1
+          ? null
+          : new Date(Date.now() + DateEnum[data.duration] * 1000),
     }
+
     // Local ban
     const localDatabase = await errorHandling(
       "badRequest.userID",
       async () => {
-        const res = await newBan.save()
+        const res = await Ban.findByIdAndUpdate(
+          userId,
+          { $push: { bans: banEntry } },
+          { upsert: true, new: true },
+        )
         // Todo: move this out (add to dict, pass as args on errorHandling,return res )
         if (!res) {
           console.log("failed to ban user in OUR database")
@@ -539,6 +526,8 @@ export const banUserById: BanUserByIdType = async (
           },
           headers: await headers(),
         })
+
+        await User.findByIdAndUpdate(userId, { $inc: { numberOfBans: 1 } })
 
         return { success: true, message: "User ban successfully" }
       },

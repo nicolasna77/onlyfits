@@ -26,6 +26,7 @@ export interface Users extends mongoose.Document {
   banned?: boolean
   banReason?: string
   banExpires?: Date
+  numberOfBans?: number
 }
 
 const SingleSubscriptionPlanSchema = new mongoose.Schema(
@@ -122,6 +123,10 @@ const UserSchema = new mongoose.Schema<Users>({
   },
   banExpires: {
     type: Date,
+  },
+  numberOfBans: {
+    type: Number,
+    default: 0,
   },
   createdAt: {
     type: Date,
