@@ -33,7 +33,7 @@ import {
 import { Types } from "mongoose"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   type FunctionComponent,
   useMemo,
@@ -91,6 +91,10 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
   )
   const [showAllComments, setShowAllComments] = useState(false)
   const router = useRouter()
+
+  if (!content.creator) {
+    return null
+  }
   // Memoize computed values for stability
   const isAuthor = useMemo(
     () =>
@@ -102,10 +106,9 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
         : false,
     [userSession?.id, content.creator],
   )
-  const isUserPage = useMemo(
-    () => content.creator.name === undefined,
-    [content.creator.name],
-  )
+
+  const pathname = usePathname()
+  const isUserPage = pathname.includes("/user/")
   const filteredComments = content.commentsSubset.filter((comment) => {
     const commentId =
       typeof comment._id === "string" ? comment._id : comment._id.toString()
