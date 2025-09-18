@@ -1,5 +1,5 @@
 import AsideWrapper from "@/components/AsideWrapper"
-import ContentCard from "@/components/ContentCard"
+import ContentList from "@/components/content/ContentList"
 import FilterDropDown from "@/components/FilterDropDown"
 import CreatePostForm from "@/components/forms/CreatePostForm"
 import InfiniteScroll from "@/components/InfiniteScroll"
@@ -8,7 +8,6 @@ import { auth } from "@/lib/auth"
 import { decodeFilter } from "@/lib/encodeFilter"
 import { searchParamsCache } from "@/lib/searchParamsCache"
 import type { Contents } from "@/models/Content"
-import type { Users } from "@/models/User"
 import * as ContentController from "@/server/controller/content.controller"
 import type { NextPage } from "next"
 import { headers } from "next/headers"
@@ -52,20 +51,10 @@ const Home: NextPage<Props> = async ({ searchParams }) => {
             {parsedPosts.length === 0 ? (
               <NotContent />
             ) : (
-              parsedPosts.map((post) => (
-                <article key={post._id?.toString()}>
-                  <ContentCard
-                    content={
-                      post as unknown as Contents & {
-                        creator: Users
-                        userLiked?: boolean
-                        _id: string
-                      }
-                    }
-                    userSession={session?.user}
-                  />
-                </article>
-              ))
+              <ContentList
+                initialPosts={parsedPosts}
+                userSession={session?.user}
+              />
             )}
             <InfiniteScroll offset={parsedPosts.length} />
           </div>

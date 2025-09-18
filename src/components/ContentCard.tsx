@@ -1,50 +1,21 @@
 "use client"
 import Comment from "@/components/Comment"
+import ContentButtonsHeader from "@/components/content/ContentButtonsHeader"
+import ContentUserHeader from "@/components/content/ContentUserHeader"
 import EditContentModal from "@/components/EditContentModal"
 import Likes from "@/components/Likes"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import type { Contents } from "@/models/Content"
 import type { Users } from "@/models/User"
 import type { User } from "better-auth"
-import {
-  Bookmark,
-  Calendar,
-  Edit,
-  MessageCircle,
-  MoreVertical,
-  Share2,
-  Trash2,
-} from "lucide-react"
+import { MessageCircle, Share2 } from "lucide-react"
 import { Types } from "mongoose"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import {
-  type FunctionComponent,
-  useMemo,
-  useOptimistic,
-  useState,
-  useTransition,
-} from "react"
-import AvatarUser from "./AvatarUser"
+import { type FunctionComponent, useOptimistic, useState } from "react"
 import CommentFrom from "./forms/CommentFrom"
-
-import * as ContentController from "@/server/controller/content.controller"
 
 type CommentData = {
   _id: string
@@ -74,41 +45,27 @@ type CommentAction =
 type ContentCardProps = {
   content: Contents & { creator: Users; userLiked?: boolean; _id: string }
   userSession?: User
+  onDelete: (postId: string) => void
 }
 
 const ContentCard: FunctionComponent<ContentCardProps> = ({
   content,
   userSession,
+  onDelete,
 }) => {
   const t = useTranslations("posts")
   const [showCommentForm, setShowCommentForm] = useState(false)
   const [deletedComments, setDeletedComments] = useState<Set<string>>(new Set())
-  const [isDeleted, setIsDeleted] = useState(false)
-  const [isPending, startTransition] = useTransition()
   const [showEditModal, setShowEditModal] = useState(false)
   const [currentContent, setCurrentContent] = useState(
     content.description || "",
   )
   const [showAllComments, setShowAllComments] = useState(false)
-  const router = useRouter()
 
   if (!content.creator) {
     return null
   }
-  // Memoize computed values for stability
-  const isAuthor = useMemo(
-    () =>
-      userSession?.id && content.creator
-        ? userSession.id ===
-          (content.creator._id?.toString() ||
-            content.creator.id?.toString() ||
-            content.creator.toString())
-        : false,
-    [userSession?.id, content.creator],
-  )
 
-  const pathname = usePathname()
-  const isUserPage = pathname.includes("/user/")
   const filteredComments = content.commentsSubset.filter((comment) => {
     const commentId =
       typeof comment._id === "string" ? comment._id : comment._id.toString()
@@ -157,41 +114,14 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
     setDeletedComments((prev) => new Set([...prev, commentId]))
     setOptimisticComments({ type: "delete", commentId })
   }
+
   const handleEditContent = () => {
     setShowEditModal(true)
   }
   const handleContentUpdate = (newContent: string) => {
     setCurrentContent(newContent)
   }
-  const handleDeleteContent = () => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer ce contenu ?")) {
-      startTransition(async () => {
-        // Optimistic UI update - hide content immediately
-        setIsDeleted(true)
 
-        try {
-          const result = await ContentController.deleteContent({
-            contentId: content._id,
-          })
-
-          if (result && "error" in result) {
-            console.error("Delete failed:", result.error.message)
-            // Restore content if deletion failed
-            setIsDeleted(false)
-            alert("Erreur lors de la suppression du contenu")
-          } else {
-            // Content deleted successfully, refresh to remove from list
-            router.refresh()
-          }
-        } catch (error) {
-          console.error("Error deleting content:", error)
-          // Restore content if deletion failed
-          setIsDeleted(false)
-          alert("Erreur lors de la suppression du contenu")
-        }
-      })
-    }
-  }
   const transformCommentForComponent = (comment: OptimisticCommentState) => {
     const isOptimisticComment = typeof comment._id === "string"
 
@@ -249,66 +179,22 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
     }
   }
 
-  if (isDeleted) {
-    return null
-  }
-
   return (
     <Card className="w-full  mx-auto rounded-3xl backdrop-blur-lg transition-all relative">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
-          {!isUserPage ? (
-            <div className="flex items-center gap-3">
-              <Link href={`/user/${content.creator._id}`}>
-                <AvatarUser user={content.creator} />
-              </Link>
-              <div>
-                <Link href={`/user/${content.creator._id}`}>
-                  <CardTitle className="text-sm font-semibold hover:underline transition-colors">
-                    {content.creator.name}
-                  </CardTitle>
-                </Link>
-                <CardDescription className="flex items-center gap-1 text-xs">
-                  <Calendar className="w-3 h-3" />
-                  {new Date(content.createdAt).toLocaleDateString("fr-FR", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </CardDescription>
-              </div>
-            </div>
-          ) : (
-            <div></div>
-          )}
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-              <Bookmark className="w-4 h-4" />
-            </Button>
-            {isAuthor ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                    <MoreVertical className="w-4 h-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={handleEditContent}>
-                    <Edit className="w-4 h-4 mr-2" />
-                    Modifier
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleDeleteContent}
-                    disabled={isPending}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    {isPending ? "Suppression..." : "Supprimer"}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
-          </div>
+          <ContentUserHeader
+            creator={content.creator}
+            createdAt={content.createdAt}
+          />
+
+          <ContentButtonsHeader
+            postId={content._id}
+            creator={content.creator}
+            userSession={userSession}
+            onDelete={onDelete}
+            onEdit={handleEditContent}
+          />
         </div>
       </CardHeader>
 
