@@ -130,6 +130,7 @@
     "internal": {
       "update": "500 error during update",
       "create": "500 error during create",
+      "createComment": "Failed to add comment",
       "read": "500 error during read",
       "subscription": "Error retrieving subscriptions"
     }

@@ -141,6 +141,7 @@
     "internal": {
       "update": "Erreur lors de la mise à jour",
       "create": "Erreur lors de la creation",
+      "createComment": "Erreur lors de la creation commentaire",
       "read": "Erreur lors de la lecture",
       "subscription": "Erreur lors de la récupération des abonnement"
     },
