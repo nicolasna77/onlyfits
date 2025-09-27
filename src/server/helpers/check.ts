@@ -3,6 +3,7 @@ import { errorHandling } from "@/lib/errorHandling"
 import { getAccessHelper } from "@/lib/getAccessHelper"
 import { ADMIN } from "@/lib/permissions"
 import { findUserById } from "@/server/controller/user.controller"
+import type { Types } from "mongoose"
 
 const checkIsAdmin = async () => {
   await getAccessHelper({
@@ -29,7 +30,7 @@ const checkIsBanned = (userId: string) =>
     async () => {
       const user = await findUserById(userId)
 
-      if ("error" in user) return
+      if ("error" in user) {return}
 
       if (user.banned) {
         return null
@@ -39,5 +40,15 @@ const checkIsBanned = (userId: string) =>
     },
     HTTP_STATUS.BAD_REQUEST,
   )
+const checkIsAuthor = (
+  contentAuthorId: Types.ObjectId,
+  userId: Types.ObjectId,
+) => {
+  errorHandling(
+    "unauthorized",
+    () => contentAuthorId.equals(userId),
+    HTTP_STATUS.FORBIDDEN,
+  )
+}
 
-export { checkId, checkIsAdmin, checkIsBanned }
+export { checkId, checkIsAdmin, checkIsAuthor, checkIsBanned }
