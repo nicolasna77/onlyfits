@@ -59,6 +59,7 @@
   },
   "profile": {
     "profile": "My Profile",
+    "settings": "Settings",
     "editProfile": "Edit Profile",
     "bio": "Bio",
     "followers": "Followers",
