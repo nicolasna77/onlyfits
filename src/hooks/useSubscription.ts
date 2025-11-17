@@ -11,7 +11,6 @@ type UseSubscriptionProps = {
 
 export const useSubscription = ({ creatorId, planName, onSuccess, onClose }: UseSubscriptionProps) => {
   const [loading, setLoading] = useState(false)
-
   const handleSubscribe = async () => {
     setLoading(true)
 
@@ -20,7 +19,9 @@ export const useSubscription = ({ creatorId, planName, onSuccess, onClose }: Use
 
       if ("error" in result && result.error) {
         toast.error(result.error.message || "Erreur lors de l'abonnement")
-        return
+
+        
+return
       }
 
       if ("redirectUrl" in result && result.redirectUrl) {

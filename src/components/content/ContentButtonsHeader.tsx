@@ -35,7 +35,6 @@ const ContentButtonsHeader: FunctionComponent<ContentButtonsHeaderProps> = ({
         : false,
     [userSession?.id, creator],
   )
-
   const [isPending, startTransition] = useTransition()
   const handleDeleteContent = () => {
     if (confirm("Êtes-vous sûr de vouloir supprimer ce contenu ?")) {

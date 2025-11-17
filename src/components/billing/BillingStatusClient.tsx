@@ -32,7 +32,6 @@ export default function BillingStatusClient({
   const [needsOnboarding, setNeedsOnboarding] = useState(true)
   const [accountDetails, setAccountDetails] = useState<any>(null)
   const [error, setError] = useState<string | null>(null)
-
   const checkPaymentStatus = async () => {
     try {
       console.log("🔍 Vérification du statut des paiements...")
@@ -97,7 +96,6 @@ export default function BillingStatusClient({
       setOnboardingLoading(false)
     }
   }
-
   const handleOpenDashboard = async () => {
     setDashboardLoading(true)
     setError(null)

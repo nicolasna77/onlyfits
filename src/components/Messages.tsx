@@ -36,7 +36,6 @@ const Messages: FunctionComponent<MessagesProps> = ({ chatId, otherUser }) => {
       setMessages((prev) => [...prev, event.message])
     },
   })
-  
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }

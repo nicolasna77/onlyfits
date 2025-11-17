@@ -135,7 +135,7 @@ export const sendVerificationEmail = async (email: string) => {
   }
 }
 
-// export const getTopUsers = async () => {
+// Export const getTopUsers = async () => {
 //   const thirtyDaysAgo = new Date()
 //   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
@@ -490,7 +490,6 @@ export const banUserById: BanUserByIdType = async (
           ? null
           : new Date(Date.now() + DateEnum[data.duration] * 1000),
     }
-
     // Local ban
     const localDatabase = await errorHandling(
       "badRequest.userID",
@@ -500,21 +499,28 @@ export const banUserById: BanUserByIdType = async (
           { $push: { bans: banEntry } },
           { upsert: true, new: true },
         )
+
         // Todo: move this out (add to dict, pass as args on errorHandling,return res )
         if (!res) {
           console.log("failed to ban user in OUR database")
-          return {
+
+          
+return {
             success: false,
             message: "Failed to ban user in OUR database",
           }
         }
-        return { success: true, message: "User ban successfully" }
+
+        
+return { success: true, message: "User ban successfully" }
       },
       HTTP_STATUS.BAD_REQUEST,
     )
+
     if (!localDatabase?.success) {
       return localDatabase
     }
+
     await errorHandling(
       "badRequest.userID",
       async () => {

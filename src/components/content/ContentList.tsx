@@ -21,14 +21,18 @@ const ContentList: FunctionComponent<ContentListProps> = ({
     const result = await ContentController.deleteContent({
       contentId: postId,
     })
+
     if (!("success" in result) || !result.success) {
       console.log("error deleting element")
     }
+
     setPosts((prevContent) =>
       prevContent.filter((item) => {
         const itemId =
           typeof item._id === "string" ? item._id : item._id?.toString()
-        return itemId !== postId
+
+        
+return itemId !== postId
       }),
     )
   }
@@ -36,7 +40,9 @@ const ContentList: FunctionComponent<ContentListProps> = ({
   return posts.map((post) => {
     const postId =
       typeof post._id === "string" ? post._id : post._id?.toString()
-    return (
+
+    
+return (
       <article key={postId}>
         <ContentCard
           content={

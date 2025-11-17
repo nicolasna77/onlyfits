@@ -11,16 +11,12 @@ const globalWithAbly = globalThis as GlobalWithAbly
 let cachedAbly = globalWithAbly.ably
 let cachedChatClient = globalWithAbly.chatClient
 
-if (!cachedAbly) {
-  cachedAbly = globalWithAbly.ably = new Ably.Realtime({
-    authUrl: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/AblyToken`,
-    autoConnect: false,
-  })
-}
+cachedAbly ||= globalWithAbly.ably = new Ably.Realtime({
+  authUrl: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/AblyToken`,
+  autoConnect: false,
+})
 
-if (!cachedChatClient) {
-  cachedChatClient = globalWithAbly.chatClient = new ChatClient(cachedAbly)
-}
+cachedChatClient ||= globalWithAbly.chatClient = new ChatClient(cachedAbly)
 
 const ablyClient = cachedAbly
 const chatClient = cachedChatClient

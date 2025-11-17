@@ -42,7 +42,6 @@ export default function ResetPasswordForm() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
-
   const token = searchParams.get("token")
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -55,7 +54,9 @@ export default function ResetPasswordForm() {
   async function onSubmit(data: FormValues) {
     if (!token) {
       setError("Token de réinitialisation manquant")
-      return
+
+      
+return
     }
 
     setLoading(true)

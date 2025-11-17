@@ -15,7 +15,7 @@ const ClientChatRoomProvider: FunctionComponent<ClientChatRoomProvider> = ({
 }) => {
   useEffect(() => {
     // Se connecter à Ably quand le composant est monté
-    if (ablyClient && ablyClient.connection.state === 'initialized') {
+    if (ablyClient && ablyClient.connection.state === "initialized") {
       ablyClient.connect()
     }
   }, [])

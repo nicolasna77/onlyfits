@@ -49,7 +49,19 @@ const ChatRoomLayout: FunctionComponent<ChatRoomLayoutProps> = async ({
   }
 
   // Todo: fix type
-  const chatRooms = chatRoomsResult
+  // sanitize chatRooms to plain JS objects so they can be passed to client components
+  const chatRooms = (chatRoomsResult as any[]).map((r) => ({
+    ...r,
+    _id: r._id?.toString?.() ?? String(r._id ?? ""),
+    lastMessageAt: r.lastMessageAt
+      ? new Date(r.lastMessageAt).toISOString()
+      : null,
+    createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : null,
+    participants: (r.participants || []).map((p: any) => ({
+      ...p,
+      _id: p._id?.toString?.() ?? String(p._id ?? ""),
+    })),
+  }))
 
   return (
     <div className="flex bg-background  overflow-hidden">

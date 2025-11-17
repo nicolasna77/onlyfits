@@ -63,10 +63,10 @@ const getAccountStatus = (banned: boolean, banExpires: Date | null) => {
   if (banned) {
     return "Banned"
   }
-  return "Active"
-}
 
-// eslint-disable-next-line max-lines-per-function
+  
+return "Active"
+}// eslint-disable-next-line max-lines-per-function
 const UsersTable: FC<Props> = ({ data }) => {
   const columns: ColumnDef<z.infer<typeof schema>>[] = [
     {
@@ -95,10 +95,13 @@ const UsersTable: FC<Props> = ({ data }) => {
         if (isCurrentlyBanned && reason && expires) {
           return `Banned until ${new Date(expires).toLocaleDateString()}, reason: ${reason}`
         }
+
         if (row.original.numberOfBans && row.original.numberOfBans > 0) {
           return `Banned a total of ${row.original.numberOfBans} times`
         }
-        return "Account active"
+
+        
+return "Account active"
       },
     },
 

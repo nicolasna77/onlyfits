@@ -55,7 +55,6 @@ const ContentCard: FunctionComponent<ContentCardProps> = ({
 
     return !deletedComments.has(commentId)
   })
-
   const handleEditContent = () => {
     setShowEditModal(true)
   }

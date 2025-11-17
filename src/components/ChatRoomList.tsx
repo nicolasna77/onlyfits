@@ -1,4 +1,6 @@
+"use client"
 import ChatRoomItem from "@/components/ChatRoomItem"
+import useAblyPresence from "@/hooks/useAblyPresence"
 import type { PopulatedChatRoom } from "@/services/ChatRoom"
 import type { FunctionComponent } from "react"
 
@@ -13,6 +15,9 @@ const ChatRoomList: FunctionComponent<ChatRoomListProps> = ({
   userId,
   current,
 }) => {
+  // observe presence but don't auto-enter from this list
+  const { members } = useAblyPresence("presence:site", { autoEnter: false })
+  const presenceSet = new Set((members || []).map((m) => m.clientId))
   let rooms = chatRooms || []
 
   if (current) {
@@ -63,8 +68,9 @@ const ChatRoomList: FunctionComponent<ChatRoomListProps> = ({
               >
                 <ChatRoomItem
                   userName={otherParticipant.name}
-                  userId={otherParticipant._id}
+                  userId={otherParticipant._id?.toString()}
                   lastMessageAt={room.lastMessageAt}
+                  isOnline={presenceSet.has(otherParticipant._id?.toString())}
                 />
               </div>
             )

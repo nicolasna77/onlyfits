@@ -58,7 +58,7 @@ export default function TestimonialsSection() {
                   <Avatar className="w-12 h-12">
                     <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
                     <AvatarFallback>
-                      {testimonial.name.split(' ').map(n => n[0]).join('')}
+                      {testimonial.name.split(" ").map(n => n[0]).join("")}
                     </AvatarFallback>
                   </Avatar>
                   <div>

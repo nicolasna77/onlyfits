@@ -150,7 +150,9 @@ export async function getPlansByCreator(creatorId: string) {
             creatorId: p.metadata?.creatorId,
           })),
         )
-        return result
+
+        
+return result
       },
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     )

@@ -22,4 +22,10 @@ const banSchema = new mongoose.Schema<Bans>({
   ],
 })
 
-export default mongoose.model("Bans", banSchema)
+// In dev with hot reload, Mongoose may attempt to re-register the same model name
+// which causes OverwriteModelError. Use an existing compiled model if present.
+const BansModel =
+  (mongoose.models && (mongoose.models.Bans as mongoose.Model<Bans>)) ||
+  mongoose.model<Bans>("Bans", banSchema)
+
+export default BansModel

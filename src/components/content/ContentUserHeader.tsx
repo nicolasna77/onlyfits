@@ -21,7 +21,9 @@ const ContentUserHeader: FunctionComponent<ContentUserHeaderProps> = ({
   if (isUserPage) {
     return <></>
   }
-  return (
+
+  
+return (
     <div className="flex items-center gap-3">
       <Link href={`/user/${creator._id}`}>
         <AvatarUser user={creator} />

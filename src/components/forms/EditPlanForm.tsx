@@ -48,29 +48,38 @@ const EditPlanForm = forwardRef<EditPlanFormRef, EditPlanFormProps>(
       trialDays: plan.metadata?.trialDays || "7",
       isActive: plan.status === "active",
     })
-
     const handleSubmit = async () => {
       if (!formData.name.trim()) {
         toast.error("Le nom du plan est obligatoire")
-        return
+
+        
+return
       }
 
       if (!formData.price.trim()) {
         toast.error("Le prix est obligatoire")
-        return
+
+        
+return
       }
 
       const price = parseFloat(formData.price)
+
       if (isNaN(price) || price <= 0) {
         toast.error("Le prix doit être un nombre positif")
-        return
+
+        
+return
       }
 
       if (formData.hasTrial) {
         const trialDays = parseInt(formData.trialDays)
+
         if (isNaN(trialDays) || trialDays <= 0) {
           toast.error("Le nombre de jours d'essai doit être un nombre positif")
-          return
+
+          
+return
         }
       }
 

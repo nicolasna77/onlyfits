@@ -19,10 +19,10 @@ interface SubscriptionPlan {
 export const useSubscriptionPlans = (userId: string) => {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([])
   const [loading, setLoading] = useState(true)
-
   const fetchPlans = useCallback(async () => {
     console.log("🔄 fetchPlans called for userId:", userId)
     setLoading(true)
+
     try {
       console.log("🔍 Fetching plans for userId:", userId)
       const result = await getPlansByCreator(userId)
@@ -69,7 +69,6 @@ export const useSubscriptionPlans = (userId: string) => {
       setLoading(false)
     }
   }, [userId])
-
   const togglePlanStatus = useCallback(async (planId: string, currentStatus: string) => {
     try {
       const newStatus = currentStatus !== "active"
@@ -92,7 +91,6 @@ export const useSubscriptionPlans = (userId: string) => {
       toast.error("Erreur lors de la mise à jour")
     }
   }, [fetchPlans])
-
   const deletePlanById = useCallback(async (planId: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer ce plan ?")) {
       return

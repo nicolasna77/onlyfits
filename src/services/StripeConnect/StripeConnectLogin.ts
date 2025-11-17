@@ -26,10 +26,10 @@ export async function createStripeConnectLoginLink(accountId?: string) {
       }
     }
 
-    let stripeAccountId;
+    let stripeAccountId
 
     if (accountId) {
-      stripeAccountId = accountId;
+      stripeAccountId = accountId
     } else {
       const accountData = await getStripeConnectAccount()
 
@@ -41,7 +41,8 @@ export async function createStripeConnectLoginLink(accountId?: string) {
           },
         }
       }
-      stripeAccountId = accountData.account.id;
+
+      stripeAccountId = accountData.account.id
     }
 
     const loginLink = await stripe.accounts.createLoginLink(stripeAccountId)
