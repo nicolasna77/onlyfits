@@ -40,12 +40,22 @@ const getChatHistory = async (
     }
   }
 
-  const chatRooms = await ChatRoom.find({ participants: userId })
+  // where participants are at least 2 and if only participants are not the same user twice
+  const chatRooms = await ChatRoom.find({
+    participants: userId,
+    $expr: {
+      $gt: [{ $size: { $setUnion: ["$participants"] } }, 1], // at least 2 UNIQUE participants
+    },
+  })
     .populate("participants", "_id name")
     .sort({ lastMessageAt: -1 })
     .lean({ virtuals: true })
 
-  return chatRooms as unknown as PopulatedChatRoom[]
+  const rooms = chatRooms.filter(
+    (room) => room.participants && room.participants.length > 1,
+  )
+
+  return rooms as unknown as PopulatedChatRoom[]
 }
 const updateChatRoom = async (
   chatRoomId: string,
